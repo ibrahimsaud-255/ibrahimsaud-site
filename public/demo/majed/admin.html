@@ -8,7 +8,7 @@
 <title>لوحة إدارة المسابقة — مسابقة الماجد لحفظ السنة النبوية</title>
 <link rel="icon" href="assets/logo.png">
 <!-- تصميم «نظام الجمعيات الشبابية» كما هو (يُولَّد بـ tools/sync_charity_ui.py) -->
-<link rel="stylesheet" href="ui/charity.css?v=1795866868">
+<link rel="stylesheet" href="ui/charity.css?v=1795979365">
 <script src="https://unpkg.com/lucide@1.59.0/dist/umd/lucide.min.js"></script>
 </head>
 <body>
@@ -20,10 +20,11 @@
     <img class="brand-logo" src="assets/logo.png" alt="الشعار" style="max-width:210px;width:72%;display:block;margin:0 auto 12px;border-radius:12px">
     <p>لوحة إدارة المسابقة — دخول فريق المسابقة</p>
     <div class="field"><label for="em">البريد الإلكتروني</label><input type="email" id="em" placeholder="you@email.com" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false"></div>
-    <div class="field"><label for="pw">كلمة المرور</label><input type="password" id="pw" placeholder="••••••••" autocomplete="current-password"></div>
-    <button id="btnLogin" class="btn btn-gold" style="width:100%">دخول</button>
-    <button id="btnDemo" class="btn btn-ghost" style="width:100%;margin-top:8px">دخول تجريبيّ بلا حساب</button>
+    <div class="field hidden" id="codeF"><label for="code">رمز الدخول (وصلك على بريدك)</label><input id="code" inputmode="numeric" maxlength="6" dir="ltr" placeholder="000000" autocomplete="one-time-code" style="text-align:center;letter-spacing:6px;font-size:20px"></div>
+    <button id="btnLogin" class="btn btn-gold" style="width:100%">أرسل رمز الدخول</button>
+    <button id="btnDemo" class="btn btn-ghost hidden" style="width:100%;margin-top:8px">دخول تجريبيّ بلا حساب</button>
     <div id="loginErr" class="lock-note" style="color:var(--bad)"></div>
+    <div id="loginMsg" class="lock-note"></div>
   </div>
 </div>
 
@@ -52,8 +53,9 @@
 <div id="modalRoot"></div>
 <!-- /ADMIN-ROOT -->
 
-<script src="assets/core.js?v=1795866868"></script>
-<script src="assets/admin.js?v=1795866868"></script>
+<script src="assets/config.js?v=1795979365"></script>
+<script src="assets/core.js?v=1795979365"></script>
+<script src="assets/admin.js?v=1795979365"></script>
 <script>adminMain()</script>
 </body>
 </html>

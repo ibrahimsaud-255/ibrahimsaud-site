@@ -11,8 +11,11 @@ const CONFIG = {
   short: 'مسابقة الماجد',
   org: 'جمعية الدعوة والإرشاد وتوعية الجاليات بمحافظة ثادق',
   partner: 'مؤسسة الماجد الأهلية',
+  email: 'thadiqaldawa@hotmail.com',
+  phone: '0573966627',  // رقم التواصل الرسميّ (واتساب أو اتصال)  // البريد الرسميّ للجمعيّة (للتواصل والردّ على رسائل المنصّة)
   text: 'الأربعون النووية',
-  demo: true,
+  // الوضع التجريبيّ = لا خادم مربوط (assets/config.js بلا apiUrl): البيانات وهميّة في المتصفّح
+  demo: !(window.MS_CONFIG && window.MS_CONFIG.apiUrl),
   storageKey: 'majed_sunnah_v1',
   groupSize: 25,
   // المراكز تُعدَّل من «الإعدادات» في لوحة الإدارة
@@ -166,15 +169,15 @@ const DB = (() => {
   function nextNo() { state.seq += 1; return state.seq; }
   function addLog(t) { state.log.unshift({ t, at: Date.now() }); state.log = state.log.slice(0, 60); }
 
-  // رمز التحقّق: في الوضع التجريبيّ يظهر الرمز على الشاشة؛ عند الربط يُرسل للبريد من الخادم.
+  // رمز التحقّق في الوضع التجريبيّ: يظهر على الشاشة (في الوضع الحقيقيّ يُرسله الخادم بالبريد — API أدناه)
   const otps = {};
-  async function sendOtp(email) {
-    const code = String(Math.floor(1000 + Math.random() * 9000));
-    otps[email.toLowerCase()] = { code, at: Date.now() };
-    return { demoCode: CONFIG.demo ? code : null };
+  async function sendOtp(email, purpose = 'register') {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    otps[purpose + '|' + email.toLowerCase()] = { code, at: Date.now() };
+    return { demoCode: code };
   }
-  async function verifyOtp(email, code) {
-    const o = otps[email.toLowerCase()];
+  async function verifyOtp(email, code, purpose = 'register') {
+    const o = otps[purpose + '|' + email.toLowerCase()];
     return !!o && o.code === String(code).trim() && Date.now() - o.at < 10 * 60e3;
   }
   return { load, save, reset, nextNo, addLog, sendOtp, verifyOtp, get s() { return load(); } };
@@ -287,3 +290,79 @@ function confirmSheet(msg, yes, onYes) {
     onMount: (el, close) => $('[data-yes]', el).onclick = () => { close(); onYes(); } });
 }
 const csv = rows =>rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+
+
+/* ═════════ API — طبقة البيانات الوحيدة التي تكلّمها الصفحتان ═════════
+ * وضعان بنفس الواجهة:
+ *   • حقيقيّ (assets/config.js فيه apiUrl): كلّ شيء عبر خادم المسابقة (server/functions/api.ts) ورموز التحقّق بالبريد.
+ *   • تجريبيّ: نفس السلوك على بيانات وهميّة في المتصفّح (DB أعلاه) والرمز يظهر على الشاشة.
+ */
+const API = (() => {
+  const base = String((window.MS_CONFIG && window.MS_CONFIG.apiUrl) || '').replace(/\/$/, '');
+  const live = !!base;
+  const TOK = 'ms_tok';
+  const tok = { get() { try { return localStorage.getItem(TOK) || ''; } catch { return ''; } }, set(v) { try { v ? localStorage.setItem(TOK, v) : localStorage.removeItem(TOK); } catch {} } };
+  const fail = (m, status) => { const e = new Error(m); e.status = status; throw e; };
+  async function req(path, body, auth) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (auth && tok.get()) headers.Authorization = 'Bearer ' + tok.get();
+    let r;
+    try { r = await fetch(base + path, body ? { method: 'POST', headers, body: JSON.stringify(body) } : { headers }); }
+    catch { fail('تعذّر الاتصال بالخادم — تحقّق من الإنترنت وحاول مرّة أخرى'); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { if (r.status === 401 && auth) tok.set(''); fail(d.error || 'خطأ ' + r.status, r.status); }
+    return d;
+  }
+  const demoCounts = S => { const c = {}; S.participants.forEach(p => { if (p.status !== 'withdrawn') c[p.track] = (c[p.track] || 0) + 1; }); return c; };
+
+  return {
+    live,
+    hasSession: () => !!tok.get(),
+    logout() { tok.set(''); },
+
+    // الصفحة العامّة: فتح التسجيل، المراكز، المرحلة، أعداد المسارات
+    async publicInfo() {
+      if (live) return req('/public');
+      const S = DB.load();
+      return { regOpen: S.settings.regOpen, centers: S.settings.centers, phase: S.settings.phase ?? 1, counts: demoCounts(S) };
+    },
+    // رمز تحقّق بالبريد: purpose = register | me | staff  ← في التجريبيّ يُعاد الرمز ليظهر على الشاشة
+    async sendCode(email, purpose) {
+      if (live) { await req(purpose === 'staff' ? '/staff/otp' : '/otp', { email, purpose }); return {}; }
+      return DB.sendOtp(email, purpose);
+    },
+    // التسجيل: الخادم يتحقّق من الرمز والبيانات والمسار، ويوزّع على مجموعة
+    async register(d, code) {
+      if (live) return req('/register', { ...d, code });
+      const S = DB.load();
+      if (!S.settings.regOpen) fail('التسجيل مغلق حالياً');
+      if (!(await DB.verifyOtp(d.email, code, 'register'))) fail('الرمز غير صحيح');
+      const same = p => p.email.toLowerCase() === d.email.toLowerCase() && p.name.replace(/\s+/g, ' ').trim() === d.name.replace(/\s+/g, ' ').trim();
+      if (S.participants.some(same)) fail('هذا المشارك مسجّل مسبقاً بنفس البريد والاسم');
+      const p = { id: uid(), no: DB.nextNo(), name: d.name, gender: d.gender, age: +d.age, arabic: d.arabic, nationality: d.nationality, phone: d.phone, email: d.email.toLowerCase(),
+        center: d.center, guardian: d.guardian, memorized: +d.memorized, goal: d.goal, track: d.track, status: 'pending', verified: true, createdAt: Date.now(), group: null,
+        note: suggestTrack(d).note || '' };
+      S.participants.push(p); assignGroup(S, p); DB.addLog(`تسجيل جديد: ${p.name} — ${TRACK(p.track).name}`); DB.save();
+      const g = S.groups.find(x => x.id === p.group);
+      return { ok: true, participant: { id: p.id, no: p.no, name: p.name, track: p.track, status: p.status, group: p.group, groupN: g?.n } };
+    },
+    // صفحة المشارك: كلّ من سجّل بهذا البريد (العائلة الواحدة) ودرجاتهم
+    async me(email, code) {
+      if (live) return req('/me', { email, code });
+      if (!(await DB.verifyOtp(email, code, 'me'))) fail('الرمز غير صحيح');
+      const S = DB.load(), mine = S.participants.filter(p => p.email.toLowerCase() === email.toLowerCase());
+      if (!mine.length) fail('لا يوجد تسجيل بهذا البريد');
+      const scores = [], finals = [];
+      mine.forEach(p => { Object.entries(S.scores).forEach(([e, m]) => m[p.id] != null && scores.push({ exam_id: e, participant_id: p.id, score: m[p.id] })); const f = finalScore(S, p); if (f != null) finals.push({ participant_id: p.id, total: f }); });
+      return { participants: mine.map(p => ({ id: p.id, no: p.no, name: p.name, track: p.track, status: p.status, group: p.group, groupN: S.groups.find(g => g.id === p.group)?.n })),
+        scores, finals, passMark: S.settings.passMark, phase: S.settings.phase ?? 1 };
+    },
+    demoEmail() { if (live) return ''; const S = DB.load(); return (S.participants.find(p => p.status === 'active' && S.scores.e1?.[p.id] != null) || S.participants[0])?.email || ''; },
+
+    // الفريق
+    async staffLogin(email, code) { const d = await req('/staff/login', { email, code }); tok.set(d.token); return d; },
+    async adminState() { if (live) return req('/admin/state', null, true); return DB.load(); },
+    // تعديل واحد: في التجريبيّ الحالة عُدّلت في الذاكرة فيكفي الحفظ؛ في الحقيقيّ يُرسل للخادم
+    async op(op, payload = {}) { if (live) return req('/admin/op', { op, ...payload }, true); DB.save(); return { ok: true }; },
+  };
+})();

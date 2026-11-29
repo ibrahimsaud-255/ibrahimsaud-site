@@ -69,6 +69,7 @@ body.site{background:#fff}
 .foot-in{max-width:1080px;margin:0 auto;display:flex;gap:40px;flex-wrap:wrap;padding-bottom:18px;border-bottom:.5px solid var(--line)}
 .foot-in div{display:flex;flex-direction:column;gap:2px}
 .foot-in b{color:var(--ink);font-weight:600}
+.foot-in a,.faq a{color:var(--accent,#0E5A4A);text-decoration:none}
 .foot-note{max-width:1080px;margin:14px auto 0}
 
 /* ═════════ تدفّق التسجيل (شاشة كاملة) ═════════ */

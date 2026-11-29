@@ -5,7 +5,8 @@
  * r-seg، r-list، r-item، r-member، r-dept-row، modal… — هنا المنطق والمحتوى فقط.
  */
 window.adminMain = () => {
-  let S = DB.load();
+  let S = API.live ? null : DB.load();
+  const addLog = t => { if (!API.live) DB.addLog(t); };
   const ROLES = {
     admin:   { name: 'مدير المسابقة',    role: 'الإدارة',            c: '#0E5A4A', pages: ['home', 'desktop', 'people', 'tracks', 'groups', 'exams', 'judging', 'results', 'reports', 'setup'] },
     sci:     { name: 'اللجنة العلميّة',  role: 'الإشراف العلميّ',    c: '#A47B2C', pages: ['home', 'desktop', 'people', 'tracks', 'exams', 'judging', 'results', 'reports'] },
@@ -57,10 +58,39 @@ window.adminMain = () => {
   applyLook(); try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyLook); } catch (e) {}
 
   /* ═════════ الدخول ═════════ */
-  const enter = () => { $('#loginView').classList.add('hidden'); $('#appShell').classList.remove('hidden'); SS.set('ms_in', '1'); render(); };
+  const showLogin = () => { $('#appShell').classList.add('hidden'); $('#loginView').classList.remove('hidden'); };
+  const enter = async () => {
+    if (API.live) {
+      try { S = await API.adminState(); role = S.me.role; }
+      catch (e) { API.logout(); $('#loginErr').textContent = e.message; return showLogin(); }
+    }
+    $('#loginView').classList.add('hidden'); $('#appShell').classList.remove('hidden'); SS.set('ms_in', '1'); render();
+  };
+  // الدخول: البريد ← رمز من ٦ أرقام بالبريد (لا كلمات مرور). في التجريبيّ: دخول مباشر.
+  const login = { sent: false };
+  $('#btnDemo').classList.toggle('hidden', !CONFIG.demo);
   $('#btnDemo').onclick = enter;
-  $('#btnLogin').onclick = () => CONFIG.demo ? enter() : ($('#loginErr').textContent = 'يُفعَّل الدخول بالحسابات عند ربط قاعدة البيانات');
-  $('#logout').onclick = () => { SS.del('ms_in'); $('#appShell').classList.add('hidden'); $('#loginView').classList.remove('hidden'); };
+  if (!API.live) $('#btnLogin').textContent = 'دخول';
+  const loginGo = async () => {
+    if (!API.live) return enter();
+    const email = $('#em').value.trim().toLowerCase(), err = $('#loginErr'), msg = $('#loginMsg'), b = $('#btnLogin');
+    err.textContent = '';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return (err.textContent = 'اكتب بريدك الإلكتروني');
+    if (b.disabled) return; b.disabled = true;
+    try {
+      if (!login.sent) {
+        await API.sendCode(email, 'staff'); login.sent = true;
+        $('#codeF').classList.remove('hidden'); $('#code').focus(); b.textContent = 'دخول';
+        msg.textContent = 'إذا كان بريدك ضمن فريق المسابقة، يصلك رمز من ٦ أرقام خلال دقيقة.';
+      } else {
+        await API.staffLogin(email, $('#code').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim()); await enter();
+      }
+    } catch (e) { err.textContent = e.message; } finally { b.disabled = false; }
+  };
+  $('#btnLogin').onclick = loginGo;
+  ['#em', '#code'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') loginGo(); }));
+  $('#em').addEventListener('input', () => { if (login.sent) { login.sent = false; $('#codeF').classList.add('hidden'); $('#btnLogin').textContent = 'أرسل رمز الدخول'; } });
+  $('#logout').onclick = () => { SS.del('ms_in'); API.logout(); showLogin(); };
   $('#navSetup').onclick = () => go('setup');
   if (IN_ARTIFACT) { const a = $('#toSite'); a.href = '#top'; a.removeAttribute('target'); }
   $('#ctDate').textContent = new Date().toLocaleDateString('ar-SA-u-ca-gregory', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -87,17 +117,24 @@ window.adminMain = () => {
   const head = (t, sub, acts = '') => `<div class="page-head"><div><h1>${t}</h1><p class="r-sub" style="margin:4px 0 0">${sub}</p></div>${acts ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${acts}</div>` : ''}</div>`;
   const empty = (icon, t) => `<div class="r-empty"><i data-lucide="${icon}"></i><p>${t}</p></div>`;
   const save = msg => { DB.save(); if (msg) rToast(msg); };
+  const authFail = e => { rToast(e.message, true); if (e.status === 401 || e.status === 403) setTimeout(() => { API.logout(); location.reload(); }, 1400); };
+  const reload = async () => { if (API.live) { try { S = await API.adminState(); } catch (e) { return authFail(e); } } render(); };
+  // تعديل واحد: الحالة تُعدَّل في الشاشة فوراً، ثمّ يُرسل للخادم (أو يُحفظ في المتصفّح في التجريبيّ)
+  async function commit(op, payload, msg, after) {
+    try { const r = await API.op(op, payload); if (msg) rToast(msg); if (API.live && after === 'reload') await reload(); return r; }
+    catch (e) { authFail(e); if (API.live) await reload(); return null; }
+  }
   const finalists = () => active().filter(p => { const a = stageAvg(S, p); return a != null && a >= S.settings.passMark; });
   const scoreChip = v => v == null ? chip('لم يُختبر', '#94a3b8') : v >= S.settings.passMark ? chip('متقدّم', '#22c55e') : chip('يحتاج دعماً', '#FF9F0A');
   const appImg = k => `<span class="lp-ic ai ai-img"><img src="${window.ASSETS?.[PAGES[k].app] || `ui/apps/${PAGES[k].app}.webp`}" alt="" draggable="false" decoding="async"></span>`;
 
   /* ═════════ الغلاف: الحساب + القائمة + الشريط السفليّ ═════════ */
   function render() {
-    S = DB.load();
-    const R = ROLES[role]; if (!R.pages.includes(page)) page = R.pages[0];
+    if (!API.live) S = DB.load();
+    const R = ROLES[role], meName = API.live ? (S.me?.name || S.me?.email) : R.name; if (!R.pages.includes(page)) page = R.pages[0];
     const pend = S.participants.filter(p => p.status === 'pending').length;
-    $('#rMe').innerHTML = `<button type="button" class="nv-me" id="meBtn">${av(R.name, R.c, 36)}<span class="nv-me-t"><b>${R.name}</b><small>${R.role}</small></span><i data-lucide="chevron-down"></i></button>`;
-    $('#meBtn').onclick = roleSheet;
+    $('#rMe').innerHTML = `<button type="button" class="nv-me" id="meBtn">${av(meName, R.c, 36)}<span class="nv-me-t"><b>${esc(meName)}</b><small>${R.role}</small></span><i data-lucide="chevron-down"></i></button>`;
+    $('#meBtn').onclick = API.live ? meSheet : roleSheet;
     let g0 = null, out = '';
     R.pages.filter(k => PAGES[k].g !== 'foot').forEach(k => {
       const P = PAGES[k];
@@ -124,6 +161,10 @@ window.adminMain = () => {
   const bindGo = () => $$('#main [data-go], #dkBar [data-go]').forEach(b => b.onclick = () => { const f = b.dataset.fx && FX[b.dataset.fx]; f && f(); go(b.dataset.go); });
   const repaint = v => { VIEWS[v](); bindGo(); icons(); };
 
+  function meSheet() {
+    openSheet({ title: 'حسابي', body: `<div class="r-item" style="cursor:default">${av(S.me.name || S.me.email, ROLES[role].c, 40)}<span class="r-item-t"><b>${esc(S.me.name || '—')}</b><small dir="ltr" style="text-align:right">${esc(S.me.email)}</small></span>${chip(ROLES[role].role, ROLES[role].c)}</div>`,
+      foot: '<button class="btn btn-ghost" id="mOut" type="button">تسجيل الخروج</button>', onMount: () => $('#mOut').onclick = () => { API.logout(); location.reload(); } });
+  }
   function roleSheet() {
     openSheet({ title: 'تبديل الدور', body: `<p class="r-sub" style="margin-bottom:12px">كلّ دور يرى ما يخصّه فقط. (للتجربة في الوضع التجريبيّ)</p><div class="r-list">${Object.entries(ROLES).map(([k, r]) =>
       `<button class="r-item" data-r="${k}">${av(r.name, r.c, 38)}<span class="r-item-t"><b>${r.name}</b><small>${r.pages.map(p => PAGES[p].t).join('، ')}</small></span>${k === role ? chip('الحاليّ', '#22c55e') : ''}<i data-lucide="chevron-left"></i></button>`).join('')}</div>`,
@@ -195,7 +236,7 @@ window.adminMain = () => {
       $$('[data-g]').forEach(b => b.onclick = () => { ui.gender = b.dataset.g; re(); });
       $('#all') && ($('#all').onchange = e => { rows.forEach(p => e.target.checked ? ui.sel.add(p.id) : ui.sel.delete(p.id)); re(); });
       $$('[data-sel]').forEach(c => { c.onclick = e => e.stopPropagation(); c.onchange = () => { c.checked ? ui.sel.add(c.dataset.sel) : ui.sel.delete(c.dataset.sel); re(); }; });
-      $('#bulkOk') && ($('#bulkOk').onclick = () => { let n = 0; ui.sel.forEach(id => { const p = S.participants.find(x => x.id === id); if (p && p.status === 'pending') { p.status = 'active'; n++; } }); ui.sel.clear(); DB.addLog(`اعتماد ${n} تسجيلاً`); save(`اعتُمد ${AR(n)} مشاركاً`); render(); });
+      $('#bulkOk') && ($('#bulkOk').onclick = () => { const ids = [...ui.sel]; let n = 0; ids.forEach(id => { const p = S.participants.find(x => x.id === id); if (p && p.status === 'pending') { p.status = 'active'; n++; } }); ui.sel.clear(); addLog(`اعتماد ${n} تسجيلاً`); render(); commit('persons.approve', { ids }, `اعتُمد ${AR(n)} مشاركاً`); });
       $('#bulkWa') && ($('#bulkWa').onclick = () => waSheet([...ui.sel]));
       $('#waAll').onclick = () => waSheet(rows.map(p => p.id));
       $('#bulkClr') && ($('#bulkClr').onclick = () => { ui.sel.clear(); re(); });
@@ -226,7 +267,7 @@ window.adminMain = () => {
           return `<div class="card r-card"><div class="r-card-h"><h3><span class="r-dot" style="background:${t.color}"></span>${t.name}، المجموعة ${AR(g.n)}</h3>${chip(g.gender === 'm' ? 'بنين/رجال' : 'بنات/نساء', g.gender === 'm' ? '#0E5A4A' : '#A47B2C')}</div>
             <button class="r-member" data-g="${g.id}">${g.teacher ? av(g.teacher, t.color) : '<span class="r-thumb"><i data-lucide="user-plus"></i></span>'}<span><b>${g.teacher ? esc(g.teacher) : 'بلا محفّظ'}</b><small class="num">${AR(mem.length)} مشاركاً</small></span>${g.teacher ? chip('مُسند', '#22c55e') : chip('عيّن محفّظاً', '#FF9F0A')}</button></div>`; }).join('')}</div></div>`;
       $('#gt').onchange = e => { ui.track = e.target.value; repaint('groups'); };
-      $('#redo') && ($('#redo').onclick = () => { autoGroups(S); DB.addLog('أُعيد توزيع المجموعات آلياً'); save('أُعيد التوزيع'); render(); });
+      $('#redo') && ($('#redo').onclick = async () => { if (!API.live) { autoGroups(S); addLog('أُعيد توزيع المجموعات آلياً'); } await commit('groups.auto', {}, 'أُعيد التوزيع', 'reload'); if (!API.live) render(); });
       $$('[data-g]').forEach(c => c.onclick = () => groupSheet(c.dataset.g));
     },
 
@@ -254,7 +295,7 @@ window.adminMain = () => {
           const raw = inp.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
           if (raw === '') delete sc[inp.dataset.s];
           else { const n = Math.round(+raw); if (isNaN(n)) return rToast('اكتب رقماً من ٠ إلى ١٠٠', true); sc[inp.dataset.s] = Math.max(0, Math.min(100, n)); inp.value = sc[inp.dataset.s]; }
-          $(`[data-stc="${inp.dataset.s}"]`).innerHTML = scoreChip(sc[inp.dataset.s]); DB.save();
+          $(`[data-stc="${inp.dataset.s}"]`).innerHTML = scoreChip(sc[inp.dataset.s]); commit('score.set', { exam: e.id, pid: inp.dataset.s, value: sc[inp.dataset.s] ?? null });
         };
         inp.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); const all = $$('[data-s]'); all[all.indexOf(inp) + 1]?.focus(); } };
       });
@@ -275,7 +316,7 @@ window.adminMain = () => {
             <td><button class="btn ${tot == null ? 'btn-gold' : 'btn-ghost'} btn-sm" data-judge="${p.id}">${tot == null ? 'تحكيم' : 'تعديل'}</button></td></tr>`; }).join('')}</tbody></table></div>` : empty('trophy', 'لا متأهّلين بعد في هذا الاختيار')}</div></div>`;
       $$('[data-jg]').forEach(b => b.onclick = () => { ui.jGender = b.dataset.jg; repaint('judging'); });
       $('#jt').onchange = e => { ui.jTrack = e.target.value; repaint('judging'); };
-      $$('[data-jd]').forEach(i => i.onchange = () => { const [cid, k] = i.dataset.jd.split(':'); S.committees.find(c => c.id === cid).judges[+k] = i.value.trim(); save('حُفظ'); });
+      $$('[data-jd]').forEach(i => i.onchange = () => { const [cid, k] = i.dataset.jd.split(':'); const c = S.committees.find(c => c.id === cid); c.judges[+k] = i.value.trim(); commit('committee.save', { id: cid, judges: c.judges }, 'حُفظ'); });
       $$('[data-judge]').forEach(b => b.onclick = () => judgeSheet(b.dataset.judge));
     },
 
@@ -327,16 +368,34 @@ window.adminMain = () => {
         <div class="r-grid2"><div class="card r-card"><div class="r-card-h"><h3><i data-lucide="sliders-horizontal"></i> المسابقة</h3></div>
           <div class="r-act" style="cursor:default"><i data-lucide="door-open"></i><span><b>التسجيل مفتوح</b><small>إيقافه يغلق صفحة التسجيل العامّة</small></span><input type="checkbox" id="sOpen" ${S.settings.regOpen ? 'checked' : ''} style="width:22px;height:22px"></div>
           <div class="field"><label>درجة التأهّل للتصفيات (من ١٠٠)</label><input id="sPass" type="number" value="${S.settings.passMark}"></div>
-          <div class="field"><label>متوسّط حجم المجموعة</label><input id="sSize" type="number" value="${S.settings.groupSize}"></div></div>
+          <div class="field"><label>متوسّط حجم المجموعة</label><input id="sSize" type="number" value="${S.settings.groupSize}"></div>
+          <div class="field"><label>المرحلة الحاليّة (تظهر للمشاركين في «صفحتي»)</label><select id="sPhase">${CONFIG.phases.map((x, i) => `<option value="${i}" ${(S.settings.phase ?? 1) === i ? 'selected' : ''}>${x.name}</option>`).join('')}</select></div></div>
         <div class="card r-card"><div class="r-card-h"><h3><i data-lucide="map-pin"></i> المراكز</h3><span class="r-sub">تظهر في نموذج التسجيل</span></div>
           <div class="field"><label>مركز في كلّ سطر</label><textarea id="sCenters" rows="6">${esc(S.settings.centers.join('\n'))}</textarea></div>
           <p class="r-sub">تُضاف أسماء مراكز محافظة ثادق من الجمعيّة.</p></div></div>
-        <button class="btn btn-gold" id="sSave"><i data-lucide="save"></i> حفظ الإعدادات</button></div>`;
+        <button class="btn btn-gold" id="sSave"><i data-lucide="save"></i> حفظ الإعدادات</button>
+        <div class="card r-card" style="margin-top:16px"><div class="card-h r-card-h"><h3><i data-lucide="users"></i> فريق المسابقة</h3><span class="r-sub">يدخلون اللوحة ببريدهم ورمز يصلهم عليه</span></div>
+          ${(S.staff || []).map(m => `<div class="r-member" style="cursor:default">${av(m.name || m.email, ROLES[m.role]?.c || '#94a3b8', 38)}<span><b>${esc(m.name || '—')}</b><small dir="ltr" style="text-align:right">${esc(m.email)}</small></span>
+            ${chip(ROLES[m.role]?.role || m.role, ROLES[m.role]?.c || '#94a3b8')}${m.email === (S.me?.email || '') ? '' : `<button class="btn btn-ghost btn-sm" data-unstaff="${esc(m.email)}" style="flex:none">إزالة</button>`}</div>`).join('') || empty('users', 'لم يُضف أحد بعد')}
+          <div style="display:grid;grid-template-columns:2fr 1.4fr 1fr auto;gap:8px;align-items:end;margin-top:12px" class="st-add">
+            <div class="field" style="margin:0"><label>البريد</label><input id="stE" type="email" dir="ltr" placeholder="name@example.com"></div>
+            <div class="field" style="margin:0"><label>الاسم</label><input id="stN"></div>
+            <div class="field" style="margin:0"><label>الدور</label><select id="stR">${Object.entries(ROLES).map(([k, r]) => `<option value="${k}">${r.role}</option>`).join('')}</select></div>
+            <button class="btn btn-gold" id="stAdd"><i data-lucide="user-plus"></i> إضافة</button></div>
+          <p class="r-sub" style="margin-top:8px">المدير يرى كلّ شيء، واللجنة العلميّة الدرجات والتحكيم، والمحكّم التحكيم فقط، والمحفّظ مجموعاته ودرجاتها.</p></div></div>`;
+      S.staff ||= [];
+      $('#stAdd').onclick = async () => {
+        const email = $('#stE').value.trim().toLowerCase(), name = $('#stN').value.trim(), r = $('#stR').value;
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return rToast('اكتب بريداً صحيحاً', true);
+        S.staff = S.staff.filter(m => m.email !== email).concat({ email, name, role: r, active: true });
+        if (await commit('staff.save', { email, name, role: r }, 'أُضيف للفريق', 'reload') && !API.live) render();
+      };
+      $$('[data-unstaff]').forEach(b => b.onclick = async () => { S.staff = S.staff.filter(m => m.email !== b.dataset.unstaff); await commit('staff.delete', { email: b.dataset.unstaff }, 'أُزيل من الفريق', 'reload'); if (!API.live) render(); });
       $('#sSave').onclick = () => {
         S.settings.regOpen = $('#sOpen').checked; S.settings.passMark = Math.max(1, Math.min(100, +$('#sPass').value || 70));
         S.settings.groupSize = Math.max(5, Math.min(60, +$('#sSize').value || 25));
         S.settings.centers = $('#sCenters').value.split('\n').map(s => s.trim()).filter(Boolean); if (!S.settings.centers.length) S.settings.centers = ['ثادق'];
-        DB.addLog('تحديث الإعدادات'); save('حُفظت الإعدادات');
+        S.settings.phase = +$('#sPhase').value; addLog('تحديث الإعدادات'); commit('settings.save', { settings: S.settings }, 'حُفظت الإعدادات');
       };
     },
   };
@@ -365,13 +424,14 @@ window.adminMain = () => {
           const oldT = p.track, oldG = p.gender;
           Object.assign(p, { name: v('#pName'), gender: v('#pG'), age: +v('#pAge') || 0, nationality: v('#pNat'), phone: v('#pPh'), email: v('#pEm'), track: +v('#pT'), status: v('#pS') });
           if (p.track !== oldT) p.note = '';
-          if (isNew) { p.no = DB.nextNo(); S.participants.push(p); }
+          if (isNew) { p.no = API.live ? '…' : DB.nextNo(); S.participants.push(p); }
           if (isNew || p.track !== oldT || p.gender !== oldG) assignGroup(S, p);
-          DB.addLog(`${isNew ? 'إضافة' : 'تعديل'}: ${p.name}`); save('حُفظ'); close(); render();
+          addLog(`${isNew ? 'إضافة' : 'تعديل'}: ${p.name}`); close(); render();
+          commit('person.save', { p: isNew ? { ...p, id: undefined } : p }, 'حُفظ', 'reload');
         };
         $('#mWa') && ($('#mWa').onclick = () => waSheet([p.id]));
         $('#mDel') && ($('#mDel').onclick = () => openSheet({ title: 'حذف المشارك', body: `<p>حذف ${esc(p.name)} نهائياً؟ لا يمكن التراجع.</p>`, foot: '<button class="btn btn-ghost" data-x type="button">إلغاء</button><button class="btn btn-gold" id="mYes" type="button" style="background:var(--bad)">حذف</button>',
-          onMount: (e2, c2) => $('#mYes').onclick = () => { S.participants = S.participants.filter(x => x.id !== p.id); DB.addLog(`حذف: ${p.name}`); save('حُذف'); c2(); render(); } }));
+          onMount: (e2, c2) => $('#mYes').onclick = () => { S.participants = S.participants.filter(x => x.id !== p.id); addLog(`حذف: ${p.name}`); c2(); render(); commit('person.delete', { id: p.id }, 'حُذف'); } }));
       },
     });
   }
@@ -384,7 +444,7 @@ window.adminMain = () => {
         <div class="r-list">${mem.map(p => `<div class="r-item" style="cursor:default">${av(p.name, gc(p), 34)}<span class="r-item-t"><b>${esc(p.name)}</b><small class="num" dir="ltr" style="text-align:right">${esc(p.phone)}</small></span><span class="r-badge num" style="--c:#0E5A4A">${AR(stageAvg(S, p)) || '—'}</span></div>`).join('')}</div>`,
       foot: `<button class="btn btn-ghost" id="gWa" type="button"><i data-lucide="message-circle"></i> واتساب للمجموعة</button><button class="btn btn-ghost" id="gCsv" type="button"><i data-lucide="download"></i> كشف المجموعة</button>${role === 'admin' ? '<button class="btn btn-gold" id="mSave" type="button">حفظ</button>' : ''}`,
       onMount: (el, close) => {
-        $('#mSave') && ($('#mSave').onclick = () => { g.teacher = $('#gT').value.trim(); save('حُفظ'); close(); render(); });
+        $('#mSave') && ($('#mSave').onclick = () => { g.teacher = $('#gT').value.trim(); close(); render(); commit('group.save', { id: g.id, teacher: g.teacher }, 'حُفظ'); });
         $('#gWa').onclick = () => waSheet(mem.map(p => p.id));
         $('#gCsv').onclick = () => exportTable(`كشف-${t.name}-${g.n}.csv`, [['الرقم', 'الاسم', 'العمر', 'الجوّال'], ...mem.map(p => [p.no, p.name, p.age, p.phone])]);
       },
@@ -404,7 +464,7 @@ window.adminMain = () => {
         $$('[data-c]', el).forEach(i => i.oninput = () => { const c = CONFIG.criteria.find(x => x.key === i.dataset.c); f[c.key] = i.value === '' ? '' : Math.max(0, Math.min(c.max, +i.value || 0)); $('#jTot').textContent = AR(tot()); });
         $('#mSave').onclick = () => {
           if (CONFIG.criteria.some(c => f[c.key] == null || f[c.key] === '')) return rToast('أكمل كلّ المعايير', true);
-          S.finals[pid] = f; DB.addLog(`تحكيم: ${p.name} — ${tot()}`); save('اعتُمدت الدرجة'); close(); render();
+          S.finals[pid] = f; addLog(`تحكيم: ${p.name} — ${tot()}`); close(); render(); commit('final.set', { pid, f }, 'اعتُمدت الدرجة');
         };
       },
     });
@@ -456,7 +516,7 @@ window.adminMain = () => {
           }).join('');
           $$('[data-wa]', el).forEach(a => a.addEventListener('click', () => {
             (S.wa[a.dataset.wa] = S.wa[a.dataset.wa] || []).push({ tpl: st.tpl, exam: needEx ? st.exam : null, at: Date.now() });
-            DB.save(); setTimeout(paint, 300);
+            commit('wa.log', { pid: a.dataset.wa, tpl: st.tpl, exam: needEx ? st.exam : null }); setTimeout(paint, 300);
           }));
           icons();
         };
@@ -476,5 +536,5 @@ window.adminMain = () => {
   }
 
   window.UI_ADMIN.render = () => { if (!$('#appShell').classList.contains('hidden')) render(); };
-  if (SS.get('ms_in')) enter();
+  if (API.live ? API.hasSession() : SS.get('ms_in')) enter();
 };
