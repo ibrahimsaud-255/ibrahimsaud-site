@@ -155,7 +155,8 @@ window.siteMain = () => {
         <h2>تحقّق من بريدك</h2><p class="muted">أرسلنا رمزاً من ٦ أرقام إلى<br><b dir="ltr" style="color:var(--ink)">${esc(d.email)}</b><br><small>إذا ما وصل خلال دقيقة، راجع مجلّد الرسائل غير المرغوبة.</small></p></div>
         ${OTP6}
         ${r.demoCode ? `<p class="demo-code">الوضع التجريبيّ: الرمز هو <b class="num" dir="ltr">${r.demoCode}</b></p>` : ''}
-        <p style="text-align:center;margin-top:16px"><button class="btn btn-ghost btn-sm" id="resend">إعادة إرسال الرمز</button></p>`);
+        <p style="text-align:center;margin-top:16px"><button class="btn btn-ghost btn-sm" id="resend">إعادة إرسال الرمز</button></p>
+        <p class="muted" style="text-align:center;font-size:12.5px;margin-top:14px">بتأكيد التسجيل توافق على استخدام بياناتك لتنظيم المسابقة فقط، ولا نشاركها مع أيّ جهة خارج الجمعيّة.</p>`);
       const box = otpBoxes(F.body, () => submit());
       $('#resend').onclick = () => busy($('#resend'), async () => { try { const x = await API.sendCode(d.email, 'register'); toast('أُرسل رمز جديد', 'mail'); if (x.demoCode) $('.demo-code b').textContent = x.demoCode; } catch (e) { toast(e.message, 'info'); } });
       F.foot(`<button class="btn btn-lg btn-primary" id="next">تأكيد التسجيل</button>`);
