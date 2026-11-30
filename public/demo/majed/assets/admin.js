@@ -411,7 +411,7 @@ window.adminMain = () => {
       body: `<div class="field"><label>الاسم</label><input id="pName" value="${esc(p.name)}"></div>
         ${row2(`<div class="field"><label>الجنس</label><select id="pG">${opt('m', p.gender, 'ذكر')}${opt('f', p.gender, 'أنثى')}</select></div>`, `<div class="field"><label>العمر</label><input id="pAge" type="number" value="${esc(p.age)}"></div>`)}
         ${row2(`<div class="field"><label>الجوّال</label><input id="pPh" dir="ltr" style="text-align:right" value="${esc(p.phone)}"></div>`, `<div class="field"><label>البريد</label><input id="pEm" dir="ltr" style="text-align:right" value="${esc(p.email)}"></div>`)}
-        <div class="field"><label>الجنسيّة</label><input id="pNat" value="${esc(p.nationality)}"></div>
+        ${row2(`<div class="field"><label>الجنسيّة</label><input id="pNat" value="${esc(p.nationality)}"></div>`, `<div class="field"><label>لغة التسجيل</label><input value="${esc(langAr(p.lang))}" disabled></div>`)}
         ${row2(`<div class="field"><label>المسار</label><select id="pT">${TRACKS.map(t => opt(t.id, p.track, t.name)).join('')}</select></div>`, `<div class="field"><label>الحالة</label><select id="pS">${Object.entries(ST).map(([k, [t]]) => opt(k, p.status, t)).join('')}</select></div>`)}
         ${p.note ? `<div class="r-demo-note"><i data-lucide="triangle-alert"></i><div>${esc(p.note)}</div></div>` : ''}
         ${isNew ? '' : `<p class="r-sub" style="margin:6px 0">المجموعة: ${grpName(p.group)}، مسجّل ${fmtDate(p.createdAt)}${p.guardian ? '، وليّ الأمر: ' + esc(p.guardian) : ''}</p>
@@ -499,8 +499,8 @@ window.adminMain = () => {
       body: `<div class="r-tabs">${Object.entries(WA_TPL).map(([k, v]) => `<button data-tpl="${k}" class="${k === st.tpl ? 'on' : ''}">${v.t}</button>`).join('')}</div>
         <div class="field hidden" id="waExW"><label>الاختبار</label><select id="waEx">${S.exams.map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</select></div>
         <div class="field"><label>نصّ الرسالة</label><textarea id="waTx" rows="7"></textarea>
-          <p class="r-sub" style="margin-top:6px">يتعبّأ تلقائياً لكلّ مشارك: {الاسم} {الرقم} {المسار} {المقرر} {المجموعة} {الاختبار} {الدرجة}</p></div>
-        <div class="r-demo-note"><i data-lucide="info"></i><div>اضغط «إرسال» عند كلّ مشارك: يفتح واتساب برقمه والرسالة جاهزة، وأنت تضغط إرسال. تنحفظ علامة «أُرسلت» عند من أرسلت له.</div></div>
+          <p class="r-sub" style="margin-top:6px">يُعبَّأ تلقائيّاً لكلّ مشارك: {الاسم} {الرقم} {المسار} {المقرر} {المجموعة} {الاختبار} {الدرجة}</p></div>
+        <div class="r-demo-note"><i data-lucide="info"></i><div>اضغط «إرسال» عند كلّ مشارك: يفتح واتساب برقمه والرسالة جاهزة، وأنت تضغط إرسال. وتُحفظ علامة «أُرسلت» عند كلّ من أُرسل إليه.</div></div>
         <div class="r-list" id="waL"></div>`,
       foot: '<button class="btn btn-gold" data-x type="button">تمّ</button>',
       onMount: el => {
@@ -528,10 +528,13 @@ window.adminMain = () => {
     });
   }
 
+  // لغة الصفحة التي سجّل منها المشارك (للتواصل معه بلغته)
+  const LANG_AR = { ar: 'العربية', en: 'الإنجليزية', fr: 'الفرنسية', pt: 'البرتغالية', sw: 'السواحيلية', ha: 'الهوسا', so: 'الصومالية', am: 'الأمهرية', ur: 'الأردية', bn: 'البنغالية', id: 'الإندونيسية', tl: 'الفلبينية' };
+  const langAr = c => LANG_AR[c || 'ar'] || c;
   function exportPeople() {
     const ex = S.exams;
-    exportTable('المشاركون.csv', [['الرقم', 'الاسم', 'الجنس', 'العمر', 'الجنسيّة', 'العربيّة لغة أمّ', 'المركز', 'الجوّال', 'البريد', 'وليّ الأمر', 'المسار', 'المجموعة', 'الحالة', ...ex.map(e => e.name), 'تاريخ التسجيل'],
-      ...S.participants.map(p => [p.no, p.name, p.gender === 'm' ? 'ذكر' : 'أنثى', p.age, p.nationality, p.arabic === 'yes' ? 'نعم' : 'لا', p.center, p.phone, p.email, p.guardian || '', TRACK(p.track).name, grpName(p.group),
+    exportTable('المشاركون.csv', [['الرقم', 'الاسم', 'الجنس', 'العمر', 'الجنسيّة', 'العربيّة لغة أمّ', 'المركز', 'الجوّال', 'البريد', 'وليّ الأمر', 'لغة التسجيل', 'المسار', 'المجموعة', 'الحالة', ...ex.map(e => e.name), 'تاريخ التسجيل'],
+      ...S.participants.map(p => [p.no, p.name, p.gender === 'm' ? 'ذكر' : 'أنثى', p.age, p.nationality, p.arabic === 'yes' ? 'نعم' : 'لا', p.center, p.phone, p.email, p.guardian || '', langAr(p.lang), TRACK(p.track).name, grpName(p.group),
         ST[p.status][0], ...ex.map(e => e.kind === 'final' ? finalScore(S, p) ?? '' : S.scores[e.id]?.[p.id] ?? ''), new Date(p.createdAt).toISOString().slice(0, 10)])]);
   }
 

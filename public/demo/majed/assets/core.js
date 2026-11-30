@@ -327,8 +327,8 @@ const API = (() => {
       return { regOpen: S.settings.regOpen, centers: S.settings.centers, phase: S.settings.phase ?? 1, counts: demoCounts(S) };
     },
     // رمز تحقّق بالبريد: purpose = register | me | staff  ← في التجريبيّ يُعاد الرمز ليظهر على الشاشة
-    async sendCode(email, purpose) {
-      if (live) { await req(purpose === 'staff' ? '/staff/otp' : '/otp', { email, purpose }); return {}; }
+    async sendCode(email, purpose, lang) {
+      if (live) { await req(purpose === 'staff' ? '/staff/otp' : '/otp', { email, purpose, lang }); return {}; }
       return DB.sendOtp(email, purpose);
     },
     // التسجيل: الخادم يتحقّق من الرمز والبيانات والمسار، ويوزّع على مجموعة
@@ -340,7 +340,7 @@ const API = (() => {
       const same = p => p.email.toLowerCase() === d.email.toLowerCase() && p.name.replace(/\s+/g, ' ').trim() === d.name.replace(/\s+/g, ' ').trim();
       if (S.participants.some(same)) fail('هذا المشارك مسجّل مسبقاً بنفس البريد والاسم');
       const p = { id: uid(), no: DB.nextNo(), name: d.name, gender: d.gender, age: +d.age, arabic: d.arabic, nationality: d.nationality, phone: d.phone, email: d.email.toLowerCase(),
-        center: d.center, guardian: d.guardian, memorized: +d.memorized, goal: d.goal, track: d.track, status: 'pending', verified: true, createdAt: Date.now(), group: null,
+        center: d.center, guardian: d.guardian, memorized: +d.memorized, goal: d.goal, track: d.track, lang: d.lang || 'ar', status: 'pending', verified: true, createdAt: Date.now(), group: null,
         note: suggestTrack(d).note || '' };
       S.participants.push(p); assignGroup(S, p); DB.addLog(`تسجيل جديد: ${p.name} — ${TRACK(p.track).name}`); DB.save();
       const g = S.groups.find(x => x.id === p.group);

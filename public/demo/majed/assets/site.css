@@ -122,3 +122,44 @@ body.site{background:#fff}
 .tl span{flex:1;height:6px;border-radius:99px;background:var(--fill)}
 .tl span.on{background:var(--accent)}
 .tl span.now{background:var(--gold)}
+
+/* ── اللغات ── */
+.lang-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.lang-btn:hover{border-color:var(--accent);color:var(--accent)}
+.lang-btn svg{flex:none;color:var(--accent)}
+.lang-btn .lc{display:none}
+@media (max-width:460px){.lang-btn{padding:0 9px;gap:4px}#langName{display:none}.lang-btn .lc{display:inline;font-size:12px;letter-spacing:.3px}.nav-act{gap:4px}.nav-act .btn-sm{padding-inline:10px}}
+.lang-sheet{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.32);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease}
+@media (min-width:640px){.lang-sheet{align-items:center}}
+.lang-card{background:var(--card);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.15)}
+@media (min-width:640px){.lang-card{border-radius:22px}}
+.lang-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.lang-top h3{font-size:19px;margin:0 0 2px}
+.lang-top p{margin:0;color:var(--muted);font-size:13px}
+.lang-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lang-list button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--card);font:inherit;cursor:pointer;text-align:start;min-height:56px}
+.lang-list button b{font-size:16px;font-weight:600;color:var(--ink)}
+.lang-list button small{font-size:11.5px;color:var(--muted)}
+.lang-list button.on{border-color:var(--accent);background:var(--accent-soft)}
+.lang-list button.on b{color:var(--accent)}
+.lang-note{margin:14px 2px 0;font-size:12px;color:var(--muted)}
+.lang-hint{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:49;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;padding:10px 16px;background:var(--accent-soft);border-bottom:.5px solid var(--line);font-size:13.5px;color:var(--ink)}
+.lang-hint span{display:inline-flex;align-items:center;gap:6px}
+.lang-hint svg{width:16px;height:16px;color:var(--accent)}
+.lang-hint .icon-btn{width:30px;height:30px}
+
+/* ── الاتّجاه من اليسار لليمين (اللغات غير العربيّة والأرديّة) ── */
+body.ltr .steps li:not(:last-child)::before{right:auto;left:21px}
+body.ltr .pass .pno{left:auto;right:24px}
+body.ltr select.input{background-position:right 14px center;padding-left:14px;padding-right:36px}
+body.ltr .choice{text-align:left}
+body.ltr .hero h1,body.ltr .sec-head h2,body.ltr .cta-end h2{letter-spacing:-.02em}
+/* خطوط اللغات ذات الحروف الخاصّة */
+html[lang=ur] body{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic','Geeza Pro',var(--font);line-height:1.9}
+html[lang=ur] .serif{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic','Geeza Pro',serif;line-height:1.6}
+html[lang=am] body,html[lang=am] .serif{font-family:'Noto Sans Ethiopic','Kefa',var(--font)}
+html[lang=bn] body,html[lang=bn] .serif{font-family:'Noto Sans Bengali','Bangla Sangam MN',var(--font)}
+/* أزرار أسفل الشاشة تتّسع للنصوص الطويلة في كلّ اللغات */
+.flow-foot .in .btn{flex:1 1 0;min-width:0;white-space:normal;line-height:1.25;padding-inline:12px;text-align:center}
+html[lang=ur] p,html[lang=ur] .lead,html[lang=ur] small,html[lang=ur] .hint,html[lang=ur] summary{line-height:2.2}
+html[lang=ur] .hero h1{line-height:1.5}
