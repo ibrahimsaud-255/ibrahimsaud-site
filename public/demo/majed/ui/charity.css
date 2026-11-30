@@ -2915,3 +2915,8 @@ html.ap-dark .login-box input{background:#2C2C2E!important;color:#F5F5F7!importa
   .saas-plan span{display:flex;flex-direction:column;gap:2px}.saas-plan .sp-p{align-items:flex-end;text-align:end}
   .saas-plan b{font-size:16px}.saas-plan .sp-p b{font-size:20px}.saas-plan small{font-size:12px;opacity:.7}
   .saas-fnd{margin:12px 0 0;font-size:13px;opacity:.8}
+
+/* ── إصلاحات المسابقة ── */
+#loginView,#appShell{position:relative;z-index:1}
+.btn-gold{background:var(--accent-fill,var(--accent))!important;color:#fff!important}
+.btn-gold:hover{filter:brightness(1.1)}
