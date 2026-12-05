@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ShopItemView from "@/components/v2/shop/ShopItemView";
+import ShopItemView, { type ShopIdea } from "@/components/v2/shop/ShopItemView";
 import BlogLinks from "@/components/v2/BlogLinks";
 import LangRedirect from "@/components/v2/shop/LangRedirect";
 import { itemBySlug } from "@/lib/shop";
@@ -14,7 +14,20 @@ const URL = `${SITE_URL}${PATH}`;
 // الكلمات المستهدفة وخريطتها: docs/بث-الدروس-كلمات-البحث.md (العنوان والوصف بلا تشكيل ليطابقا ما يُكتب في البحث).
 const TITLE = "برنامج بث الدروس العلمية وتصويرها وتسجيلها — بث مباشر من المسجد";
 const DESC = "برنامج وتطبيق لبث الدروس العلمية وتصويرها وتسجيلها: الشيخ والكتاب في الشاشة، المكتبة الشاملة، وبث مباشر على يوتيوب وفيسبوك وتيليجرام. ويندوز وماك وأندرويد وآيفون.";
-const IMG = { url: `${SITE_URL}/shop/lessons-broadcast/shot-book.jpg`, alt: "برنامج بث الدروس العلمية: الكتاب مع المتحدّث" };
+const IMG = { url: `${SITE_URL}/shop/lessons-broadcast/idea-og.jpg`, width: 1200, height: 630, alt: "بثّ الدرس ما يحتاج كومة كابلات وأجهزة: جوّال على حامل وميكروفون صغير مع برنامج بث الدروس العلمية" };
+// صورة الفكرة (الكابلات مقابل الجوال، عرضيّة بخلفيّة بيضاء) — المصدر في القرص الخارجيّ: 2026/Nov_11/بث الدروس العلمية/صور الموقع/
+const IDEA: ShopIdea = {
+  base: "/shop/lessons-broadcast/idea",
+  widths: [800, 1280, 1600, 2000],
+  w: 2000,
+  h: 1116,
+  alt: "على اليسار جوّال على حامل صغير وبجانبه ميكروفون لاقط، وعلى اليمين كومة ضخمة من الكابلات وأجهزة الميكسر يقف أمامها شيخ بثوب أبيض وشماغ أحمر يحكّ رأسه حائراً — فكرة البرنامج: بثّ الدرس ما يحتاج كلّ هذه المعدّات",
+  kicker: "الفكرة",
+  title: "بثّ الدرس ما يحتاج كلّ هذا.",
+  text: "لا ميكسر ولا كابلات ولا فريق تصوير. جوّالك أو جهازك مع ميكروفون صغير، والبرنامج يسوّي الباقي: الشيخ والكتاب في الشاشة، والبثّ على يوتيوب وفيسبوك وتيليجرام في نفس الوقت.",
+  cta: "اطلب البرنامج",
+  bg: "#FFFFFF",
+};
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -85,7 +98,7 @@ export default function LessonsBroadcast() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <LangRedirect sku={item.sku} />
-      <ShopItemView item={item} promo={<BlogLinks topic="lessons" first={ARTICLES} max={8} alt />} />
+      <ShopItemView item={item} idea={IDEA} promo={<BlogLinks topic="lessons" first={ARTICLES} max={8} alt />} />
     </>
   );
 }

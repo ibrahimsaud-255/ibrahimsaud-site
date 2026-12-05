@@ -30,7 +30,31 @@ function SpecIcon({ label }: { label: string }) {
   return <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden dangerouslySetInnerHTML={{ __html: d }} />;
 }
 // promo: قسم اختياريّ قبل الأسئلة (مثل «تعمل في جمعيّة؟» في صفحة بث الدروس العربيّة).
-export default function ShopItemView({ item: i, promo }: { item: ShopItem; promo?: React.ReactNode }) {
+// idea: صورة الفكرة بعد البطل مباشرة (مثل «الكابلات مقابل الجوال» في صفحة بث الدروس العربيّة):
+//   base = مسار بلا امتداد، والملفّات <base>-<عرض>.(avif|webp|jpg) بالعروض في widths.
+export type ShopIdea = { base: string; widths: number[]; w: number; h: number; alt: string; kicker: string; title: string; text: string; cta?: string; bg: string };
+function IdeaSection({ d }: { d: ShopIdea }) {
+  const set = (ext: string) => d.widths.map((w) => `${d.base}-${w}.${ext} ${w}w`).join(", ");
+  const sizes = "(max-width: 900px) 130vw, 100vw";
+  return (
+    <section className="v2-shop-idea" style={{ background: d.bg }} aria-labelledby="idea-title">
+      <div className="v2-shop-idea-in">
+        <div className="tx">
+          <p className="kicker">{d.kicker}</p>
+          <h2 id="idea-title" className="v2-title">{d.title}</h2>
+          <p>{d.text}</p>
+          {d.cta && <a className="v2-btn v2-btn-primary" href="#buy">{d.cta}</a>}
+        </div>
+        <picture className="art">
+          <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
+          <source type="image/webp" srcSet={set("webp")} sizes={sizes} />
+          <img src={`${d.base}-${d.widths[1] ?? d.widths[0]}.jpg`} srcSet={set("jpg")} sizes={sizes} alt={d.alt} width={d.w} height={d.h} loading="lazy" decoding="async" />
+        </picture>
+      </div>
+    </section>
+  );
+}
+export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem; promo?: React.ReactNode; idea?: ShopIdea }) {
   const T = shopT(i.lang);
   const foreign = !!i.lang && i.lang !== "ar";
   return (
@@ -61,6 +85,8 @@ export default function ShopItemView({ item: i, promo }: { item: ShopItem; promo
             </div>
           )}
         </section>
+
+        {idea && <IdeaSection d={idea} />}
 
         {i.proof && (
           <section className="v2-shop-proof" aria-label="بالأرقام">
