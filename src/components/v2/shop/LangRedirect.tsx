@@ -24,6 +24,8 @@ export default function LangRedirect({ sku }: { sku: string }) {
     const K = "shop-stay-ar";
     try {
       if (new URLSearchParams(location.search).get("lang") === "ar") { localStorage.setItem(K, "1"); return; }
+      // رابط سعر خاصّ (?c=) شخصيّ ومكتوب بلغة رسالتنا — لا تحويل.
+      if (new URLSearchParams(location.search).get("c")) return;
       if (localStorage.getItem(K)) return;
     } catch { /* تخزين مقفل */ }
     const go = (code: string) => location.replace(langPath(code) + location.hash);

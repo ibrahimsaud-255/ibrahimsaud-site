@@ -6,13 +6,13 @@ import { useState } from "react";
 import { shopCall, type ShopItem } from "@/lib/shop";
 import { money, shopT, usdApprox } from "@/lib/shopUi";
 import { waHref } from "@/lib/v2";
-import { geo, localApprox, useLive } from "./ShopPrice";
+import { geo, localApprox, urlCoupon, useLive } from "./ShopPrice";
 
 export default function BuyPanel({ item }: { item: ShopItem }) {
   const T = shopT(item.lang);
   const foreign = !!item.lang && item.lang !== "ar";
   const fmt = (n: number) => money(n, item.lang);
-  const { price, active, country } = useLive(item.sku, item.fallbackPrice);
+  const { price, active, country, coupon, couponError } = useLive(item.sku, item.fallbackPrice);
   const approx = foreign ? usdApprox(price) : localApprox(price, country);
   const saleOn = !!item.sale && Date.now() < Date.parse(item.sale.until);
   const was = saleOn ? item.sale!.was[price] : undefined;
@@ -35,7 +35,8 @@ export default function BuyPanel({ item }: { item: ShopItem }) {
     setBusy(true);
     // صفحة الشكر (عودة تلر) تعرض لغة المشتري قبل ما يوصل الطلب
     try { if (foreign) localStorage.setItem("shop-lang", item.lang!); else localStorage.removeItem("shop-lang"); } catch { /* تخزين مقفل */ }
-    const r = await shopCall<{ url?: string }>("checkout", { sku: item.sku, lang: item.lang || "ar", name: name.trim(), email: email.trim(), phone: phone.trim(), ...geo() });
+    const code = coupon?.code || urlCoupon();
+    const r = await shopCall<{ url?: string }>("checkout", { sku: item.sku, lang: item.lang || "ar", name: name.trim(), email: email.trim(), phone: phone.trim(), ...geo(), ...(code ? { coupon: code } : {}) });
     if (r.ok && r.data.url) {
       window.location.assign(r.data.url);
       return;
@@ -54,9 +55,12 @@ export default function BuyPanel({ item }: { item: ShopItem }) {
         <p className="fmt">{item.format}</p>
         {item.buyNote && <p className="ios-note">{item.buyNote}</p>}
         <div style={{ visibility: active === null ? "hidden" : undefined }}>
-          {was && was > price && <p className="sale"><span>{item.sale!.label}</span><s>{fmt(was)}</s></p>}
+          {coupon ? <p className="sale"><span>{foreign ? "Your special price" : "سعر خاصّ لك"}</span><s>{fmt(coupon.was)}</s></p>
+            : was && was > price && <p className="sale"><span>{item.sale!.label}</span><s>{fmt(was)}</s></p>}
           <p className="price" aria-live="polite">{fmt(price)}</p>
-          {was && was > price && <p className="vat">{T.saleEnds(fmt(was))}</p>}
+          {coupon?.email && <p className="vat" dir={T.dir}>{foreign ? `For ${coupon.email} — write this email below` : `مخصّص لبريد ${coupon.email} — اكتبه في خانة البريد`}</p>}
+          {couponError && !foreign && <p className="vat">{couponError}</p>}
+          {!coupon && was && was > price && <p className="vat">{T.saleEnds(fmt(was))}</p>}
         </div>
         {approx && <p className="vat" dir={T.dir}>{approx} {T.approxTail}</p>}
         <p className="vat">{T.oneTime}</p>

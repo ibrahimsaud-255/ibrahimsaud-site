@@ -14,7 +14,7 @@ const DSH_FN='https://rrerwhhxrjyzmnnjsfev.supabase.co/functions/v1/shop';
 async function dshLoad(force){
   if(DSH.loading)return;DSH.loading=true;try{extAutoSync(!!force)}catch(e){}DSH.err=null;if(force&&CUR==='dshop')renderDShop();
   try{
-    const [o,p,d,k,v,ic,st,si]=await Promise.all([
+    const [o,p,d,k,v,ic,st,si,sc,cp]=await Promise.all([
       sb.from('shop_orders').select('id,sku,title,amount,buyer_name,buyer_email,buyer_phone,status,trusted_devices,created_at,paid_at,buyer_country,ip_country,card_country,hold,pay_method,email_sent_at,remind1_at,remind2_at').order('created_at',{ascending:false}).limit(1000),
       sb.from('shop_products').select('*').order('sort'),
       sb.from('shop_downloads').select('order_id,file_id,at').order('at',{ascending:false}).limit(2000),
@@ -23,9 +23,11 @@ async function dshLoad(force){
       sb.from('ios_promo_codes').select('*').order('created_at',{ascending:true}),
       sb.from('shop_settings').select('key,value').in('key',['cart_reminders','kit_sequence','update_mail']),
       sb.from('shop_interest').select('product,email,name,source,created_at').order('created_at',{ascending:false}).limit(3000),
+      sb.from('sales_cases').select('*').order('updated_at',{ascending:false}).limit(500),
+      sb.from('shop_coupons').select('*').order('created_at',{ascending:false}).limit(500),
     ]);
     if(o.error)throw o.error;if(p.error)throw p.error;
-    DSH.orders=o.data||[];DSH.products=p.data||[];DSH.dl=d.error?[]:(d.data||[]);DSH.views=v&&!v.error?(v.data||[]):null;DSH.kit=k&&!k.error?(k.data||[]):null;DSH.codes=ic&&!ic.error?(ic.data||[]):null;const SS={};(st&&!st.error?st.data||[]:[]).forEach(r=>SS[r.key]=r.value);DSH.remind=SS.cart_reminders||null;DSH.seq=SS.kit_sequence||null;DSH.upd=SS.update_mail||null;DSH.soon=si&&!si.error?(si.data||[]):null;
+    DSH.orders=o.data||[];DSH.products=p.data||[];DSH.dl=d.error?[]:(d.data||[]);DSH.views=v&&!v.error?(v.data||[]):null;DSH.kit=k&&!k.error?(k.data||[]):null;DSH.codes=ic&&!ic.error?(ic.data||[]):null;const SS={};(st&&!st.error?st.data||[]:[]).forEach(r=>SS[r.key]=r.value);DSH.remind=SS.cart_reminders||null;DSH.seq=SS.kit_sequence||null;DSH.upd=SS.update_mail||null;DSH.soon=si&&!si.error?(si.data||[]):null;DSH.cases=sc&&!sc.error?(sc.data||[]):null;DSH.cpns=cp&&!cp.error?(cp.data||[]):null;
   }catch(e){DSH.err=(e&&e.message)||'تعذّر الاتصال'}
   DSH.loading=false;if(CUR==='dshop')renderDShop();
 }
@@ -109,7 +111,7 @@ function renderDShop(){
   const prodCards=(DSH.products||[]).filter(p=>!p.sku.includes('@')).map(p=>{
     const sold=paid.filter(o=>base(o.sku)===p.sku);
     // أسعار خاصّة غير معلنة: الموقع يعرضها تلقائيّاً لزوّار هذه الدول (حسب IP)، وبطاقة من بلد آخر ← «مراجعة».
-    const reg=p.regional||{};const tiers=(DSH.products||[]).filter(t=>t.sku.startsWith(p.sku+'@'));
+    const reg=p.regional||{};const tiers=(DSH.products||[]).filter(t=>t.sku.startsWith(p.sku+'@')&&!t.sku.startsWith(p.sku+'@x')); // @x = صفوف أسعار الأكواد الخاصّة (shop_coupons)
     const tierHtml=tiers.length?`<div style="margin:4px 0 10px;padding:10px 12px;border-radius:12px;background:var(--surface2,rgba(0,0,0,.04))">
       <div style="font-size:12px;color:var(--muted);margin-bottom:6px">أسعار خاصّة (غير معلنة — تظهر تلقائيّاً لزوّار هذه الدول)</div>
       ${tiers.map(t=>{const cs=Object.keys(reg).filter(c=>reg[c]===t.sku);const n=sold.filter(o=>o.sku===t.sku).length;
@@ -162,6 +164,7 @@ function renderDShop(){
       <div class="stat"><span class="ic"><i data-lucide="mail-warning"></i></span><div class="v" style="${noMail?'color:#b45309':''}">${noMail}</div><div class="l">مشترٍ ما وصله إيميل الطلب</div></div>
     </div>
     ${traffic}
+    ${dshSalesHTML()}
     ${dshCodesHTML()}
     ${dshSoonHTML()}
     ${abandoned.length?`<div class="card" style="margin-bottom:20px;overflow:auto">
@@ -207,6 +210,75 @@ const DSH_ASC_PROMO='https://appstoreconnect.apple.com/apps/6836200953/distribut
 function dshCodeFree(c){return !c.given_at&&new Date(c.expires_at).getTime()>Date.now()}
 function dshCodeMsg(name,code,exp){const first=String(name||'').trim().split(/\s+/)[0]||'';
   return `السلام عليكم ${first} 🎁\nهديّة منّي: كود تطبيق «بث الدروس العلمية» على الآيفون والآيباد:\n${code}\n\nطريقة الاستخدام: افتح App Store ← صورتك أعلى الشاشة ← «استرداد بطاقة هدايا أو رمز» ← الصق الكود.\nأو اضغط هنا: https://apps.apple.com/redeem?code=${code}\n\nالكود صالح حتى ${new Date(exp).toLocaleDateString('ar-SA-u-ca-gregory',{day:'numeric',month:'long'})}.`}
+// ── حالات البيع وأكواد السعر الخاصّ (٥ ديسمبر) — الدليل: docs/نظام-المبيعات-بالبريد.md ──
+const DSH_STAGE={new:['جديدة','#64748b'],replied:['ردّ','#2563eb'],offer_sent:['عرض أُرسل','#7c3aed'],waiting:['ننتظره','#f59e0b'],won:['اشترى','#22c55e'],lost:['انتهت','#94a3b8'],free_given:['نسخة مجّانيّة','#0d9488'],paused:['موقوفة','#94a3b8']};
+const DSH_OBJ={price:'السعر',payment_method:'طريقة الدفع',technical:'فنّيّ',not_convinced:'غير مقتنع',wants_trial:'يبي يجرّب',timing:'التوقيت',question:'سؤال',cannot_pay:'لا يقدر يدفع',no:'رفض',bought:'اشترى',other:'أخرى'};
+function dshCpnLive(c){return c.active&&c.used<c.max_uses&&(!c.expires_at||new Date(c.expires_at).getTime()>Date.now())}
+function dshCpnLink(c){const p=(DSH.products||[]).find(x=>x.sku===c.sku);return 'https://ibrahimsaud.com/shop/'+(p?p.slug:c.sku)+'/?c='+c.code}
+function dshSalesHTML(){
+  if(!DSH.cases&&!DSH.cpns)return '';
+  const C=DSH.cases||[],K=DSH.cpns||[],P=DSH.products||[];
+  const price=sku=>{const p=P.find(x=>x.sku===sku);return p?Number(p.price_sar):null};
+  const open=C.filter(c=>!['won','lost','free_given'].includes(c.stage)),appr=C.filter(c=>c.needs_approval);
+  const won=C.filter(c=>c.stage==='won'||c.stage==='free_given').length;
+  const due=open.filter(c=>c.next_followup_at&&new Date(c.next_followup_at)<=Date.now()).length;
+  const row=c=>{const st=DSH_STAGE[c.stage]||[c.stage,'#64748b'];const cp=c.coupon?K.find(k=>k.code===c.coupon):null;
+    return `<tr${c.needs_approval?' style="background:rgba(245,158,11,.08)"':''}><td><b>${esc(c.name||'—')}</b>${c.country?' <span style="font-size:12px">'+dshFlag(c.country)+'</span>':''}<div style="font-size:12px;color:var(--muted)" dir="ltr">${esc(c.email)}</div></td>
+      <td><span style="display:inline-block;padding:2px 8px;border-radius:8px;background:${st[1]}22;color:${st[1]};font-size:12px;font-weight:700">${st[0]}</span><div style="font-size:12px;color:var(--muted);margin-top:3px">${esc(DSH_OBJ[c.objection]||'')}</div></td>
+      <td style="font-size:13px;max-width:360px">${esc(c.summary||'')}${c.needs_approval&&c.approval_note?`<div style="font-size:12px;color:#b45309;margin-top:4px">⚑ ${esc(c.approval_note)}</div>`:''}</td>
+      <td style="font-size:12px;white-space:nowrap">${cp?`<span dir="ltr" style="font-family:ui-monospace,Menlo,monospace">${esc(cp.code)}</span> · ${dshMoney(price(cp.price_sku))}<div style="color:var(--muted)">${dshCpnLive(cp)?'صالح':'منتهٍ/مستخدم'}</div>`:'—'}${c.next_followup_at&&!['won','lost','free_given'].includes(c.stage)?`<div style="color:var(--muted)">متابعة: ${dshDate(c.next_followup_at).split(' · ')[0]}</div>`:''}</td>
+      <td style="white-space:nowrap">${c.gmail_thread?`<a class="btn btn-ghost btn-sm" style="padding:4px 8px" title="افتح الخيط في Gmail" href="https://mail.google.com/mail/u/0/#all/${encodeURIComponent(c.gmail_thread)}" target="_blank" rel="noopener"><i data-lucide="mail"></i></a>`:''}
+        ${c.needs_approval?`<button class="btn btn-ghost btn-sm" style="padding:4px 8px" title="تمّ — أزل علامة الاعتماد" onclick="dshSalesDone('${c.id}')"><i data-lucide="check"></i></button>`:''}
+        ${!['won','lost','free_given'].includes(c.stage)?`<button class="btn btn-ghost btn-sm" style="padding:4px 8px" title="أغلق الحالة (لا متابعة)" onclick="dshSalesClose('${c.id}')"><i data-lucide="x"></i></button>`:''}</td></tr>`};
+  const shown=C.filter(c=>c.needs_approval||!['lost'].includes(c.stage)).slice(0,60);
+  const live=K.filter(dshCpnLive),oldK=K.filter(k=>!dshCpnLive(k));
+  const krow=k=>`<tr><td dir="ltr" style="font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(k.code)}</td><td style="font-size:12px">${esc(k.sku)}<div style="color:var(--muted)">${dshMoney(price(k.price_sku))} بدل ${dshMoney(price(k.sku))}</div></td>
+    <td style="font-size:12px" dir="ltr">${esc(k.email||'أيّ بريد')}</td><td style="font-size:12px">${k.used}/${k.max_uses}${k.expires_at?'<div style="color:var(--muted)">حتى '+dshDate(k.expires_at).split(' · ')[0]+'</div>':''}</td>
+    <td style="font-size:12px;color:var(--muted);max-width:220px">${esc(k.note||'')}</td>
+    <td style="white-space:nowrap">${dshCpnLive(k)?`<button class="btn btn-ghost btn-sm" style="padding:4px 8px" title="انسخ الرابط" onclick="dshCopy('${dshCpnLink(k)}',this)"><i data-lucide="link"></i></button><button class="btn btn-ghost btn-sm" style="padding:4px 8px" title="أوقف الكود" onclick="dshCpnOff('${esc(k.code)}')"><i data-lucide="ban"></i></button>`:''}</td></tr>`;
+  return `<div class="card" style="margin-bottom:20px;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2 style="margin:0;font-size:17px"><i data-lucide="messages-square"></i> حالات البيع والأكواد</h2>
+      <button class="btn btn-ghost btn-sm" onclick="dshCpnNew()"><i data-lucide="ticket"></i> كود سعر خاصّ</button></div>
+    <div style="display:flex;gap:22px;margin:12px 0;flex-wrap:wrap">
+      <div><div style="font-size:24px;font-weight:800;${appr.length?'color:#b45309':''}">${appr.length}</div><div style="font-size:12px;color:var(--muted)">تنتظر اعتمادك</div></div>
+      <div><div style="font-size:24px;font-weight:800">${open.length}</div><div style="font-size:12px;color:var(--muted)">مفتوحة</div></div>
+      <div><div style="font-size:24px;font-weight:800">${due}</div><div style="font-size:12px;color:var(--muted)">متابعة مستحقّة</div></div>
+      <div><div style="font-size:24px;font-weight:800">${won}</div><div style="font-size:12px;color:var(--muted)">اشتروا</div></div>
+      <div><div style="font-size:24px;font-weight:800">${live.length}</div><div style="font-size:12px;color:var(--muted)">كود صالح</div></div></div>
+    ${shown.length?`<table class="hr-table" style="width:100%"><thead><tr><th>العميل</th><th>المرحلة</th><th>الخلاصة</th><th>العرض</th><th></th></tr></thead><tbody>${shown.sort((a,b)=>(b.needs_approval-a.needs_approval)).map(row).join('')}</tbody></table>`:'<p style="color:var(--muted);font-size:14px;margin:0">لا حالات بعد — قل لكلود «شوف ردود بث الدروس».</p>'}
+    ${K.length?`<details style="margin-top:12px"${live.length?' open':''}><summary style="cursor:pointer;font-size:13px;font-weight:700">أكواد السعر الخاصّ (${live.length} صالح${oldK.length?' · '+oldK.length+' منتهٍ':''})</summary>
+      <table class="hr-table" style="width:100%;margin-top:6px"><tbody>${[...live,...oldK].slice(0,80).map(krow).join('')}</tbody></table></details>`:''}
+    <p style="font-size:12px;color:var(--muted);margin:10px 0 0">كلود يقرأ الردود ويكتب مسوّدات في Gmail — لا يُرسل شيء إلا من يدك. الخصم حتى ٢٠٪ آليّ؛ وما فوقه والنسخة المجّانيّة ينتظران اعتمادك (⚑). كلّ كود لمرّة واحدة ومربوط ببريد العميل وله تاريخ انتهاء، والدفع يغلق الحالة تلقائيّاً.</p></div>`;
+}
+async function dshCpnNew(){
+  const base=(DSH.products||[]).filter(p=>!p.sku.includes('@')&&Number(p.price_sar)>0);
+  const sku=prompt('المنتج (sku):\n'+base.map(p=>p.sku+' — '+Number(p.price_sar)+' ر.س').join('\n'),base[0]?base[0].sku:'');if(!sku)return;
+  const pr=Number(prompt('السعر الخاصّ بالريال (أقلّ من سعر المنتج):','')||0);if(!(pr>0))return;
+  const email=(prompt('بريد العميل (الكود لا يعمل إلا به):','')||'').trim().toLowerCase();
+  if(!email&&!confirm('بلا بريد = أيّ أحد معه الرابط يستخدمه (مرّة واحدة). متأكّد؟'))return;
+  const days=Number(prompt('صالح كم يوم؟','7')||7);const note=prompt('ملاحظة (لمين ولماذا):','')||null;
+  const c=(DSH.cases||[]).find(x=>x.email===email&&x.sku===sku);
+  const {data,error}=await sb.rpc('shop_coupon_make',{p_sku:sku,p_price:pr,p_email:email||null,p_days:days,p_max_uses:1,p_kind:'special',p_note:note,p_case:c?c.id:null,p_by:'owner'});
+  if(error){alert('تعذّر: '+error.message);return}
+  if(c){await sb.from('sales_cases').update({coupon:data,stage:'offer_sent',updated_at:new Date().toISOString()}).eq('id',c.id);await sb.from('sales_events').insert({case_id:c.id,kind:'coupon',body:data+' — '+pr+' ر.س',by:'owner'})}
+  const p=(DSH.products||[]).find(x=>x.sku===sku);const link='https://ibrahimsaud.com/shop/'+(p?p.slug:sku)+'/?c='+data;
+  try{await navigator.clipboard.writeText(link)}catch(_){}
+  alert('الكود: '+data+'\nالرابط (نُسخ):\n'+link);dshLoad(true);
+}
+async function dshCpnOff(code){
+  if(!confirm('إيقاف الكود '+code+'؟ الرابط يرجع للسعر العاديّ.'))return;
+  const {error}=await sb.from('shop_coupons').update({active:false}).eq('code',code);if(error){alert('تعذّر: '+error.message);return}dshLoad(true);
+}
+async function dshSalesDone(id){
+  const {error}=await sb.from('sales_cases').update({needs_approval:false,approval_note:null,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('تعذّر: '+error.message);return}
+  await sb.from('sales_events').insert({case_id:id,kind:'approval',body:'اعتُمد/أُنجز من اللوحة',by:'owner'});dshLoad(true);
+}
+async function dshSalesClose(id){
+  if(!confirm('إغلاق الحالة؟ لن يُتابَع هذا العميل بعد الآن.'))return;
+  const {error}=await sb.from('sales_cases').update({stage:'lost',next_followup_at:null,needs_approval:false,updated_at:new Date().toISOString()}).eq('id',id);if(error){alert('تعذّر: '+error.message);return}
+  await sb.from('sales_events').insert({case_id:id,kind:'stage',body:'أُغلقت من اللوحة',by:'owner'});dshLoad(true);
+}
 function dshCodesHTML(){
   if(!DSH.codes)return '';
   const C=DSH.codes,free=C.filter(dshCodeFree),given=C.filter(c=>c.given_at),expired=C.filter(c=>!c.given_at&&!dshCodeFree(c));

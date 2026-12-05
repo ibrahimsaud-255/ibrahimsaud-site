@@ -10,6 +10,7 @@
 // ║   download   {o,t,device,fileId}       → رابط موقّع مدّته ٦٠ ثانية       ║
 // ║   transfer   {sku,name,email,phone?}   → طلب «بالتحويل» بانتظار الاعتماد  ║
 // ║   transfer-notify {id}                 → بعد اعتماده من اللوحة: الرابط   ║
+// ║   (checkout/transfer/price تقبل coupon: كود سعر خاصّ — shop_coupons.sql) ║
 // ║                                                                        ║
 // ║  تُنشر بلا تحقّق JWT (تلر وزوّار الصفحة ينادونها بلا جلسة):              ║
 // ║     supabase functions deploy shop --no-verify-jwt                     ║
@@ -172,7 +173,7 @@ type Order = {
   status: "pending" | "paid" | "failed" | "cancelled"; telr_cart: string; telr_order_ref: string | null; telr_tran_ref: string | null;
   access_token_hash: string; email_token_hash: string | null; trusted_devices: string[]; otp_hash: string | null; otp_expires: string | null; otp_attempts: number;
   otp_sent_at: string | null; email_sent_at: string | null; check_count: number; created_at: string; updated_at?: string; paid_at: string | null;
-  buyer_country?: string | null; ip_country?: string | null; card_country?: string | null; hold?: string | null; pay_method?: "telr" | "transfer"; lang?: string | null;
+  buyer_country?: string | null; ip_country?: string | null; card_country?: string | null; hold?: string | null; pay_method?: "telr" | "transfer"; lang?: string | null; coupon?: string | null;
 };
 
 async function getProduct(sku: string, activeOnly = true): Promise<Product | null> {
@@ -258,6 +259,26 @@ async function priceFor(req: Request, sku: string, claimed?: unknown, tz?: unkno
   const p = (tier && await getProduct(tier)) || base;
   return { base, p, country, ip };
 }
+// ── كود السعر الخاصّ (shop_coupons) ────────────────────────────────────
+// الكود يحدّد صفّ السعر <المنتج>@x<هللات>؛ صالح إذا: مفعّل، لنفس المنتج، لم ينتهِ، لم يُستنفد،
+// ولبريد العميل إن كان مربوطاً به (يُفحص عند الدفع). يُستهلك بعد الدفع فعلاً لا عند فتح الدفع.
+type Coupon = { code: string; sku: string; price_sku: string; email: string | null; max_uses: number; used: number; expires_at: string | null; active: boolean };
+const couponCode = (v: unknown) => {
+  const c = String(v ?? "").trim().toUpperCase();
+  return /^[A-Z0-9]{6,24}$/.test(c) ? c : "";
+};
+async function couponFor(v: unknown, base: Product): Promise<{ c: Coupon; p: Product } | { error: string } | null> {
+  const code = couponCode(v);
+  if (!code) return null;
+  const rows = await rest("GET", `shop_coupons?code=eq.${code}&select=*`) as Coupon[];
+  const c = rows?.[0];
+  if (!c || !c.active || c.sku !== base.sku) return { error: "الكود غير صالح لهذا المنتج" };
+  if (c.expires_at && Date.parse(c.expires_at) < Date.now()) return { error: "انتهت صلاحيّة هذا الكود — راسلنا ونرتّبها لك" };
+  if (c.used >= c.max_uses) return { error: "هذا الكود استُخدم من قبل" };
+  const p = await getProduct(c.price_sku);
+  return p ? { c, p } : { error: "الكود غير صالح لهذا المنتج" };
+}
+
 /** سعر بلدٍ ما لهذا المنتج (الأساسيّ إن لم يكن له سعر خاصّ). */
 async function countryPrice(base: Product, country: string): Promise<number> {
   const tier = base.regional?.[country];
@@ -319,8 +340,9 @@ async function verifyAndMark(order: Order, force = false): Promise<Order> {
     }
     const now = new Date().toISOString();
     // دُفع ببطاقة من بلد سعره أعلى ممّا دُفع (فئة رخيصة، أو السعر الأساسيّ ببطاقة من بلد الـ٣٩٩) ← مراجعة قبل التنزيل
+    // طلب بكود سعر خاصّ: السعر مقصود ومربوط بالعميل، فلا مطابقة لبلد البطاقة.
     let hold: string | null = null;
-    if (c.cardCountry) {
+    if (c.cardCountry && !order.coupon) {
       const base = await getProduct(baseSku(order.sku), false);
       if (base && (await countryPrice(base, c.cardCountry.toUpperCase())) > Number(order.amount)) hold = "card_country";
     }
@@ -328,6 +350,10 @@ async function verifyAndMark(order: Order, force = false): Promise<Order> {
       status: "paid", paid_at: now, telr_tran_ref: c.tranRef, paid_amount: c.amount ?? order.amount,
       card_country: c.cardCountry, hold,
     }, "&status=neq.paid");
+    if (moved?.length && order.coupon) {
+      try { await rest("POST", "rpc/shop_coupon_use", { p_code: order.coupon }); }
+      catch (e) { console.error("shop: coupon use failed", order.coupon, String(e)); }
+    }
     if (moved?.length) await notifyPaid(moved[0]);
     return (await getOrder(order.id)) ?? order;
   }
@@ -388,7 +414,11 @@ async function checkout(req: Request, b: Record<string, unknown>) {
 
   const pr = await priceFor(req, sku, b.country, b.tz);
   if (!pr) return j({ error: "المنتج غير متاح" }, 404);
-  const p = pr.p;
+  const cp = await couponFor(b.coupon, pr.base);
+  if (cp && "error" in cp) return j({ error: cp.error }, 400);
+  if (cp && cp.c.email && cp.c.email !== email)
+    return j({ error: "هذا الرابط مخصّص لبريد آخر — اكتب البريد اللي وصلك عليه الرابط" }, 403);
+  const p = cp ? cp.p : pr.p;
 
   const id = crypto.randomUUID();
   const token = randomToken();
@@ -399,6 +429,8 @@ async function checkout(req: Request, b: Record<string, unknown>) {
     id, sku: p.sku, title: pr.base.title, amount, buyer_name: name, buyer_email: email, buyer_phone: phone || null,
     telr_cart: cart, access_token_hash: await sha256(token), buyer_country: pr.country || null, ip_country: pr.ip || null,
     lang: PAGE_LANGS.has(String(b.lang)) ? String(b.lang) : null,
+    // طلب الكود يتابعه نظام المبيعات بنفسه — لا تذكير آليّ بسعر عامّ
+    ...(cp ? { coupon: cp.c.code, remind1_at: new Date().toISOString(), remind2_at: new Date().toISOString() } : {}),
   }, "return=minimal");
 
   let d: { url?: string; ref?: string | null; amount?: string };
@@ -632,6 +664,11 @@ async function transfer(req: Request, b: Record<string, unknown>) {
   if (phone && (phone.length < 9 || phone.length > 16)) return j({ error: "رقم الجوال غير صحيح" }, 400);
   const pr = await priceFor(req, sku, b.country, b.tz);
   if (!pr) return j({ error: "المنتج غير متاح" }, 404);
+  const cp = await couponFor(b.coupon, pr.base);
+  if (cp && "error" in cp) return j({ error: cp.error }, 400);
+  if (cp && cp.c.email && cp.c.email !== email)
+    return j({ error: "هذا الرابط مخصّص لبريد آخر — اكتب البريد اللي وصلك عليه الرابط" }, 403);
+  if (cp) pr.p = cp.p;
 
   // نفس الإيميل خلال ساعة = نفس الطلب (لا نكرّر الطلبات لو ضغط مرّتين)
   const since = new Date(Date.now() - 3600_000).toISOString();
@@ -647,6 +684,7 @@ async function transfer(req: Request, b: Record<string, unknown>) {
   await rest("POST", "shop_orders", {
     id, sku: pr.p.sku, title: pr.base.title, amount, buyer_name: name, buyer_email: email, buyer_phone: phone || null,
     telr_cart: `tr-${id}`, access_token_hash: await sha256(randomToken()), buyer_country: pr.country || null, ip_country: pr.ip || null, pay_method: "transfer",
+    ...(cp ? { coupon: cp.c.code, remind1_at: new Date().toISOString(), remind2_at: new Date().toISOString() } : {}),
   }, "return=minimal");
   return j({ ref: orderRef(id), amount: Number(amount), country: pr.country });
 }
@@ -657,6 +695,10 @@ async function transferNotify(b: Record<string, unknown>) {
   const order = await getOrder(String(b.id));
   if (!order || order.pay_method !== "transfer" || order.status !== "paid") return j({ error: "الطلب غير معتمد" }, 404);
   if (order.email_sent_at) return j({ ok: true, already: true });
+  if (order.coupon) {
+    try { await rest("POST", "rpc/shop_coupon_use", { p_code: order.coupon }); }
+    catch (e) { console.error("shop: coupon use failed", order.coupon, String(e)); }
+  }
   await notifyPaid(order);
   const after = await getOrder(order.id);
   return after?.email_sent_at ? j({ ok: true }) : j({ error: "تعذّر إرسال الإيميل" }, 502);
@@ -693,7 +735,12 @@ Deno.serve(async (req) => {
       case "transfer-notify": return await transferNotify(b);
       case "price": {
         const pr = await priceFor(req, String(b.sku ?? ""), b.country, b.tz);
-        return pr ? j({ price: Number(pr.p.price_sar), country: pr.country, ip: pr.ip }) : j({ error: "المنتج غير متاح" }, 404);
+        if (!pr) return j({ error: "المنتج غير متاح" }, 404);
+        // بكود صالح: سعره الخاصّ (وبريده مقنّعاً ليعرف العميل أيّ بريد يكتب)؛ بكود غير صالح: السعر العاديّ + السبب.
+        const cp = await couponFor(b.coupon, pr.base);
+        if (cp && !("error" in cp))
+          return j({ price: Number(cp.p.price_sar), country: pr.country, ip: pr.ip, coupon: { code: cp.c.code, was: Number(pr.p.price_sar), email: cp.c.email ? maskEmail(cp.c.email) : null, expires: cp.c.expires_at } });
+        return j({ price: Number(pr.p.price_sar), country: pr.country, ip: pr.ip, ...(cp ? { couponError: cp.error } : {}) });
       }
       case "webhook": return await webhook(req, b);
       case "order": return await orderAction(b);

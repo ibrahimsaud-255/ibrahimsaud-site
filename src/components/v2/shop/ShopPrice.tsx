@@ -7,10 +7,16 @@ import { money, usdApprox, type ShopLang } from "@/lib/shopUi";
 
 // سعر الزائر يحدّده الخادم تلقائيّاً حسب بلده (نفس ما يُخصم فعلاً) — بلا أيّ إشارة في الصفحة.
 // البلد من المنطقة الزمنيّة للجهاز (لا يغيّرها الـVPN) ثمّ الـIP. بلد البطاقة يُطابَق بعد الدفع في الخادم.
-type PriceRes = { price?: number; country?: string };
+// ‎?c=<كود> في الرابط: سعر خاصّ لعميل بعينه (shop_coupons) — الخادم يتحقّق منه ويعيد سعره.
+export type CouponInfo = { code: string; was: number; email: string | null; expires: string | null };
+type PriceRes = { price?: number; country?: string; coupon?: CouponInfo; couponError?: string };
 const priceCache: Record<string, Promise<PriceRes | null>> = {};
+export function urlCoupon(): string {
+  try { const c = (new URLSearchParams(location.search).get("c") || "").trim().toUpperCase(); return /^[A-Z0-9]{6,24}$/.test(c) ? c : ""; } catch { return ""; }
+}
 function fetchPrice(sku: string) {
-  return (priceCache[sku] ??= shopCall<PriceRes>("price", { sku, ...geo() }).then((r) => (r.ok ? r.data : null)));
+  const coupon = urlCoupon();
+  return (priceCache[sku] ??= shopCall<PriceRes>("price", { sku, ...geo(), ...(coupon ? { coupon } : {}) }).then((r) => (r.ok ? r.data : null)));
 }
 export function geo(): { tz?: string } {
   try { localStorage.removeItem("shop-cc"); } catch { /* اختيار قديم من نسخة سابقة */ }
@@ -38,7 +44,7 @@ export function localApprox(price: number, country: string | null): string | nul
 }
 
 export function useLive(sku: string, fallback: number) {
-  const [state, setState] = useState<{ price: number; active: boolean | null; country: string | null }>({ price: fallback, active: null, country: null });
+  const [state, setState] = useState<{ price: number; active: boolean | null; country: string | null; coupon?: CouponInfo; couponError?: string }>({ price: fallback, active: null, country: null });
   useEffect(() => {
     let on = true;
     // ?demo=1 يعرض نموذج الشراء للمعاينة قبل تفعيل الجدول.
@@ -51,7 +57,7 @@ export function useLive(sku: string, fallback: number) {
       if (!row) return setState({ price: fallback, active: false, country: null });
       fetchPrice(sku).then((p) => {
         if (!on) return;
-        setState({ price: p?.price ?? row.price_sar, active: row.active, country: p?.country || null });
+        setState({ price: p?.price ?? row.price_sar, active: row.active, country: p?.country || null, coupon: p?.coupon, couponError: p?.couponError });
       });
     });
     return () => { on = false; };
