@@ -9,6 +9,8 @@ import ShopPrice from "@/components/v2/shop/ShopPrice";
 import OwnedStrip from "@/components/v2/shop/OwnedStrip";
 import BuyPanel from "@/components/v2/shop/BuyPanel";
 import StickyBuy from "@/components/v2/shop/StickyBuy";
+import MoreToggle from "@/components/v2/shop/MoreToggle";
+import LangSelect from "@/components/v2/shop/LangSelect";
 import { PlatformCards } from "@/components/v2/shop/Platforms";
 import type { ShopItem } from "@/lib/shop";
 import { shopT } from "@/lib/shopUi";
@@ -61,7 +63,8 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
     <Shell dir={T.dir} lang={i.lang}>
       {!foreign && <Nav sticky={false} />}
       <LocalNav name={i.name} buy={T.navBuy} links={[{ label: T.navOverview, href: "#top" }, { label: T.navInside, href: "#inside" }, ...(i.specs ? [{ label: T.navSpecs, href: "#specs" }] : []), { label: T.navFaq, href: "#faq" }]} />
-      <main id="top">
+      {/* data-more: على الجوال الأقسام .v2-shop-extra مطويّة خلف «التفاصيل» (MoreToggle) — الكمبيوتر كما هو */}
+      <main id="top" className="v2-shop-main" data-more="0">
         <section className="v2-phero v2-shop-hero">
           <WindowLight style={{ top: 40, left: "50%", width: 1000, height: 640, marginLeft: -500 }} />
           <div className="v2-wrap" style={{ position: "relative" }}>
@@ -88,8 +91,10 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
 
         {idea && <IdeaSection d={idea} />}
 
+        <MoreToggle lang={i.lang || "ar"} />
+
         {i.proof && (
-          <section className="v2-shop-proof" aria-label="بالأرقام">
+          <section className="v2-shop-proof v2-shop-extra" aria-label="بالأرقام">
             <div className="v2-wrap">
               {i.proof.map((x) => <div key={x.l}><b>{x.n}</b><span>{x.l}</span></div>)}
             </div>
@@ -97,7 +102,7 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
         )}
 
         {i.promo && (
-          <section className="v2-sec alt" id="promo">
+          <section className="v2-sec alt v2-shop-extra" id="promo">
             <div className="v2-wrap v2-shop-promo">
               <div className="phone"><video src={i.promo.src} poster={i.promo.poster} controls playsInline preload="none" /></div>
               <div className="tx">
@@ -109,7 +114,7 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
         )}
 
         {i.platforms && (
-          <section className="v2-sec" id="platforms">
+          <section className="v2-sec v2-shop-extra" id="platforms">
             <div className="v2-wrap">
               <h2 className="v2-title" style={{ textAlign: "center" }}>{T.onDevices}</h2>
               <PlatformCards item={i} />
@@ -118,7 +123,7 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
         )}
 
         {i.contrast && (
-          <section className="v2-sec" id="contrast">
+          <section className="v2-sec v2-shop-extra" id="contrast">
             <div className="v2-wrap">
               <h2 className="v2-title" style={{ textAlign: "center" }}>قبل البرنامج… وبعده</h2>
               <div className="v2-shop-contrast">
@@ -129,7 +134,7 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
           </section>
         )}
 
-        <section className="v2-sec alt" id="inside">
+        <section className="v2-sec alt v2-shop-extra" id="inside">
           <div className="v2-wrap">
             <h2 className="v2-title">{T.inside}</h2>
             <div className="v2-shop-inside">
@@ -143,7 +148,7 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
           </div>
         </section>
 
-        <section className="v2-sec">
+        <section className="v2-sec v2-shop-extra">
           <div className="v2-wrap v2-shop-two">
             <div>
               <h2 className="v2-subtitle">{T.forWho}</h2>
@@ -157,7 +162,7 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
         </section>
 
         {i.specs && (
-          <section className="v2-sec" id="specs">
+          <section className="v2-sec v2-shop-extra" id="specs">
             <div className="v2-wrap">
               <h2 className="v2-title" style={{ textAlign: "center" }}>{T.specs}</h2>
               <div className="v2-shop-specs">
@@ -173,7 +178,7 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
         )}
 
         {i.seo && (
-          <section className="v2-sec" id="about">
+          <section className="v2-sec v2-shop-extra" id="about">
             <div className="v2-wrap v2-shop-seo">
               <h2 className="v2-title">{i.seo.title}</h2>
               {i.seo.paras.map((t) => <p key={t}>{t}</p>)}
@@ -184,7 +189,7 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
         <section className="v2-sec alt">
           <div className={`v2-wrap${i.stack ? " v2-shop-buyrow" : ""}`}>
             {i.stack && (
-              <div className="v2-shop-stack">
+              <div className="v2-shop-stack v2-shop-extra">
                 <h2 className="v2-subtitle">{i.stack.title}</h2>
                 <ul>{i.stack.items.map((t) => <li key={t}>{t}</li>)}</ul>
                 {i.stack.note && <p className="note">{i.stack.note}</p>}
@@ -194,7 +199,7 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
           </div>
         </section>
 
-        {promo}
+        {promo && <div className="v2-shop-extra">{promo}</div>}
 
         <section className="v2-sec" id="faq">
           <div className="v2-wrap">
@@ -215,12 +220,13 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
           </div>
         </section>
       </main>
-      {!foreign && !i.presale && <StickyBuy item={i} label={T.buyNow} />}
+      {!i.presale && <StickyBuy item={i} label={T.buyNow} />}
       {foreign ? (
         <footer className="v2-shop-ru-foot">
           <div className="v2-wrap">
             <span>© Ibrahim Saud · ibrahimsaud.com</span>
             {/* مبدّل اللغة: كل لغات الصفحة بأسمائها */}
+            <LangSelect lang={i.lang!} />
             <nav className="langs" aria-label="Languages">
               {Object.entries(LANG_NAMES).map(([code, label]) => (
                 <a key={code} href={langPath(code)} lang={code} aria-current={code === i.lang ? "page" : undefined}>{label}</a>

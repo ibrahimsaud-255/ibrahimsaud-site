@@ -1,4 +1,5 @@
 import FaceOn from "./FaceOn";
+import PkgPicker from "./PkgPicker";
 import { bookHref, payLinks, waHref, type Pkg } from "@/lib/v2";
 import { site } from "@/lib/site";
 
@@ -9,6 +10,10 @@ export default function PackageCards({ items, compact = false }: { items: Pkg[];
         <div key={p.id} className={`v2-pkg ${p.featured ? "featured" : ""}`} data-rise>
           <span className="for">{p.for}</span>
           <h3>{p.name}</h3>
+          {p.pick ? (
+            <PkgPicker name={p.name} q={p.pick.q} hint={p.pick.hint} options={p.pick.options} items={p.items} wa={site.whatsapp}
+              links={Object.fromEntries(p.pick.options.map((o) => [o.id, payLinks[o.id] || {}]))} />
+          ) : <>
           <div className="price">{p.price}{!p.free && <small>ريال{p.unit ? ` ${p.unit}` : ""}</small>}</div>
           {!p.approved && <span className="draft">سعر مقترح — ينتظر الاعتماد</span>}
           {p.was && <span className="half">بدل {p.was} ريال{p.wasNote ? ` · ${p.wasNote}` : ""}</span>}
@@ -38,6 +43,7 @@ export default function PackageCards({ items, compact = false }: { items: Pkg[];
               </FaceOn>
             );
           })()}
+          </>}
         </div>
       ))}
     </div>

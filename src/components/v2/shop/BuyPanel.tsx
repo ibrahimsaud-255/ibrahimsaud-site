@@ -8,6 +8,13 @@ import { money, shopT, usdApprox } from "@/lib/shopUi";
 import { waHref } from "@/lib/v2";
 import { geo, localApprox, urlCoupon, useLive } from "./ShopPrice";
 
+// «فاتورة باسم جهة» (جمعيّة/شركة/جهة حكوميّة تدفع أو تعوّض): اختياريّ ومطويّ — يُخزَّن على الطلب (bill_to)
+// ويظهر «فاتورة إلى» في الفاتورة، والمشتري جهة الاتّصال. يُعدَّل بعد الشراء من صفحة الفاتورة.
+const BILL = {
+  ar: { toggle: "أحتاج فاتورة باسم جهة (جمعيّة / شركة)", name: "اسم الجهة", vat: "الرقم الضريبيّ", cr: "السجلّ التجاريّ / رقم الترخيص", address: "العنوان / المدينة", opt: "(اختياريّ)", err: "اكتب اسم الجهة", hint: "تصدر الفاتورة باسم الجهة، وأنت جهة الاتّصال فيها. تقدر تعدّلها بعد الشراء." },
+  en: { toggle: "I need the invoice in an organization's name", name: "Organization name", vat: "VAT number", cr: "Commercial reg. / license no.", address: "Address / city", opt: "(optional)", err: "Enter the organization name", hint: "The invoice is issued to the organization, with you as the contact. You can edit it after purchase." },
+};
+
 export default function BuyPanel({ item }: { item: ShopItem }) {
   const T = shopT(item.lang);
   const foreign = !!item.lang && item.lang !== "ar";
@@ -19,6 +26,10 @@ export default function BuyPanel({ item }: { item: ShopItem }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const B = BILL[foreign ? "en" : "ar"];
+  const [org, setOrg] = useState(false);
+  const [bill, setBill] = useState({ name: "", vat: "", cr: "", address: "" });
+  const setB = (k: keyof typeof bill) => (e: React.ChangeEvent<HTMLInputElement>) => setBill((b) => ({ ...b, [k]: e.target.value }));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -26,6 +37,7 @@ export default function BuyPanel({ item }: { item: ShopItem }) {
     setErr(null);
     if (name.trim().length < 2) { setErr(T.errName); return false; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) { setErr(T.errEmail); return false; }
+    if (org && bill.name.trim().length < 2) { setErr(B.err); return false; }
     return true;
   }
 
@@ -36,7 +48,7 @@ export default function BuyPanel({ item }: { item: ShopItem }) {
     // صفحة الشكر (عودة تلر) تعرض لغة المشتري قبل ما يوصل الطلب
     try { if (foreign) localStorage.setItem("shop-lang", item.lang!); else localStorage.removeItem("shop-lang"); } catch { /* تخزين مقفل */ }
     const code = coupon?.code || urlCoupon();
-    const r = await shopCall<{ url?: string }>("checkout", { sku: item.sku, lang: item.lang || "ar", name: name.trim(), email: email.trim(), phone: phone.trim(), ...geo(), ...(code ? { coupon: code } : {}) });
+    const r = await shopCall<{ url?: string }>("checkout", { sku: item.sku, lang: item.lang || "ar", name: name.trim(), email: email.trim(), phone: phone.trim(), ...geo(), ...(code ? { coupon: code } : {}), ...(org ? { bill } : {}) });
     if (r.ok && r.data.url) {
       window.location.assign(r.data.url);
       return;
@@ -85,6 +97,33 @@ export default function BuyPanel({ item }: { item: ShopItem }) {
             <span>{T.phone} <small>{T.optional}</small></span>
             <input type="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" inputMode="tel" placeholder={T.phonePh} maxLength={16} />
           </label>
+          <div className="org">
+            <label className="org-toggle">
+              <input type="checkbox" checked={org} onChange={(e) => setOrg(e.target.checked)} />
+              <span>{B.toggle}</span>
+            </label>
+            {org && (
+              <div className="org-fields">
+                <label>
+                  <span>{B.name}</span>
+                  <input value={bill.name} onChange={setB("name")} autoComplete="organization" maxLength={120} required />
+                </label>
+                <label>
+                  <span>{B.vat} <small>{B.opt}</small></span>
+                  <input dir="ltr" value={bill.vat} onChange={setB("vat")} inputMode="numeric" maxLength={20} placeholder="3xxxxxxxxxxxxx3" />
+                </label>
+                <label>
+                  <span>{B.cr} <small>{B.opt}</small></span>
+                  <input dir="ltr" value={bill.cr} onChange={setB("cr")} maxLength={30} />
+                </label>
+                <label>
+                  <span>{B.address} <small>{B.opt}</small></span>
+                  <input value={bill.address} onChange={setB("address")} autoComplete="street-address" maxLength={200} />
+                </label>
+                <p className="org-hint">{B.hint}</p>
+              </div>
+            )}
+          </div>
           {err && <p className="err" role="alert">{err}</p>}
           <button className="v2-btn v2-btn-primary" type="submit" disabled={busy || active === null}>
             {busy ? T.paying : T.pay(fmt(price))}

@@ -4,6 +4,7 @@
 // لمّا يتغيّر شي في المقالات (فحص كل نصف ساعة في deploy.yml).
 import { SITE_URL } from "@/lib/share";
 import { LESSONS_POSTS, LESSONS_SLUGS } from "@/lib/lessons-posts";
+import { STUDIO_POSTS, STUDIO_SLUGS } from "@/lib/studio-posts";
 
 const SUPA_URL = "https://rrerwhhxrjyzmnnjsfev.supabase.co";
 // مفتاح علنيّ (sb_publishable_) — الحماية في RLS: القراءة للمنشور فقط.
@@ -107,13 +108,13 @@ async function rest<T>(path: string): Promise<T> {
 let remoteCache: Promise<Post[]> | null = null;
 const remotePosts = () => (remoteCache ??= rest<Post[]>("posts?select=*&status=eq.published&order=published_at.desc"));
 
-// + مقالات مكتوبة في الكود (src/lib/lessons-posts/) — تُنشر مع الموقع نفسه، ولو صار لها
+// + مقالات مكتوبة في الكود (src/lib/lessons-posts/ وsrc/lib/studio-posts/) — تُنشر مع الموقع نفسه، ولو صار لها
 // صفّ في Supabase بنفس الرابط فالصفّ يغلب.
 let postsCache: Promise<Post[]> | null = null;
 export function getPosts(): Promise<Post[]> {
   postsCache ??= remotePosts().then((r) => {
     const taken = new Set(r.map(slugFor));
-    return [...r, ...LESSONS_POSTS.filter((p) => !taken.has(slugFor(p)))].sort((a, b) => b.published_at.localeCompare(a.published_at));
+    return [...r, ...[...LESSONS_POSTS, ...STUDIO_POSTS].filter((p) => !taken.has(slugFor(p)))].sort((a, b) => b.published_at.localeCompare(a.published_at));
   });
   return postsCache;
 }
@@ -169,11 +170,15 @@ export const plain = (html: string) => sanitize(html).replace(/<[^>]+>/g, " ").r
 // ===== أقسام المدوّنة =====
 // كلّ مقال ينتمي لقسم (من رابطه): يُجمَع تحته في صفحة المدوّنة، ويأخذ دعوة الخدمة المناسبة،
 // وتُقترح عليه مقالات قسمه، وتعرض صفحة الخدمة مقالات قسمها (BlogLinks).
-export type TopicKey = "lessons" | "systems" | "charities" | "ai" | "media" | "journal";
+export type TopicKey = "lessons" | "studio" | "systems" | "charities" | "ai" | "media" | "journal";
 export const TOPICS: Record<TopicKey, { name: string; cta: { title: string; text: string; href: string; label: string } }> = {
   lessons: {
     name: "بث الدروس العلمية وتصويرها",
     cta: { title: "تبي تبثّ الدرس وتسجّله بدون فريق؟", text: "برنامج بث الدروس العلمية: الشيخ والكتاب في الشاشة، المكتبة الشاملة داخله، وبثّ مباشر على يوتيوب وفيسبوك وتيليجرام معاً، مع تسجيل الدرس كاملاً. ويندوز وماك وأندرويد والآيفون.", href: "/lessons-broadcast/", label: "برنامج بث الدروس العلمية" },
+  },
+  studio: {
+    name: "الاستوديو: التسجيل والتصوير في غرب الرياض",
+    cta: { title: "تبي تسجّل أو تصوّر في غرب الرياض؟", text: "استوديو في العريجاء غرب الرياض: بودكاست مصوّر، وتسجيل تلاوات، وتعليق صوتيّ، ومقاطع قصيرة أمام الكاميرا. مايكات RØDE وكاميرات وإضاءة وملقّن جاهزة.", href: "/video/", label: "الاستوديو والباقات" },
   },
   charities: {
     name: "أنظمة الجمعيّات",
@@ -196,7 +201,7 @@ export const TOPICS: Record<TopicKey, { name: string; cta: { title: string; text
     cta: { title: "تدير جمعيّة أو تبي ورشة لفريقك؟", text: "نظام الجمعيات الشبابية لإدارة جمعيّتك من جوالك، وورش ذكاء اصطناعي مبنيّة على شغلكم.", href: "/systems/charities/", label: "نظام الجمعيات الشبابية" },
   },
 };
-export const TOPIC_ORDER: TopicKey[] = ["lessons", "systems", "charities", "ai", "media", "journal"];
+export const TOPIC_ORDER: TopicKey[] = ["lessons", "studio", "systems", "charities", "ai", "media", "journal"];
 
 const TOPIC_OF: Record<string, TopicKey> = {};
 const put = (t: TopicKey, slugs: string) => slugs.split(/\s+/).filter(Boolean).forEach((s) => (TOPIC_OF[s] = t));
@@ -212,6 +217,7 @@ put("charities", `charity-management-system-own-or-subscribe charity-management-
 put("ai", `ai-workshop-for-companies ai-use-cases-small-business ai-usage-policy-template claude-vs-chatgpt-vs-gemini
   prompt-writing-guide-arabic ai-workshop-for-schools-students ai-for-nonprofits build-with-ai-without-coding reading-and-writing-in-the-ai-era`);
 put("lessons", LESSONS_SLUGS.join(" "));
+put("studio", STUDIO_SLUGS.join(" "));
 put("media", `store-video-ads-guide video-ad-production-cost-saudi ad-script-hook-guide company-profile-video business-podcast-guide
   personal-branding-linkedin creative-director-one-vision from-idea-to-screen`);
 

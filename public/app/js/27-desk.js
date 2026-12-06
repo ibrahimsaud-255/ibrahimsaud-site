@@ -10,7 +10,7 @@
  */
 const DK = { edit: false, drag: null, timer: null, badges: {} };
 const DK_DOCK_MAX = 4;
-const DK_DOCK_DEF = ['huroof', 'sales', 'projects', 'calendar'];
+const DK_DOCK_DEF = ['huroof', 'invoicing', 'sales', 'accounting'];
 const DK_ORDER_DEF = ['home', 'dashboards', 'invoicing', 'accounting', 'contacts', 'pipeline', 'partners', 'collab', 'quotedesign', 'pricing', 'products', 'subs', 'suppliers', 'habits', 'boards', 'sitework', 'blog', 'newsletter', 'dshop', '_3d', 'settings', '_wall'];
 const DK_EXTRA = [
   { id: 'settings', name: 'الإعدادات', icon: 'settings', c: '#AEAEB2,#636366' },
@@ -21,7 +21,7 @@ const DK_HOME = { id: 'desktop', name: 'المكتب', icon: 'layout-grid', c: '
 const DK_ART = new Set(['home', 'desktop', '_wall', 'huroof', 'partners', 'collab', 'invoicing', 'quotedesign', 'subs', 'accounting', 'contacts', 'calendar', 'projects', 'boards', 'sitework', 'blog', 'newsletter', 'dshop']);
 const DK_LOOKS = { default: 'افتراضيّ', dark: 'داكن', clear: 'زجاجيّ', tinted: 'ملوّن' };
 const DK_TINTS = { blue: '#0A84FF', cyan: '#32ADE6', green: '#30D158', yellow: '#FFD60A', orange: '#FF9F0A', red: '#FF453A', pink: '#FF375F', purple: '#BF5AF2' };
-const DK_ICON_V = 'v=1';
+const DK_ICON_V = 'v=2';
 function dkLook() { const d = (S.settings && S.settings.desk) || {}; return { look: DK_LOOKS[d.look] ? d.look : 'default', tint: DK_TINTS[d.tint] ? d.tint : 'blue' }; }
 function appIcon(a, look, tint) {
   const L = dkLook(), lk = look || L.look, tn = tint || L.tint;
@@ -36,7 +36,7 @@ function lpTile(a) {
 }
 
 /* «تخصيص» — افتراضيّ / داكن / زجاجيّ / ملوّن */
-const DK_CZ_SAMPLE = ['huroof', 'calendar', 'accounting', 'projects'];
+const DK_CZ_SAMPLE = ['huroof', 'invoicing', 'accounting', 'contacts'];
 function dkCzPreview(k, tn) { return DK_CZ_SAMPLE.map(id => dkApps().find(a => a.id === id)).filter(Boolean).map(a => appIcon(a, k, tn)).join(''); }
 function dkCustomize() {
   const L = dkLook();
@@ -235,6 +235,7 @@ function dkUnbind() { document.removeEventListener('pointermove', dkMove); docum
 
 /* التنقّل: كما في 04-home، ثمّ الـDock الثابت والعنوان الكبير والرجوع لأعلى الصفحة */
 function go(view) {
+  if (typeof appOff === 'function' && appOff(view)) view = 'home';
   CUR = view;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.v === view));
   const t = document.getElementById('ctTitle'); if (t) t.textContent = view === 'desktop' ? 'المكتب' : navName(view);

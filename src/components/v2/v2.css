@@ -650,3 +650,15 @@ html.v2-menu-open, html.v2-menu-open body { overflow: hidden; }
 .v2-tile .art.hm-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: min(92%, 900px); margin: 30px auto 44px; }
 .v2-tile .art.hm-photos img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 28%; border-radius: 18px; display: block; background: #222; }
 @media (max-width: 640px) { .v2-tile .art.hm-photos { grid-template-columns: 1fr 1fr; } .v2-tile .art.hm-photos img:nth-child(3) { display: none; } }
+
+/* بطاقة بخيارات (PkgPicker): سؤال + مفتاح مقسّم بنمط آبل، والسعر والتوفير يتغيّران معه */
+.v2-pkg .pick { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.v2-pkg .pick-q { font-size: 14px; font-weight: 700; color: var(--fg-2); }
+.v2-pkg .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: rgba(120, 120, 128, .12); border-radius: 12px; padding: 3px; gap: 2px; }
+.v2-pkg .seg button { min-height: 44px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 15px; font-weight: 700; color: inherit; cursor: pointer; transition: background .2s, box-shadow .2s; }
+.v2-pkg .seg button.on { background: var(--card); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); color: var(--blue); }
+.v2-pkg .pick + .price { margin-top: 10px; }
+.v2-pkg .save { font-size: 14px; font-weight: 700; color: #1A7F37; min-height: 20px; }
+.v2-pkg .save.none { color: var(--fg-2); font-weight: 500; }
+.v2-pkg .pay-note { font-size: 13px; color: var(--fg-2); text-align: center; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .v2-pkg .seg button { transition: none; } }

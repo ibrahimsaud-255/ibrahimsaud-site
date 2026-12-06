@@ -138,6 +138,14 @@
         "text": "Sekiz hazır sahne: hoca, kitap ve hoca, tam sayfa, sayfaları çevrilen açık kitap, kıraat eden, ders öncesi, ara ve kapanış."
       },
       {
+        "title": "Telefondan kumanda",
+        "text": "Programın ekranındaki QR kodu ikinci bir telefonla — iPhone veya Android — okutun, telefon kumandaya dönüşsün: sahneleri ve sayfaları değiştirin, okuma satırını ilerletin ve yayını uzaktan başlatın. Uygulama ve giriş gerekmez, aynı Wi-Fi yeterli. Bilgisayarda ve Android’de."
+      },
+      {
+        "title": "Toplantılar için kamera",
+        "text": "Ekranın tamamı — hoca, kitap ve tasarım — Zoom, Google Meet ve Teams’te kamera olarak görünür; kitabı toplantıda da yayındaki gibi anlatırsınız. Şimdilik Mac’te."
+      },
+      {
         "title": "Okuma çizgisi",
         "text": "Altın renkli bir çizgi okuyanı satır satır takip eder, tek dokunuşla sayfaya yakınlaşır."
       },

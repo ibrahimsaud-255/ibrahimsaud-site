@@ -30,63 +30,39 @@ function prayerDayScore(day){let sc=0;PRAYERS.forEach(pr=>{const lv=PLEVELS.find
 function prayerDayCount(day){let n=0;PRAYERS.forEach(pr=>{if(prayerGet(pr[0],day))n++});return n}
 function prayerStreak(){const d=new Date();if(prayerDayCount(dayKey(d))<5)d.setDate(d.getDate()-1);let s=0;while(prayerDayCount(dayKey(d))>=5){s++;d.setDate(d.getDate()-1)}return s}
 
+/* العادات (٦ ديسمبر ٢٠٢٦): الورد اليوميّ أوّلاً + عادات بسيطة — تتبّع الصلوات أُزيل من الواجهة
+   (يُفضّل ورقيّاً)؛ دوالّ الصلاة وبياناتها باقية. */
+function hbSeedWird(){const H=hb();if(H.seededWird)return;if(!H.list.some(h=>h.id==='h_wird'))H.list.unshift({id:'h_wird',name:'الورد اليوميّ',desc:'وردك من القرآن',icon:'book-open',color:'#30D158',reminder:'',builtin:true});H.seededWird=true;save()}
 function renderHabits(){
+  hbSeedWird();
   const H=hb();const list=H.list;
   const doneToday=list.filter(h=>habitDone(h.id)).length;
-  const maxStreak=Math.max(0,...list.map(h=>habitStreak(h.id)));
-  const pCount=prayerDayCount(localDay());const pScore=prayerDayScore(localDay());const pPct=Math.round(pScore/15*100);
-  const pStreak=prayerStreak();
-  // آخر ٧ أيام: نسبة إنجاز العادات
+  const wird=list.find(h=>h.id==='h_wird');const rest=list.filter(h=>h!==wird);
   const week=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dayKey(d);const done=list.filter(h=>habitDone(h.id,k)).length;week.push({k,lbl:d.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'short'}),n:done,pct:list.length?Math.round(done/list.length*100):0})}
+  const row=h=>{const done=habitDone(h.id);const st=habitStreak(h.id);return `
+          <div class="hb-row${done?' on':''}" style="--hc:${h.color}">
+            <button class="hb-chk" onclick="toggleHabit('${h.id}')" aria-label="${done?'إلغاء الإنجاز':'تمّ'} — ${esc(h.name)}">${done?'<i data-lucide="check"></i>':''}</button>
+            <span class="hb-ic">${iconHTML(h.icon,'circle',19)}</span>
+            <div class="hb-t" onclick="toggleHabit('${h.id}')"><b>${esc(h.name)}</b>${h.desc||h.reminder?`<small>${h.desc?esc(h.desc):''}${h.reminder?`${h.desc?' · ':''}${h.reminder}`:''}</small>`:''}</div>
+            ${st>0?`<span class="hb-st" title="أيام متتالية"><i data-lucide="flame"></i>${st}</span>`:''}
+            <button class="hb-more" onclick="habitModal('${h.id}')" aria-label="تعديل ${esc(h.name)}"><i data-lucide="ellipsis"></i></button>
+          </div>`};
+  const wDone=wird&&habitDone(wird.id),wSt=wird?habitStreak(wird.id):0,wMonth=wird?habitMonthCount(wird.id):0;
   document.getElementById('main').innerHTML=`
-    <div class="page-head"><h1><i data-lucide="repeat"></i> العادات</h1>
-      <button class="btn btn-gold" onclick="habitModal()"><i data-lucide="plus"></i> عادة جديدة</button></div>
-    <div class="stats" style="margin-bottom:20px">
-      <div class="stat"><span class="ic"><i data-lucide="check-check"></i></span><div class="v">${doneToday}/${list.length}</div><div class="l">عادات اليوم</div></div>
-      <div class="stat"><span class="ic" style="color:#f59e0b"><i data-lucide="flame"></i></span><div class="v">${maxStreak}</div><div class="l">أطول ستريك (يوم)</div></div>
-      <div class="stat"><span class="ic" style="color:#22c55e"><i data-lucide="moon-star"></i></span><div class="v">${pCount}/5</div><div class="l">صلوات اليوم${pStreak>0?` · ستريك ${pStreak}`:''}</div></div>
-      <div class="stat"><span class="ic" style="color:#eab308"><i data-lucide="gauge"></i></span><div class="v">${pPct}%</div><div class="l">جودة الصلاة اليوم</div></div>
+    <div class="page-head"><h1>العادات</h1>
+      <button class="btn btn-gold" onclick="habitModal()"><i data-lucide="plus"></i> عادة</button></div>
+    ${wird?`<button class="hb-wird${wDone?' on':''}" onclick="toggleHabit('h_wird')">
+      <span class="hb-wird-ic"><i data-lucide="${wDone?'check':'book-open'}"></i></span>
+      <span class="hb-wird-t"><b>${esc(wird.name)}</b><small>${wDone?'قرأت وردك اليوم — بارك الله فيك':'اضغط بعد ما تقرأ وردك'}</small></span>
+      <span class="hb-wird-n"><b>${wSt}</b><small>يوم متتالٍ</small></span>
+    </button>
+    <div class="hb-heat" aria-label="الورد — آخر ٣٠ يوماً">${habitHeatRow(wird)}</div>
+    <p class="hb-sub">${wMonth} من آخر ٣٠ يوماً · <button class="link-btn" onclick="habitModal('h_wird')">تعديل</button></p>`:''}
+    <div class="card hb-card"><h3>عادات اليوم <span class="hb-count">${doneToday}/${list.length}</span></h3>
+      ${rest.length?rest.map(row).join(''):'<p style="color:var(--muted)">أضف عادة بسيطة تريد تتأكّد منها يومياً.</p>'}
     </div>
-    <div class="grid">
-      <div class="card" style="grid-column:span 2;min-width:300px"><h3><i data-lucide="list-checks"></i> عادات اليوم — ${localDay()}</h3>
-        ${list.length?list.map(h=>{const done=habitDone(h.id);const st=habitStreak(h.id);return `
-          <div style="display:flex;align-items:center;gap:12px;padding:11px;border:1px solid ${done?hexA(h.color,.5):'var(--line)'};border-radius:14px;background:${done?hexA(h.color,.12):'rgba(255,255,255,.03)'};margin-bottom:9px">
-            <button onclick="toggleHabit('${h.id}')" title="اضغط لتسجيل الإنجاز" style="flex:none;width:36px;height:36px;border-radius:50%;border:2px solid ${done?h.color:'var(--line)'};background:${done?h.color:'transparent'};color:#fff;cursor:pointer;display:grid;place-items:center">${done?'<i data-lucide=\'check\' style=\'width:18px;height:18px\'></i>':''}</button>
-            <span class="inl" style="color:${h.color}">${iconHTML(h.icon,'circle',19)}</span>
-            <div style="flex:1;min-width:0"><div style="font-weight:700">${esc(h.name)}</div><div style="font-size:12px;color:var(--muted)">${h.desc?esc(h.desc):''}${h.reminder?`${h.desc?' · ':''}<i class='inl' data-lucide='bell'></i> ${h.reminder}`:''}</div></div>
-            ${st>0?`<span style="display:inline-flex;align-items:center;gap:3px;color:#f59e0b;font-weight:800;font-size:14px" title="أيام متتالية"><i data-lucide="flame" style="width:16px;height:16px"></i>${st}</span>`:''}
-            ${h.linkedApp?`<button class="btn btn-ghost btn-sm" onclick="go('${h.linkedApp}')" title="افتح الأداة"><i data-lucide="external-link"></i></button>`:h.link?`<a class="btn btn-ghost btn-sm" href="${h.link}" title="افتح الأداة"><i data-lucide="external-link"></i></a>`:''}
-            <button class="btn btn-ghost btn-sm" onclick="habitModal('${h.id}')" title="تعديل"><i data-lucide="settings"></i></button>
-          </div>`}).join(''):'<p style="color:var(--muted)">لا عادات بعد. أضف أول عادة تلتزم بها.</p>'}
-        <button class="btn btn-ghost btn-sm" onclick="habitModal()" style="margin-top:4px"><i data-lucide="plus"></i> أضف عادة</button>
-      </div>
-      <div class="card" style="grid-column:span 2;min-width:300px"><h3><i data-lucide="moon-star"></i> الصلاة اليوم</h3>
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-          <div style="flex:1;height:12px;background:var(--panel3);border-radius:7px;overflow:hidden"><i style="display:block;height:100%;width:${pPct}%;background:linear-gradient(90deg,#22c55e,#eab308);transition:width .3s"></i></div>
-          <b style="font-size:13px;color:var(--gold2)">${pScore}/15</b></div>
-        ${PRAYERS.map(pr=>{const cur=prayerGet(pr[0]);return `
-          <div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line)">
-            <div style="width:52px;font-weight:700;font-size:13px">${pr[1]}</div>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;flex:1">
-              ${PLEVELS.map(lv=>{const on=cur===lv.k;return `<button onclick="setPrayer('${pr[0]}','${lv.k}')" style="padding:6px 10px;border-radius:9px;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;border:1px solid ${on?lv.c:'var(--line)'};background:${on?lv.c:'transparent'};color:${on?'#fff':'var(--muted)'}">${lv.label}</button>`}).join('')}
-            </div></div>`}).join('')}
-        <div class="badge-note" style="margin-top:12px"><i data-lucide="info"></i> <div>الأفضل: <b style="color:#22c55e">في وقتها وفي المسجد</b>، ثم <b style="color:#eab308">في وقتها في البيت</b>، ثم <b style="color:#ef4444">متأخرة</b>. سجّل كل صلاة يومياً لترى تقدّمك.</div></div>
-      </div>
-      <div class="card" style="grid-column:span 2;min-width:300px"><h3><i data-lucide="bar-chart-3"></i> إنجاز العادات — آخر ٧ أيام</h3>
-        <div style="display:flex;align-items:flex-end;gap:12px;height:150px;padding-top:8px">
-        ${week.map(m=>`<div style="flex:1;text-align:center"><div style="font-size:11px;margin-bottom:4px">${m.n}</div><div style="height:${Math.round(m.pct/100*110)}px;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:7px 7px 0 0;min-height:3px" title="${m.pct}%"></div><div style="font-size:11px;color:var(--muted);margin-top:6px">${m.lbl}</div></div>`).join('')}</div></div>
-      <div class="card" style="grid-column:span 2;min-width:300px"><h3><i data-lucide="calendar-check"></i> جودة الصلاة — آخر ٧ أيام</h3>
-        ${prayerWeekGrid()}
-        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)">
-          ${PLEVELS.map(lv=>`<span style="display:inline-flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:${lv.c};display:inline-block"></span>${lv.label}</span>`).join('')}
-          <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.08);display:inline-block"></span>لم تُسجَّل</span>
-        </div></div>
-      <div class="card" style="grid-column:span 4;min-width:300px"><h3><i data-lucide="grid-3x3"></i> خريطة الالتزام — آخر ٣٠ يوم</h3>
-        ${list.length?list.map(h=>`<div style="margin:12px 0">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px"><span style="color:${h.color}">${iconHTML(h.icon,'circle',15)}</span>${esc(h.name)}</span><span style="font-size:12px;color:var(--muted)">${habitMonthCount(h.id)}/30 يوم${habitStreak(h.id)>0?` · <span style="color:#f59e0b;display:inline-flex;align-items:center;gap:2px"><i data-lucide="flame" style="width:12px;height:12px"></i>${habitStreak(h.id)}</span>`:''}</span></div>
-          <div style="display:grid;grid-template-columns:repeat(30,1fr);gap:3px">${habitHeatRow(h)}</div></div>`).join(''):'<p style="color:var(--muted)">أضف عادات لعرض خريطة الالتزام.</p>'}
-      </div>
-    </div>`;
+    ${list.length>1?`<div class="card hb-card"><h3>آخر ٧ أيام</h3>
+      <div class="hb-week">${week.map(m=>`<div><span>${m.n}</span><i style="height:${Math.max(3,Math.round(m.pct/100*90))}px"></i><small>${m.lbl}</small></div>`).join('')}</div></div>`:''}`;
   applyWallpaper();refreshIcons();
 }
 function habitMonthCount(id){let n=0;for(let i=0;i<30;i++){const d=new Date();d.setDate(d.getDate()-i);if(habitDone(id,dayKey(d)))n++}return n}

@@ -13,13 +13,13 @@ type FileView = { id: string; name: string; size: number; used: number; max: num
 type OrderView = {
   id: string; status: "pending" | "paid" | "failed" | "cancelled"; title: string; sku: string; amount: number;
   name: string; email: string; createdAt: string; paidAt: string | null; trusted: boolean; needsVerify: boolean;
-  devicesLeft: number; files: FileView[]; hold?: boolean; error?: string;
+  devicesLeft: number; files: FileView[]; hold?: boolean; error?: string; invoiceUrl?: string | null;
 };
 
 const DEMO: OrderView = {
   id: "8f2c1d7e-0000-4000-8000-demo00000001", status: "paid", title: "برنامج بث الدروس العلمية", sku: "lessons-broadcast",
   amount: 299, name: "عبدالله", email: "ab••••@gmail.com", createdAt: new Date().toISOString(), paidAt: new Date().toISOString(),
-  trusted: true, needsVerify: false, devicesLeft: 2,
+  trusted: true, needsVerify: false, devicesLeft: 2, invoiceUrl: "/shop/invoice/?demo=1",
   files: [
     { id: "win", name: "برنامج بث الدروس العلمية — ويندوز", size: 148_300_000, used: 1, max: 10 },
     { id: "mac", name: "برنامج بث الدروس العلمية — ماك", size: 162_200_000, used: 0, max: 10 },
@@ -163,6 +163,10 @@ function ThanksInner({ T, lang, onLang }: { T: ShopT; lang: ShopLang; onLang: (l
           <div><dt>{T.date}</dt><dd>{dateFmt(order.paidAt || order.createdAt, T)}</dd></div>
           <div><dt>{T.amount}</dt><dd>{money(order.amount, lang)}</dd></div>
           <div><dt>{T.mailLbl}</dt><dd dir="ltr">{order.email}</dd></div>
+          {/* الفاتورة الرسميّة (تُطبع PDF، ويمكن جعلها باسم جهة) — رابطها يفتح الفاتورة فقط لا الملفّات */}
+          {order.invoiceUrl && (
+            <div><dt>{lang === "ar" ? "الفاتورة" : "Invoice"}</dt><dd><a className="v2-link" href={order.invoiceUrl} target="_blank" rel="noopener">{lang === "ar" ? "عرض الفاتورة / PDF" : "View / PDF"} <span className="chev">{T.chev}</span></a></dd></div>
+          )}
         </dl>
       </section>
 

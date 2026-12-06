@@ -34,6 +34,43 @@
         "out"
       ],
       "port": 8791
+    },
+    {
+      "name": "huroof-store",
+      "runtimeExecutable": "/Users/ibrahimsaud/.local/node/bin/node",
+      "runtimeArgs": [
+        "/Users/ibrahimsaud/Desktop/حروف ودروس/01_الكود_والتطبيق/huroof-monorepo/artifacts/huroof-website/node_modules/vite/bin/vite.js",
+        "--config",
+        "/Users/ibrahimsaud/Desktop/حروف ودروس/01_الكود_والتطبيق/huroof-monorepo/artifacts/huroof-website/vite.config.ts",
+        "/Users/ibrahimsaud/Desktop/حروف ودروس/01_الكود_والتطبيق/huroof-monorepo/artifacts/huroof-website",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "port": 5173,
+      "env": {
+        "VITE_PLATFORM_URL": "/app/"
+      }
+    },
+    {
+      "name": "njd-deck",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8796",
+        "--directory",
+        "docs/عرض-نجد-جيمز"
+      ],
+      "port": 8796
+    },
+    {
+      "name": "nashr-web",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "/Volumes/1 TB/نشر الدروس العلمية/app/web/server.mjs"
+      ],
+      "port": 4920
     }
   ]
 }

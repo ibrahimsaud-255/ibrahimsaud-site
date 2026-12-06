@@ -338,3 +338,123 @@ a.v2-plat .tag { color: #2F66FF; }
   .v2-shop-idea .art { margin-top: -22vw; }
   .v2-shop-idea .art img { height: 72vw; object-fit: cover; object-position: 48% 100%; }
 }
+
+/* ── «فاتورة باسم جهة» في لوحة الشراء ── */
+.v2-shop-buy .org { display: flex; flex-direction: column; gap: 12px; }
+.v2-shop-buy label.org-toggle { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.v2-shop-buy .org-toggle input { width: 22px; height: 22px; flex: none; margin: 0; padding: 0; accent-color: var(--blue); }
+.v2-shop-buy .org-fields { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 18px; background: var(--alt); }
+.v2-shop-buy .org-hint { font-size: 13px; color: var(--fg-2); line-height: 1.6; margin: 0; }
+
+/* ── الفاتورة (/shop/invoice/) — ورقة A4 تُطبع أو تُحفظ PDF ── */
+.v2-inv-wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.v2-inv-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.v2-inv-bar .v2-btn { min-height: 44px; }
+.v2-inv-bar p { font-size: 14px; color: var(--fg-2); margin: 0; }
+.v2-inv { background: #fff; color: #1D1D1F; border: 1px solid var(--line); border-radius: 24px; padding: clamp(22px, 4vw, 44px); display: flex; flex-direction: column; gap: 22px; }
+.v2-inv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #1D1D1F; padding-bottom: 16px; }
+.v2 .v2-inv-head h1 { font-size: clamp(26px, 4vw, 34px); margin: 0; line-height: 1.2; }
+.v2-inv-head .no { font-size: 15px; color: #6E6E73; margin: 4px 0 0; font-variant-numeric: tabular-nums; }
+.v2-inv-head .paid { background: #E6F5EC; color: #146C3A; font-weight: 800; font-size: 14px; border-radius: 999px; padding: 6px 16px; white-space: nowrap; }
+.v2-inv dl { margin: 0; }
+.v2-inv dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; font-size: 15px; }
+.v2-inv dt { color: #6E6E73; }
+.v2-inv dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; }
+.v2-inv-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.v2-inv .v2-inv-meta > div { flex-direction: column; gap: 2px; padding: 0; }
+.v2-inv .v2-inv-meta dd { text-align: start; }
+.v2-inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.v2-inv-parties section { background: #F5F5F7; border-radius: 16px; padding: 16px 18px; }
+.v2 .v2-inv-parties h2 { font-size: 13px; color: #2F66FF; margin: 0 0 6px; }
+.v2-inv-parties p { margin: 0; font-size: 14.5px; line-height: 1.7; color: #3A3A3C; }
+.v2-inv-parties .who { font-size: 17px; font-weight: 800; color: #1D1D1F; }
+.v2-inv-parties .ltr { text-align: end; }
+[dir="ltr"] .v2-inv-parties .ltr { text-align: start; }
+.v2-inv-parties .contact { margin-top: 6px; font-size: 13.5px; }
+.v2-inv-items { width: 100%; border-collapse: collapse; font-size: 15px; }
+.v2-inv-items th { font-size: 13px; color: #6E6E73; font-weight: 700; text-align: start; padding: 10px 8px; border-bottom: 1px solid #D2D2D7; }
+.v2-inv-items td { padding: 12px 8px; border-bottom: 1px solid #E5E5EA; vertical-align: top; }
+.v2-inv-items .c { text-align: center; width: 64px; }
+.v2-inv-items .n { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.v2-inv-totals { max-width: 360px; margin-inline-start: auto !important; width: 100%; }
+.v2-inv-totals .grand { border-top: 2px solid #1D1D1F; margin-top: 4px; padding-top: 12px; font-size: 18px; }
+.v2-inv-totals .grand dt { color: #1D1D1F; font-weight: 800; }
+.v2-inv-pay { border-top: 1px solid #E5E5EA; padding-top: 8px; }
+.v2-inv-foot { font-size: 14px; color: #6E6E73; text-align: center; margin: 0; }
+.v2-inv-edit { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 20px 22px; }
+.v2-inv-edit form { display: flex; flex-direction: column; gap: 14px; }
+.v2 .v2-inv-edit h2 { font-size: 20px; margin: 0; }
+.v2-inv-edit label { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 700; }
+.v2-inv-edit label small { font-weight: 500; color: var(--fg-2); }
+.v2-inv-edit input { font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; color: var(--fg); width: 100%; box-sizing: border-box; min-height: 44px; }
+.v2-inv-edit input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(47, 102, 255, .15); }
+.v2-inv-edit .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.v2-inv-edit .v2-btn { min-height: 44px; }
+.v2-inv-edit .hint { font-size: 13px; color: var(--fg-2); margin: 0; }
+.v2-inv-edit .ok { color: #1D6B32; font-weight: 700; font-size: 15px; margin: 10px 0 0; }
+.v2-inv-edit .msg { color: #C4291C; font-weight: 700; font-size: 15px; margin: 10px 0 0; }
+.v2-inv-plain { align-self: flex-start; background: none; border: 0; padding: 10px 0; min-height: 44px; font: inherit; font-size: 14px; color: var(--blue); cursor: pointer; text-decoration: underline; }
+[dir="rtl"] .v2-inv .v2-inv-meta dd { text-align: right; }
+@media (max-width: 600px) {
+  .v2-inv-parties, .v2-inv-meta { grid-template-columns: 1fr; }
+  .v2-inv .v2-inv-meta { gap: 0; }
+  .v2-inv .v2-inv-meta > div { flex-direction: row; justify-content: space-between; padding: 6px 0; }
+  .v2-inv-items .c, .v2-inv-items th.c { display: none; }
+  .v2-inv-items th:nth-child(3), .v2-inv-items td:nth-child(3) { display: none; }
+}
+@media print {
+  @page { size: A4; margin: 14mm; }
+  .v2-inv-main { padding: 0 !important; min-height: 0 !important; }
+  .v2-inv-wrap { max-width: none; }
+  .v2-inv { border: 0; border-radius: 0; padding: 0; }
+  .v2-inv-parties section { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .v2-inv-head .paid { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .v2-inv-items .c, .v2-inv-items th.c, .v2-inv-items th:nth-child(3), .v2-inv-items td:nth-child(3) { display: table-cell; }
+  .v2-inv-parties { grid-template-columns: 1fr 1fr; }
+  .v2-inv-meta { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ── الجوال (≤ ٤٨٠): صفحة المنتج نظيفة — الواجهة، الفكرة، «التفاصيل» مطويّة، الشراء، الأسئلة ── */
+.v2-shop-more { display: none; }
+.v2-shop-langsel { display: none; }
+.v2-shop-main { overflow-x: clip; }
+@media (max-width: 480px) {
+  .v2-shop-main[data-more="0"] .v2-shop-extra { display: none !important; }
+  .v2-shop-more { display: block; padding: 20px 16px 8px; }
+  .v2-shop-more button { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-radius: 16px;
+    border: 1px solid var(--line); background: var(--card); color: var(--fg); font: inherit; font-size: 15px; font-weight: 700; text-align: start; cursor: pointer; }
+  .v2-shop-more button svg { flex: none; color: var(--blue); }
+  .v2-shop-main { padding-bottom: 76px; } /* مكان شريط السعر الثابت */
+
+  /* الواجهة: أقلّ ازدحاماً */
+  .v2-shop-hero { padding-bottom: 28px; }
+  .v2-shop-hero .ctas { flex-direction: column; align-items: stretch; gap: 10px; }
+  .v2-shop-hero .ctas .v2-btn { min-height: 48px; width: 100%; }
+  .v2-shop-hero .ctas .v2-btn-ghost { display: none; } /* «وش بالداخل؟» = زرّ التفاصيل تحت */
+  .v2-shop-shots { margin-top: 24px; }
+  .v2-shop-shots img:not(:first-child) { display: none; }
+
+  /* لوحة الشراء */
+  .v2-shop-buy { padding: 24px 18px; border-radius: 24px; }
+  .v2-shop-buy .head { margin-bottom: 18px; }
+  .v2-shop-buy input { min-height: 48px; font-size: 16px; } /* ١٦ يمنع تكبير آيفون عند التركيز */
+  .v2-shop-buy form > .v2-btn { min-height: 52px; }
+  .v2-shop-buy .trust { font-size: 13px; gap: 6px; }
+  .v2-shop-buy .v2-link { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* الأسئلة: لمس ٤٤ وخطّ أصغر */
+  .v2-faq summary { font-size: 17px; padding: 14px 0; min-height: 44px; }
+  .v2-faq details p { font-size: 16px; }
+
+  /* الشريط العلويّ للمنتج وشريط السعر */
+  .v2-lnav .buy { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; font-size: 15px; }
+  .v2-lnav .name { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .v2-shop-sticky .v2-btn { min-height: 44px; }
+
+  /* مبدّل اللغة: قائمة واحدة بدل صفّ الأسماء */
+  .v2-shop-ru-foot .langs { display: none; }
+  .v2-shop-ru-foot .v2-wrap { flex-direction: column; align-items: center; text-align: center; }
+  .v2-shop-langsel { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--fg); }
+  .v2-shop-langsel select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: inherit; font-size: 16px; color: inherit; min-height: 42px; padding: 0 4px; cursor: pointer; }
+  .v2-shop-langsel svg { color: var(--blue); flex: none; }
+}

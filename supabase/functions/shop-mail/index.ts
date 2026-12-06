@@ -202,14 +202,71 @@ async function isOwner(req: Request) {
   return (u.email || "").toLowerCase() === OWNER;
 }
 type Product = { sku: string; title: string; version: string | null; changelog: string | null };
-function updateMail(p: Product, name: string) {
+// إعلان التحديث بلغة نسخة المنتج: ‎-en إنجليزيّ، ‎-ru روسيّ، والباقي عربيّ.
+type Lang = "ar" | "en" | "ru";
+const langOf = (sku: string): Lang => /-en$/.test(sku) ? "en" : /-ru$/.test(sku) ? "ru" : "ar";
+const waLink = (text: string) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+const UPD: Record<Lang, { label: string; subject: (v: string, t: string) => string; hi: (n: string) => string; intro: (t: string, v: string) => string; whatsNew: string;
+  steps: string; stepList: string[]; help: (href: string) => string; cta: string; foot: string }> = {
+  ar: {
+    label: "برنامج بث الدروس العلمية",
+    subject: (v, t) => `تحديث ${v} — ${t}`,
+    hi: (n) => n ? `أهلاً ${n}، نزل تحديث جديد` : "أهلاً، نزل تحديث جديد",
+    intro: (t, v) => `نزل إصدار جديد من <b>${t}</b> (<span dir="ltr">${v}</span>)، مجّاناً لنسختك.`,
+    whatsNew: "وش الجديد:",
+    steps: "التحديث في دقيقة:",
+    stepList: ["افتح «حسابي» من الزرّ تحت، واكتب إيميل الشراء — يوصلك رمز.", "نزّل نسخة جهازك.", "ثبّتها فوق القديمة — إعداداتك تبقى."],
+    help: (h) => `طلع لك شيء؟ اضغط «انسخ تقرير المشكلة» في البرنامج و<a href="${h}" style="color:#2F66FF">أرسله لي على واتساب</a>.`,
+    cta: "نزّل التحديث من حسابي",
+    foot: "وصلك هذا لأنّك اشتريت هذا البرنامج من ibrahimsaud.com.",
+  },
+  en: {
+    label: "Islamic Lessons Broadcast",
+    subject: (v, t) => `Update ${v} — ${t}`,
+    hi: (n) => n ? `Hi ${n}, a new update is out` : "Hi, a new update is out",
+    intro: (t, v) => `A new version of <b>${t}</b> (${v}) is available — free for your copy.`,
+    whatsNew: "What's new:",
+    steps: "Updating takes a minute:",
+    stepList: ["Open “My account” with the button below and enter the email you bought with — you'll get a code.", "Download the version for your device.", "Install it over the old one — your settings stay."],
+    help: (h) => `Something not right? Press “Copy problem report” in the program and <a href="${h}" style="color:#2F66FF">send it to me on WhatsApp</a>.`,
+    cta: "Download the update",
+    foot: "You're receiving this because you bought this program from ibrahimsaud.com.",
+  },
+  ru: {
+    label: "Трансляция исламских уроков",
+    subject: (v, t) => `Обновление ${v} — ${t}`,
+    hi: (n) => n ? `Здравствуйте, ${n}! Вышло обновление` : "Здравствуйте! Вышло обновление",
+    intro: (t, v) => `Вышла новая версия <b>${t}</b> (${v}) — бесплатно для вашей копии.`,
+    whatsNew: "Что нового:",
+    steps: "Обновление за минуту:",
+    stepList: ["Откройте «Мой аккаунт» кнопкой ниже и введите email покупки — придёт код.", "Скачайте версию для вашего устройства.", "Установите поверх старой — настройки сохранятся."],
+    help: (h) => `Что-то не так? Нажмите в программе «Скопировать отчёт о проблеме» и <a href="${h}" style="color:#2F66FF">отправьте мне в WhatsApp</a>.`,
+    cta: "Скачать обновление",
+    foot: "Вы получили это письмо, потому что купили эту программу на ibrahimsaud.com.",
+  },
+};
+// فقرة خاصّة بإصدار معيّن (تظهر أعلى الإيميل). 1.0.9: نسخ ويندوز حتى 1.0.8 ما كان محرّكها يشتغل على أيّ جهاز.
+const UPD_NOTE: Record<string, Record<Lang, string>> = {
+  "1.0.9": {
+    ar: `<div style="background:#EEF3FF;border-radius:14px;padding:14px 16px;margin:16px 0 4px"><b>لمستخدمي الويندوز:</b> لو طلع لك «محرّك البثّ ما اشتغل على هذا الجهاز» أو «المحرّك غير متّصل» — السبب كان خللاً في نسخة الويندوز نفسها، مو في جهازك، وأصلحناه في هذا التحديث. نعتذر عن التعب.<br>وملفّات مايكروسوفت اللي يحتاجها البرنامج صارت داخله، فما تحتاج تثبّت أيّ شيء ثاني.</div>`,
+    en: `<div style="background:#EEF3FF;border-radius:14px;padding:14px 16px;margin:16px 0 4px"><b>Windows users:</b> if you saw “The broadcast engine didn't start on this device” or “Engine not connected”, the cause was a fault in the Windows build itself — not your computer — and this update fixes it. Sorry for the trouble.<br>The Microsoft files the program needs are now built in, so there is nothing else to install.</div>`,
+    ru: `<div style="background:#EEF3FF;border-radius:14px;padding:14px 16px;margin:16px 0 4px"><b>Для пользователей Windows:</b> если вы видели «Движок трансляции не запустился на этом устройстве» или «Движок не подключён», причина была в самой сборке для Windows, а не в вашем компьютере — это обновление её исправляет. Извините за неудобства.<br>Нужные файлы Microsoft теперь встроены в программу — ничего дополнительно устанавливать не нужно.</div>`,
+  },
+};
+export function updateMail(p: Product, name: string) {
+  const L = langOf(p.sku), T = UPD[L], v = esc(p.version || ""), t = esc(p.title);
   const first = String(name || "").trim().split(/\s+/)[0] || "";
-  const items = (p.changelog || "").split(/\n+/).map((x) => x.replace(/^[-•*]\s*/, "").trim()).filter(Boolean);
+  // سطر ويندوز في «وش الجديد» يتكرّر مع الفقرة الخاصّة — نخفيه لو فيه فقرة
+  const note = (p.version && UPD_NOTE[p.version]?.[L]) || "";
+  const items = (p.changelog || "").split(/\n+/).map((x) => x.replace(/^[-•*]\s*/, "").trim()).filter(Boolean)
+    .filter((x) => !(note && /^(ويندوز|Windows)\s+\d/.test(x)));
+  const list = (xs: string[], ol = false) => `<${ol ? "ol" : "ul"} style="padding-${L === "ar" ? "right" : "left"}:20px;margin:8px 0">${xs.map((x) => `<li style="margin:0 0 4px">${x}</li>`).join("")}</${ol ? "ol" : "ul"}>`;
+  const body = `${T.intro(t, v)}${note}${items.length ? `<br><b>${T.whatsNew}</b>${list(items.map(esc))}` : ""}
+    <br><b>${T.steps}</b>${list(T.stepList.map(esc), true)}
+    <span style="font-size:14px;color:#6E6E73">${T.help(waLink(L === "ar" ? "السلام عليكم، عندي مشكلة في تحديث برنامج بث الدروس" : "Hello, I have a problem with the Lessons Broadcast update"))}</span>`;
   return {
-    subject: `تحديث جديد${p.version ? " " + p.version : ""} — ${p.title}`,
-    html: shell(`أهلاً ${first}، نزل تحديث جديد`, `نزل إصدار جديد من <b>${esc(p.title)}</b>${p.version ? ` (<span dir="ltr">${esc(p.version)}</span>)` : ""}، مجّاناً لنسختك.${items.length ? `<br><br><b>وش الجديد:</b>${ul(items.map(esc))}` : ""}
-      <br>نزّله من «حسابي»: تدخل ببريدك ويوصلك رمز، وتلقى آخر إصدار لكلّ أجهزتك.`,
-      { href: `${SITE}/account/`, label: "نزّل التحديث من حسابي" }, "وصلك هذا لأنّك اشتريت هذا المنتج من ibrahimsaud.com."),
+    subject: T.subject(p.version || "", p.title),
+    html: brandMail({ rtl: L === "ar", label: T.label, title: T.hi(first), body, cta: { href: `${SITE}/account/`, label: T.cta }, foot: T.foot }),
   };
 }
 async function updateAction(req: Request, b: Record<string, unknown>, send: boolean) {

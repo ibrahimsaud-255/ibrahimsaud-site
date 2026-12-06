@@ -9,13 +9,17 @@ export default function StickyBuy({ item, label }: { item: ShopItem; label: stri
   const [show, setShow] = useState(false);
   useEffect(() => {
     const buy = document.getElementById("buy");
-    let buyVisible = false;
+    // يظهر بمجرّد ما تخرج أزرار الواجهة من الشاشة (على الجوال تخرج بسرعة) — وإلا بعد ٧٠٠ بكسل.
+    const heroCta = document.querySelector(".v2-shop-hero .ctas");
+    let buyVisible = false, heroVisible = !!heroCta;
     const io = buy ? new IntersectionObserver(([e]) => { buyVisible = e.isIntersecting; update(); }, { threshold: 0.1 }) : null;
     if (buy && io) io.observe(buy);
-    function update() { setShow(window.scrollY > 700 && !buyVisible); }
+    const io2 = heroCta ? new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; update(); }) : null;
+    if (heroCta && io2) io2.observe(heroCta);
+    function update() { setShow((heroCta ? !heroVisible && window.scrollY > 200 : window.scrollY > 700) && !buyVisible); }
     window.addEventListener("scroll", update, { passive: true });
     update();
-    return () => { window.removeEventListener("scroll", update); io?.disconnect(); };
+    return () => { window.removeEventListener("scroll", update); io?.disconnect(); io2?.disconnect(); };
   }, []);
   return (
     <div className="v2-shop-sticky" data-show={show ? "1" : "0"} aria-hidden={!show}>

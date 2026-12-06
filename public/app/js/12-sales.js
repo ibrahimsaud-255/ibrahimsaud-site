@@ -39,7 +39,8 @@ function renderDocs(type){
         <div class="mo-sum"><span class="mo-total">${money(sumTotal)}</span>${isInv&&sumDue>0?` <span class="mo-due">متبقي ${money(sumDue)}</span>`:''}</div>
         <div class="mo-chips">${chips}</div>
       </div>
-      <table><thead><tr><th>الرقم</th><th>العميل</th><th>التاريخ</th><th>الإجمالي</th>${isInv?'<th>المتبقي</th>':''}<th>الحالة</th><th></th></tr></thead><tbody>${rowsHTML}</tbody></table>
+      <div class="doc-cards">${rows.map(d=>`<button class="doc-card" onclick="openDoc('${type}','${d.id}')"><span class="dc-main"><b>${esc((d.billTo&&d.billTo.name)||resolveClientName(d))}</b><small>${isInv&&taxDraft(d)?'مسودّة':esc(docNo(type,d))} · ${esc(d.date||'')}</small></span><span class="dc-amt">${money(invTotal(d))}${pill(d.status)}</span></button>`).join('')}</div>
+      <table class="doc-table"><thead><tr><th>الرقم</th><th>العميل</th><th>التاريخ</th><th>الإجمالي</th>${isInv?'<th>المتبقي</th>':''}<th>الحالة</th><th></th></tr></thead><tbody>${rowsHTML}</tbody></table>
     </div>`;
   }).join('');
 
@@ -359,13 +360,20 @@ function printDocHTML(type,id,previewBrand){
   const acc=b.accent||'#f5a623',acc2=b.accent2||b.accent||'#d97706',ink=b.ink||'#0a0a0b';
   const coverStyle=b.coverStyle||'classic';const showPat=b.showPattern!==false;const showQR=b.showQR!==false;
   const gross=docGross(d);const lineSub=docLineSubtotal(d);const lineDisc=r2(gross-lineSub);const ovr=docOverallDisc(d);const net=r2(lineSub-ovr);const tax=invVat(d);const total=invTotal(d);const disc=lineDisc;const paid=isInv?invPaid(d):0;const due=isInv?invDue(d):0;
-  const ct=S.contacts.find(c=>c.id===d.contactId)||{};const cname=resolveClientName(d);const cvat=d.clientVat||ct.vat||'';const caddr=[ct.company,ct.address,ct.city].filter(Boolean).join('، ');
+  const ct=S.contacts.find(c=>c.id===d.contactId)||{};
+  /* «فاتورة باسم جهة»: جمعيّة/شركة تدفع عن العميل — اسمها ورقمها الضريبيّ وسجلّها وعنوانها، والعميل «عناية» */
+  const bt=(d.billTo&&d.billTo.name)?d.billTo:null;
+  const cname=bt?bt.name:resolveClientName(d);const cvat=(bt?bt.vat:'')||d.clientVat||ct.vat||'';
+  const caddr=bt?[bt.address].filter(Boolean).join('، '):[ct.company,ct.address,ct.city].filter(Boolean).join('، ');
+  const cattn=bt?(bt.attn||resolveClientName(d)):'';const ccr=bt?bt.cr:'';
   /* الفاتورة الضريبيّة: مسودّة قبل الإصدار، وبعده بمواصفات الهيئة — البائع والمشتري
      برقميهما الضريبيّين، تاريخ الإصدار ووقته، ضريبة كلّ بند، ورمز QR. */
   const draftT=isInv&&taxDraft(d);const vatDoc=!!d.vat&&(isInv||isCredit);const seller=sellerInfo();
   const kind=isInv?(d.vat?(cvat?'فاتورة ضريبية':'فاتورة ضريبية مبسطة'):'فاتورة'):isCredit?'إشعار دائن':'عرض سعر';
   const stamp=d.issued?riyadhStamp(d.issued.at):null;const shownDate=stamp?stamp.date+' '+stamp.time.slice(0,5):d.date;
-  const titleText=(b.titleText&&String(b.titleText).trim())?String(b.titleText).trim():kind;
+  /* نصّ العنوان المخصّص في التصميم لعروض الأسعار فقط — الفاتورة تُكتب «فاتورة» دائماً */
+  const titleText=(!isInv&&!isCredit&&b.titleText&&String(b.titleText).trim())?String(b.titleText).trim():kind;
+  const isPaid=isInv&&!draftT&&total>0.001&&due<=0.004;
   const titleSize=Number(b.titleSize||82);
   const docNo=draftT?'مسودّة':window.docNo(type,d);
   /* رمز QR الضريبيّ (المرحلة الأولى): للمستند الضريبيّ الصادر فقط، وبرقمٍ ضريبيّ
@@ -492,9 +500,16 @@ function printDocHTML(type,id,previewBrand){
       ${footerBar(acc,acc2)}
     </div>`;
   }
+  /* الفاتورة والإشعار الدائن: صفحة واحدة رسميّة بلا غلاف — الغلاف لعروض الأسعار فقط */
+  if(isInv||isCredit)cover='';
+  const paidStamp=isPaid?`<div style="position:absolute;top:150px;left:56px;transform:rotate(-12deg);border:3px solid #16a34a;color:#16a34a;border-radius:12px;padding:6px 18px;font-size:26px;font-weight:900;letter-spacing:1px;opacity:.85;background:#fff">مدفوعة</div>`:'';
+  const paidBlock=isPaid?`<div style="margin-top:14px;padding:14px 16px;background:#f0fdf4;border-right:3px solid #16a34a;border-radius:10px;color:#14532d;font-size:13px;line-height:1.9">
+      <div style="font-size:11px;color:#15803d;font-weight:800;letter-spacing:1.5px;margin-bottom:4px">تمّ السداد بالكامل</div>
+      ${(d.payments||[]).map(p=>`<div>${esc(p.date||'')} · ${esc(p.method||'دفعة')} · <b dir="ltr">${Number(p.amount||0).toFixed(2)} ${esc(s.currency)}</b></div>`).join('')||`<div>المبلغ: <b dir="ltr">${paid.toFixed(2)} ${esc(s.currency)}</b></div>`}
+      <div style="color:#475569;font-size:12px;margin-top:4px">شكراً لتعاملكم معنا.</div></div>`:'';
   // ===== صفحة التفاصيل (Page 2) — الجدول والإجمالي والشروط
   const details=`
-   <div class="page details" style="padding:48px 48px 0;position:relative;display:flex;flex-direction:column">
+   <div class="page details" style="padding:48px 48px 0;position:relative;display:flex;flex-direction:column">${paidStamp}
     <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid ${acc};padding-bottom:14px;margin-bottom:20px">
       <div>${b.logo?`<img src="${esc(b.logo)}" style="height:44px;margin-bottom:6px">`:`<div style="font-size:20px;font-weight:900;color:${ink}">${esc(b.name)}</div>`}
         <div style="color:#475569;font-size:12px">${esc(b.tagline||'')}</div>
@@ -505,8 +520,10 @@ function printDocHTML(type,id,previewBrand){
     </div>
     ${draftBanner}${sellerBlock}
     <div style="margin-bottom:14px;background:#fafafa;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
-      <div><div style="font-size:11px;color:#64748b;font-weight:700;letter-spacing:1.5px">${isInv?'فاتورة إلى':'عرض إلى'}</div>
+      <div><div style="font-size:11px;color:#64748b;font-weight:700">${isInv?'فاتورة إلى':isCredit?'إشعار إلى':'عرض سعر مقدَّم إلى'}</div>
         <div style="font-weight:800;font-size:16px;margin-top:2px">${esc(cname)}</div>
+        ${ccr?`<div style="color:#475569;font-size:13px"><b>السجل/الترخيص:</b> <span dir="ltr">${esc(ccr)}</span></div>`:''}
+        ${cattn?`<div style="color:#475569;font-size:13px"><b>عناية:</b> ${esc(cattn)}</div>`:''}
         ${caddr?`<div style="color:#475569;font-size:13px">${esc(caddr)}</div>`:''}
         ${ct.email?`<div style="color:#475569;font-size:13px">${esc(ct.email)}${ct.phone?' | '+esc(ct.phone):''}</div>`:(ct.phone?`<div style="color:#475569;font-size:13px">${esc(ct.phone)}</div>`:'')}
         ${cvat?`<div style="color:#475569;font-size:13px"><b>الرقم الضريبي:</b> ${esc(cvat)}</div>`:''}</div>
@@ -545,7 +562,8 @@ function printDocHTML(type,id,previewBrand){
         ${isInv&&due>0.001?`<div style="display:flex;justify-content:space-between;padding:5px 0;font-weight:800;font-size:13px;gap:10px"><span>المتبقي</span><span style="white-space:nowrap" dir="ltr">${due.toFixed(2)} ${esc(s.currency)}</span></div>`:''}
       </div>
     </div>
-    ${payBlockHTML(d,org,acc,ink)}
+    ${isPaid?paidBlock:(isCredit?'':payBlockHTML(d,org,acc,ink))}
+    ${!isInv&&!isCredit?`<div style="margin-top:12px;font-size:11.5px;color:#94a3b8;text-align:center">هذا عرض سعر وليس فاتورة — تصدر الفاتورة بعد اعتماد العرض والدفع.</div>`:''}
     <div style="margin-top:auto;padding-top:40px;padding-bottom:24px;text-align:center;color:#94a3b8;font-size:11.5px;line-height:1.7">
       <div style="width:100%;height:1px;background:linear-gradient(90deg,transparent,${acc}55,transparent);margin-bottom:14px"></div>
       <div style="font-weight:800;color:${ink};font-size:12.5px">${esc(org.brand)}</div>
@@ -584,7 +602,7 @@ function docFileName(type,id){
   const isInv=type==='invoice';const isCredit=type==='credit';
   const label=isInv?(d.vat?'فاتورة_ضريبية':'فاتورة'):isCredit?'إشعار_دائن':'عرض_سعر';
   const no=isInv&&taxDraft(d)?'مسودة':docNo(type,d);
-  const client=(resolveClientName(d)||'').replace(/[\\\/:*?"<>|]/g,'').trim().replace(/\s+/g,'_').slice(0,45);
+  const client=(((d.billTo&&d.billTo.name)||resolveClientName(d))||'').replace(/[\\\/:*?"<>|]/g,'').trim().replace(/\s+/g,'_').slice(0,45);
   return [label,client,no].filter(Boolean).join('_');
 }
 function printDoc(type,id){

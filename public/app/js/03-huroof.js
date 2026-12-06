@@ -24,27 +24,25 @@ let HR_TAB='overview';
 /* أُخفيت بطلب إبراهيم (٢٩ سبتمبر ٢٠٢٦) لأنّها تزيد التعقيد ولا تفيد الإدارة:
    المعلمون (المستخدمون يكفي)، قائمة الانتظار، مستخرج الأسئلة، نافس، الأغلفة،
    المدوّنة (تتمّ عبر كلود). دوالّ عرضها باقية فإعادة أيّ قسمٍ سطرٌ هنا. */
+/* ٦ ديسمبر ٢٠٢٦: أُخفيت «التسويق والوكيل» و«المتجر» (كان يعطي ٤٠٤) و«مكتبة PDF» (فارغة) — الدوالّ باقية. */
 const HR_TABS=[
   {id:'overview',name:'نظرة عامة',icon:'layout-dashboard'},
   {id:'funnel',name:'رحلة العميل',icon:'route'},
   {id:'usage',name:'الاستخدام',icon:'activity'},
-  {id:'marketing',name:'التسويق والوكيل',icon:'target'},
   {id:'users',name:'المستخدمون',icon:'users'},
   {id:'subscribers',name:'المشتركون',icon:'credit-card'},
-  {id:'store',name:'المتجر',icon:'shopping-bag'},
   {id:'manage',name:'التفعيل والأكواد',icon:'user-check'},
   {id:'tquestions',name:'أسئلة المعلمين',icon:'inbox'},
   {id:'tickets',name:'التذاكر',icon:'life-buoy'},
   {id:'content',name:'المحتوى',icon:'book-open'},
   {id:'questions',name:'الأسئلة',icon:'help-circle',soon:true},
-  {id:'pdflib',name:'مكتبة PDF',icon:'folder',soon:true},
   {id:'settings',name:'الإعدادات',icon:'settings'},
 ];
 function renderHuroof(){
   document.getElementById('main').innerHTML=`
     <div class="desk">
       <div class="desk-head">
-        <div><h1><i data-lucide="graduation-cap" style="width:26px;height:26px;vertical-align:-4px"></i> حروف ودروس</h1>
+        <div><h1><img src="./assets/apps/default/huroof.webp?v=2" alt="" style="width:30px;height:30px;border-radius:7px;vertical-align:-6px"> حروف ودروس</h1>
           <p>إدارة المنصّة كاملةً من هنا — لا حاجة لدخول huroofduroos.com/admin.</p></div>
         <a class="glass-btn" href="/admin/huroof-schools"><i data-lucide="school"></i> لوحة المدارس</a>
       </div>
@@ -671,7 +669,6 @@ function usRender(){
         <div style="min-width:0"><b style="color:var(--ink)">${esc(u.displayName||'—')}</b><div style="font-size:11px;color:var(--muted)" dir="ltr">${esc(u.email||'')}</div></div>
       </div>
     </td>
-    <td>${hrChip(usRoleLabel(u.role),{student:'#0ea5e9',teacher:'#f5a623',parent:'#8b5cf6',admin:'#ef4444'}[u.role]||'#64748b')}${u.gradeNumber?`<div style="font-size:11px;color:var(--muted);margin-top:3px">صف ${HR_ar(u.gradeNumber)}${u.schoolName?' · '+esc(u.schoolName):''}</div>`:''}</td>
     <td>${usSubBadge(u)}</td>
     <td style="font-size:12px;color:var(--muted)">${hrDate(u.createdAt)}</td>
     <td><div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -682,7 +679,7 @@ function usRender(){
       }
       <button class="btn btn-ghost btn-sm" title="نسخ البريد" onclick="usCopyEmail('${esc(u.email)}',this)"><i data-lucide="mail"></i></button>
     </div></td>
-  </tr>`).join(''):`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:26px">لا مستخدمين في هذا التصنيف.</td></tr>`;
+  </tr>`).join(''):`<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px">لا مستخدمين في هذا التصنيف.</td></tr>`;
 
   /* شريط ترقيم بسيط */
   const pager=pages>1?`<div style="display:flex;justify-content:center;align-items:center;gap:6px;margin-top:14px;flex-wrap:wrap">
@@ -696,11 +693,10 @@ function usRender(){
      <button class="btn btn-ghost btn-sm" onclick="usLoad()"><i data-lucide="refresh-cw"></i> تحديث</button>`)}
     <div class="card" style="margin-bottom:12px;padding:12px">
       <input class="field" placeholder="بحث بالاسم أو البريد…" value="${esc(US_Q)}" oninput="usSearch(this.value)" style="margin-bottom:10px">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${roleTabs}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${subTabs}</div>
     </div>
     <div class="card" style="padding:0">
-      <div style="overflow:auto"><table class="hr-table"><thead><tr><th>المستخدم</th><th>الدور</th><th>الاشتراك</th><th>تاريخ التسجيل</th><th>إجراءات</th></tr></thead><tbody>${tbody}</tbody></table></div>
+      <div style="overflow:auto"><table class="hr-table"><thead><tr><th>المستخدم</th><th>الاشتراك</th><th>تاريخ التسجيل</th><th>إجراءات</th></tr></thead><tbody>${tbody}</tbody></table></div>
     </div>${pager}`);
 }
 

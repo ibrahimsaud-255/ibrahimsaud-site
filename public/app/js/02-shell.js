@@ -73,7 +73,12 @@ function lpTile(a){
 const LAB_DEFAULT=[];  // «تحت التجربة» و«مساحة العمل» أُزيلا من الواجهة (الكود محفوظ أرشيفاً)
 function labApps(){if(!Array.isArray(S.labApps))S.labApps=LAB_DEFAULT.slice();return S.labApps}
 function inLab(id){return labApps().includes(id)}
-function looseLaunch(){return LAUNCH.filter(a=>!inLab(a.id))}
+/* تطبيقات متقاعدة (٦ ديسمبر ٢٠٢٦ بطلب إبراهيم): التقويم والخرائط الذهنية والمنتجات والمشاريع —
+   تختفي من الشريط والمكتب والـDock وتُغلق مساراتها، والكود والبيانات باقية. لتفعيلها في نسخةٍ لعميل:
+   S.settings.appsOn=['projects',…] (أو احذفها من هذه القائمة). */
+const APPS_RETIRED=['calendar','boards','products','projects','appointments'];
+function appOff(id){const on=(S&&S.settings&&S.settings.appsOn)||[];return APPS_RETIRED.includes(id)&&!on.includes(id)}
+function looseLaunch(){return LAUNCH.filter(a=>!inLab(a.id)&&!appOff(a.id))}
 
 function launchpadHTML(){
   return `<div class="lp-wrap">

@@ -25,7 +25,7 @@ import { bookHref, waHref, type Product } from "@/lib/v2";
 const SERVICE_TYPE: Record<Product["slug"], string> = {
   systems: "نظام إدارة أعمال (ERP) للمنشآت الصغيرة والجمعيّات",
   brand: "بناء البراند الشخصيّ للخبراء",
-  video: "إنتاج فيديو وبودكاست وأفلام تعريفيّة",
+  video: "استوديو بودكاست في الرياض: تصوير وإنتاج حلقات بودكاست وأفلام تعريفيّة",
 };
 
 export default function ProductPage({ p }: { p: Product }) {

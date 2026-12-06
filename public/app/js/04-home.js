@@ -137,7 +137,7 @@ function navName(id){const n=NAV.find(x=>x.id===id)||LAUNCH.find(x=>x.id===id);r
 /* تطبيقات «تحت التجربة» تُخفى من الشريط الجانبي — تظل داخل صفحة «تحت التجربة» فقط */
 function navItems(){
   const lab=new Set(labApps());
-  return NAV.filter(n=>n.id==='lab'||!lab.has(n.id));
+  return NAV.filter(n=>(n.id==='lab'||!lab.has(n.id))&&!appOff(n.id));
 }
 function renderNav(){const items=navItems();document.getElementById('nav').innerHTML=items.map(n=>n.href?`<a href="${n.href}"><span class="nic"><i data-lucide="${n.icon}"></i></span> ${esc(n.name)}</a>`:`<a data-v="${n.id}" onclick="go('${n.id}')"><span class="nic"><i data-lucide="${n.icon}"></i></span> ${esc(n.name)}</a>`).join('');refreshIcons()}
 function toggleSidebar(){

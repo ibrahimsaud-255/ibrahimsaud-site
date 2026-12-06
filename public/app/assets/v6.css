@@ -1,0 +1,145 @@
+/*
+ * v6.css — تحديث ٦ ديسمبر ٢٠٢٦ (آخر طبقة بعد ibrahim.css):
+ * العادات (الورد أوّلاً) · ودجتات الرئيسيّة على نمط الآيفون · المستند على الجوال (فاتورة/عرض سعر) ·
+ * شاشات حروف ودروس البيضاء ← داكنة/زجاجيّة تُقرأ.
+ */
+
+/* ═════════ العادات ═════════ */
+.hb-wird{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:18px;border-radius:26px;cursor:pointer;
+  background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.06);transition:transform .12s,background .2s;margin-bottom:10px}
+html.ap-dark .hb-wird{background:rgba(28,28,30,.86);box-shadow:0 0 0 .5px rgba(255,255,255,.08)}
+.hb-wird:active{transform:scale(.985)}
+.hb-wird-ic{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:2px solid #30D158;color:#30D158}
+.hb-wird-ic svg{width:26px;height:26px}
+.hb-wird.on .hb-wird-ic{background:#30D158;color:#fff}
+.hb-wird-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hb-wird-t b{font-size:20px;color:var(--ink)}
+.hb-wird-t small{font-size:13px;color:var(--ap-l2,var(--muted))}
+.hb-wird-n{flex:none;text-align:center;display:flex;flex-direction:column}
+.hb-wird-n b{font-size:28px;line-height:1;color:#FF9F0A}
+.hb-wird-n small{font-size:11px;color:var(--ap-l2,var(--muted))}
+.hb-heat{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;padding:0 6px}
+.hb-heat span{min-height:10px}
+.hb-sub{margin:6px 6px 16px;font-size:12.5px;color:var(--ap-l2,var(--muted))}
+html.wp-dark .hb-sub{color:rgba(255,255,255,.8)}
+html.wp-dark .hb-sub .link-btn{color:#fff}
+.hb-card{margin-bottom:14px}
+.hb-card h3{display:flex;align-items:center;justify-content:space-between}
+.hb-count{font-size:13px;font-weight:600;color:var(--ap-l2,var(--muted))}
+.hb-row{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:.5px solid var(--line)}
+.hb-row:last-child{border-bottom:0}
+.hb-chk{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--hc);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.hb-row.on .hb-chk{background:var(--hc)}
+.hb-chk svg{width:20px;height:20px}
+.hb-ic{color:var(--hc);display:inline-flex}
+.hb-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.hb-t b{font-weight:600}
+.hb-t small{font-size:12px;color:var(--ap-l2,var(--muted))}
+.hb-row.on .hb-t b{text-decoration:line-through;opacity:.6}
+.hb-st{display:inline-flex;align-items:center;gap:2px;color:#FF9F0A;font-weight:700;font-size:14px}
+.hb-st svg{width:15px;height:15px}
+.hb-more{flex:none;width:44px;height:44px;border:0;background:transparent;color:var(--ap-l2,var(--muted));border-radius:50%;cursor:pointer;display:grid;place-items:center}
+.hb-week{display:flex;align-items:flex-end;gap:10px;height:130px}
+.hb-week>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;color:var(--ap-l2,var(--muted))}
+.hb-week i{display:block;width:100%;max-width:38px;border-radius:7px 7px 3px 3px;background:var(--accent-fill,var(--accent))}
+
+/* ═════════ المستند (فاتورة / عرض سعر) ═════════ */
+.doc-kind{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;vertical-align:middle}
+.doc-kind.inv{background:rgba(48,209,88,.16);color:#1f9d47}
+.doc-kind.quote{background:rgba(255,159,10,.18);color:#b46a00}
+.doc-kind.credit{background:rgba(255,69,58,.16);color:#d0342c}
+html.ap-dark .doc-kind.inv{color:#4ade80}
+html.ap-dark .doc-kind.quote{color:#ffb340}
+html.ap-dark .doc-kind.credit{color:#ff8a80}
+.doc-send{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.doc-send .btn{min-height:50px;font-size:16px;flex:1 1 180px;justify-content:center}
+.doc-send .btn-wa{background:#25D366!important;color:#fff!important;border:0!important}
+.doc-send .btn-wa:hover{background:#1fbd5a!important}
+.doc-billto{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--ap-fill,rgba(118,118,128,.12));font-size:13px;line-height:1.7}
+.doc-billto b{font-size:14px}
+.doc-more{position:relative}
+.doc-more>summary{list-style:none;cursor:pointer}
+.doc-more>summary::-webkit-details-marker{display:none}
+.doc-more[open]>.doc-more-menu{display:flex}
+.doc-more-menu{display:none;flex-direction:column;position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:40;min-width:230px;padding:6px;border-radius:16px;
+  background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 10px 40px rgba(0,0,0,.25),0 0 0 .5px rgba(0,0,0,.1)}
+html.ap-dark .doc-more-menu{background:rgba(44,44,46,.97);box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 0 .5px rgba(255,255,255,.1)}
+.doc-more-menu button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;cursor:pointer;color:var(--ink);font-size:15px}
+.doc-more-menu button:hover{background:var(--ap-fill,rgba(118,118,128,.12))}
+.doc-more-menu button svg{width:18px;height:18px;color:var(--accent)}
+.doc-more-menu button.del,.doc-more-menu button.del svg{color:#FF453A}
+.doc-busy{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.doc-busy>div{padding:18px 26px;border-radius:18px;background:rgba(28,28,30,.92);color:#fff;font-size:15px;display:flex;align-items:center;gap:10px}
+.doc-busy svg{width:20px;height:20px;animation:dbspin 1s linear infinite}
+@keyframes dbspin{to{transform:rotate(360deg)}}
+
+/* قائمة المستندات على الجوال: بطاقات بدل جدول عريض */
+.doc-cards{display:none}
+@media (max-width:760px){
+  .mo-block table.doc-table{display:none}
+  .doc-cards{display:flex;flex-direction:column;gap:0}
+  .doc-card{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:.5px solid var(--line);cursor:pointer;width:100%}
+  .doc-card:last-child{border-bottom:0}
+  .doc-card .dc-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .doc-card .dc-main b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+  .doc-card .dc-main small{font-size:12px;color:var(--ap-l2,var(--muted))}
+  .doc-card .dc-amt{text-align:left;display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-weight:700;color:var(--ink)}
+  /* صفحة المستند: الأزرار الأساسيّة كبيرة، والباقي في «المزيد» */
+  .doc-send .btn{flex:1 1 100%}
+  .doc-acts{display:flex;flex-wrap:wrap;gap:8px}
+  .doc-acts>.btn{flex:1 1 calc(50% - 8px);justify-content:center;min-height:46px}
+  .doc-more{flex:1 1 calc(50% - 8px)}
+  .doc-more>summary.btn{width:100%;justify-content:center;min-height:46px}
+  .doc-more-menu{position:fixed;inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px;top:auto;min-width:0;border-radius:22px;padding:8px}
+  .doc-more-menu button{min-height:52px;font-size:16px}
+  #main .card table:not(.doc-table) th:nth-child(4),#main .card table:not(.doc-table) td:nth-child(4){display:none}
+  .statusbar{overflow:hidden}
+  .statusbar .st{font-size:12px;padding:8px 6px}
+}
+
+/* ═════════ نافذة إنشاء الفاتورة/العرض على الجوال: بسيطة بيد واحدة ═════════ */
+@media (max-width:760px){
+  #modalRoot .modal .row2,#modalRoot .modal .row3{grid-template-columns:1fr!important}
+  #modalRoot .modal input,#modalRoot .modal select,#modalRoot .modal textarea{font-size:16px!important;min-height:46px}
+  #modalRoot .modal .modal-foot,#modalRoot .modal .modal-actions{position:sticky;bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+}
+
+/* ═════════ حروف ودروس: «رحلة العميل» و«الاستخدام» كانت بيضاء بنصّ باهت في الداكن ═════════
+   السبب: النظام يضع data-theme="light" مع html.ap-dark، فتأخذ .hru بطاقات بيضاء ونصّ الداكن الفاتح. */
+html.ap-dark .hru,html.ap-dark[data-theme="light"] .hru{--hu-card:rgba(28,28,30,.86);--hu-bd:rgba(255,255,255,.1);--hu-soft:rgba(255,255,255,.08)}
+html.ap-dark .hru .hu-card{background:var(--hu-card)!important;color:var(--ink);box-shadow:0 0 0 .5px rgba(255,255,255,.08),0 12px 34px rgba(0,0,0,.3)}
+html.ap-dark .hru .hu-hero{background:radial-gradient(120% 90% at 100% 0%,rgba(47,102,255,.28),transparent 60%),var(--hu-card)!important}
+html:not(.ap-dark) .hru,html:not(.ap-dark)[data-theme] .hru{--hu-card:rgba(255,255,255,.9);--hu-bd:rgba(0,0,0,.08);--hu-soft:rgba(0,0,0,.05)}
+html.ap-dark .hru :is(h3,b,strong){color:var(--ink)}
+
+/* ═════════ الرئيسيّة: ودجتات على نمط الآيفون (31-home.js) ═════════ */
+.hw-acts{display:flex;gap:8px;flex-wrap:wrap}
+.hw-done{background:var(--accent-fill,var(--accent))!important;color:#fff!important}
+.hw-hint{margin:14px 4px 0;font-size:13px;color:var(--ap-l2,var(--muted))}
+html.wp-dark .hw-hint{color:rgba(255,255,255,.85)}
+.hw-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px;align-items:start}
+.hw{position:relative;min-width:0;display:flex}
+.hw-s{grid-column:span 1}.hw-m{grid-column:span 2}.hw-l{grid-column:1/-1}
+.hw-in{flex:1;min-width:0;display:flex}
+.hw-in>*{flex:1;min-width:0!important;margin:0!important;grid-column:auto!important}
+.hw-in>.card,.hw-in>.stat{height:100%;box-sizing:border-box}
+.hw-in>div[id]>*{height:100%}
+.hw-grid.edit .hw{animation:hwJig .32s ease-in-out infinite alternate;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.hw-grid.edit .hw:nth-child(even){animation-delay:-.16s}
+.hw-grid.edit .hw-in{pointer-events:none}
+@keyframes hwJig{from{transform:rotate(-.45deg)}to{transform:rotate(.45deg)}}
+.hw.hw-drag{animation:none!important;z-index:50;cursor:grabbing;opacity:.92;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+.hw-del{position:absolute;top:-9px;inset-inline-start:-9px;z-index:3;width:30px;height:30px;border-radius:50%;border:0;background:rgba(120,120,128,.9);color:#fff;font-size:22px;line-height:28px;font-weight:700;cursor:pointer;padding:0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.hw-del::after{content:"";position:absolute;inset:-7px}
+.hw-size{position:absolute;bottom:10px;inset-inline-end:10px;z-index:3;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:rgba(28,28,30,.82);color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hw-size svg{width:15px;height:15px}
+.hw-empty{grid-column:1/-1;min-height:120px;border:2px dashed rgba(255,255,255,.35);border-radius:26px;background:transparent;color:#fff;font:inherit;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.hw-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.hw-gal button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border-radius:14px;background:var(--ap-fill,rgba(118,118,128,.12));cursor:pointer;color:var(--ink)}
+.hw-gal button svg{color:#30D158;flex:none}
+.hw-gal button span{flex:1}
+.hw-gal button small{color:var(--ap-l2,var(--muted));font-size:12px}
+@media (max-width:1100px){.hw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hw-m{grid-column:1/-1}}
+@media (max-width:760px){.hw-grid{gap:12px}.hw-s{grid-column:span 1}.hw-m,.hw-l{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.hw-grid.edit .hw{animation:none;outline:2px dashed rgba(127,162,255,.6);outline-offset:3px}}

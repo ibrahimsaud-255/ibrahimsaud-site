@@ -10,12 +10,16 @@
 // ║   download   {o,t,device,fileId}       → رابط موقّع مدّته ٦٠ ثانية       ║
 // ║   transfer   {sku,name,email,phone?}   → طلب «بالتحويل» بانتظار الاعتماد  ║
 // ║   transfer-notify {id}                 → بعد اعتماده من اللوحة: الرابط   ║
+// ║   invoice    {o,k}                     → بيانات الفاتورة (k مفتاح الفاتورة)║
+// ║   invoice-billto {o,k,bill}            → تعديل «فاتورة إلى» (جهة)        ║
+// ║   (checkout/transfer تقبل bill: {name,vat,cr,address} فاتورة باسم جهة)   ║
 // ║   (checkout/transfer/price تقبل coupon: كود سعر خاصّ — shop_coupons.sql) ║
 // ║                                                                        ║
 // ║  تُنشر بلا تحقّق JWT (تلر وزوّار الصفحة ينادونها بلا جلسة):              ║
 // ║     supabase functions deploy shop --no-verify-jwt                     ║
 // ║  الأسرار: لا مفتاح تلر هنا (الدفع عبر خادم حروف) · RESEND_API_KEY ·    ║
 // ║           RESEND_FROM (اختياريّ) · SHOP_SITE_URL · PAY_PROXY_URL         ║
+// ║           SHOP_INVOICE_SECRET (اختياريّ؛ الافتراض مفتاح الخدمة)          ║
 // ║                                                                        ║
 // ║  الأمان: السعر من shop_products لا من المتصفّح؛ الدفع يُفحص لدى تلر     ║
 // ║  نفسها (order_ref) ويُطابَق المبلغ؛ رابط صفحة الشكر يحمل رمزاً تُخزَّن   ║
@@ -174,6 +178,7 @@ type Order = {
   access_token_hash: string; email_token_hash: string | null; trusted_devices: string[]; otp_hash: string | null; otp_expires: string | null; otp_attempts: number;
   otp_sent_at: string | null; email_sent_at: string | null; check_count: number; created_at: string; updated_at?: string; paid_at: string | null;
   buyer_country?: string | null; ip_country?: string | null; card_country?: string | null; hold?: string | null; pay_method?: "telr" | "transfer"; lang?: string | null; coupon?: string | null;
+  paid_amount?: number | null; invoice_no?: number | null; invoice_at?: string | null; bill_to?: BillTo | null; bill_to_edits?: number;
 };
 
 async function getProduct(sku: string, activeOnly = true): Promise<Product | null> {
@@ -365,9 +370,11 @@ async function verifyAndMark(order: Order, force = false): Promise<Order> {
 }
 
 /**
- * إيميل «طلبك جاهز». الرمز الخام لرابط صفحة الشكر لا نملكه (نخزّن بصمته فقط)،
+ * إيميل «طلبك جاهز» + الفاتورة. الرمز الخام لرابط صفحة الشكر لا نملكه (نخزّن بصمته فقط)،
  * فنُصدر للإيميل رمزاً ثانياً مستقلّاً ونخزّن بصمته في email_token_hash —
  * الرابطان صالحان معاً، ولا رمز خام في القاعدة.
+ * الطلب المدفوع بمبلغ يأخذ رقم فاتورة تسلسليّاً (shop_invoice_assign) والإيميل يحمل الفاتورة كاملة
+ * ورابط صفحتها (عرض/طباعة PDF). لو تعذّر الترقيم (الهجرة لم تُطبَّق) يُرسل الإيميل بلا فاتورة.
  */
 async function notifyPaid(order: Order) {
   if (order.email_sent_at) return;
@@ -376,30 +383,221 @@ async function notifyPaid(order: Order) {
     await patchOrder(order.id, { email_token_hash: await sha256(token) });
     const link = thanksUrl(order, token);
     const lang = langOf(order.sku);
+    const inv = await invoiceFor(order).catch((e) => { console.error("shop: invoice failed", order.id, String(e)); return null; });
+    const L = lang === "ar" ? "ar" : "en";
+    const invBlock = inv ? invoiceMailBlock(inv, L) + `<div style="margin:14px 0 0;font-size:15px"><a href="${esc(inv.url)}" style="color:#2F66FF;font-weight:bold">${INV_L[L].openPdf}</a></div>` : "";
+    const subjInv = inv ? ` · ${INV_L[L].title} ${inv.noText}` : "";
     await sendEmail(
       order.buyer_email,
-      lang === "ru" ? `Ваш заказ готов — ${order.title}` : lang === "en" ? `Your order is ready — ${order.title}` : `طلبك جاهز — ${order.title}`,
+      (lang === "ru" ? `Ваш заказ готов — ${order.title}` : lang === "en" ? `Your order is ready — ${order.title}` : `طلبك جاهز — ${order.title}`) + subjInv,
       lang === "ru" ? mail(
         `Здравствуйте, ${order.buyer_name}! Ваш заказ готов`,
         `Оплата получена (${Number(order.amount)} SAR) — <b>${esc(order.title)}</b>.<br>
-         Файлы ждут вас на странице заказа. Сохраните это письмо — это ваш ключ для скачивания в будущем.`,
-        { href: link, label: "Открыть файлы" }, "ru",
+         Файлы ждут вас на странице заказа. Сохраните это письмо — это ваш ключ для скачивания в будущем.` +
+         mailBtn(link, "Открыть файлы") + invBlock,
+        undefined, "ru",
       ) : lang === "en" ? mail(
         `Hi ${order.buyer_name}, your order is ready`,
         `We received your payment (${Number(order.amount)} SAR) for <b>${esc(order.title)}</b>.<br>
-         Your files are waiting on your order page. Keep this email — it's your key to download them later.`,
-        { href: link, label: "Open your files" }, "en",
+         Your files are waiting on your order page. Keep this email — it's your key to download them later.` +
+         mailBtn(link, "Open your files") + invBlock,
+        undefined, "en",
       ) : mail(
-        `أهلاً ${order.buyer_name}، طلبك جاهز`,
+        `أهلاً ${order.buyer_name}، شكراً لك — طلبك جاهز`,
         `وصلنا دفعك (${Number(order.amount).toLocaleString("ar-SA")} ريال) لـ<b>${esc(order.title)}</b>.<br>
-         ملفّاتك تنتظرك في صفحة الطلب. احفظ هذا الإيميل — هو مفتاحك لتنزيلها لاحقاً.`,
-        { href: link, label: "افتح ملفّاتك" },
+         ملفّاتك تنتظرك في صفحة الطلب. احفظ هذا الإيميل — هو مفتاحك لتنزيلها لاحقاً.` +
+         mailBtn(link, "افتح ملفّاتك") + invBlock,
       ),
     );
     await patchOrder(order.id, { email_sent_at: new Date().toISOString() });
   } catch (e) {
     console.error("shop: paid email failed", order.id, String(e));
   }
+}
+// زرّ بنفس أسلوب زرّ brandMail — داخل البدن حتى تأتي الفاتورة بعده.
+const mailBtn = (href: string, label: string) =>
+  `<div style="margin:24px 0 6px"><a href="${esc(href)}" style="background:#2F66FF;color:#fff;text-decoration:none;font-weight:bold;padding:13px 28px;border-radius:999px;display:inline-block">${esc(label)}</a></div>`;
+
+// ── الفاتورة ────────────────────────────────────────────────────────────────
+// لماذا صفحة HTML لا PDF من الدالّة: pdf-lib وأمثالها لا تشكّل الحروف العربيّة ولا تعرف
+// الاتّجاه (bidi)، فتخرج الكلمات مقطّعة ومعكوسة. المتصفّح يشكّلها صحيحاً، فالفاتورة:
+//   ١) كاملة داخل الإيميل نفسه (جداول بأنماط مضمّنة)، و
+//   ٢) صفحة /shop/invoice/?o=&k= تقرأ بياناتها من الإجراء «invoice» وتُطبع/تُحفظ PDF (‎&print=1 يفتح الطباعة).
+// k = HMAC(سرّ الخادم، معرّف الطلب): ثابت لا يُخزَّن، ويفتح الفاتورة فقط (لا الملفّات) —
+// فإرسالها لمحاسب الجهة لا يعطيه التنزيل.
+const INVOICE_SECRET = Deno.env.get("SHOP_INVOICE_SECRET") || SERVICE;
+const MAX_BILL_EDITS = 5;
+type BillTo = { name: string; vat?: string; cr?: string; address?: string };
+type Seller = { name: string; cr: string; vat_number: string; city: string; country: string; phone: string; website: string; email?: string };
+type Invoice = {
+  no: number; noText: string; issuedAt: string; orderRef: string; lang: "ar" | "en"; url: string;
+  seller: Seller; billTo: BillTo | null; buyer: { name: string; email: string; phone: string | null };
+  items: { title: string; qty: number; unit: number; total: number }[];
+  subtotal: number; vat: number; total: number; paid: number; method: "card" | "transfer"; methodRef: string; editsLeft: number;
+};
+
+async function invoiceKey(id: string): Promise<string> {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(INVOICE_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("shop-invoice:" + id)));
+  return btoa(String.fromCharCode(...sig)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "").slice(0, 32);
+}
+async function invoiceUrl(order: Order, print = false) {
+  const l = langOf(order.sku) === "ar" ? "" : "&l=en";
+  return `${SITE}/shop/invoice/?o=${order.id}&k=${await invoiceKey(order.id)}${l}${print ? "&print=1" : ""}`;
+}
+
+/** «فاتورة إلى» من المتصفّح: null = بلا جهة؛ أو {error}. */
+function cleanBill(v: unknown): BillTo | { error: string } | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  const t = (x: unknown, n: number) => String(x ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+  const name = t(o.name, 120);
+  if (!name) return null;
+  if (name.length < 2) return { error: "اكتب اسم الجهة كاملاً" };
+  const vat = t(o.vat, 20).replace(/[^\d]/g, "");
+  if (vat && !/^\d{10,15}$/.test(vat)) return { error: "الرقم الضريبيّ غير صحيح (١٥ رقماً)" };
+  const cr = t(o.cr, 30);
+  const address = t(o.address, 200);
+  return { name, ...(vat ? { vat } : {}), ...(cr ? { cr } : {}), ...(address ? { address } : {}) };
+}
+
+// بيانات البائع: shop_settings.invoice_seller ← إعدادات النظام الداخليّ (app_state.settings) ← الثوابت.
+const SELLER_DEFAULT: Seller = { name: "مؤسسة حروف ودروس", cr: "7054189027", vat_number: "", city: "الرياض", country: "المملكة العربية السعودية", phone: "966504895213", website: "ibrahimsaud.com" };
+let sellerCache: { at: number; v: Seller } | null = null;
+async function sellerInfo(): Promise<Seller> {
+  if (sellerCache && Date.now() - sellerCache.at < 600_000) return sellerCache.v;
+  const out: Seller = { ...SELLER_DEFAULT };
+  const fill = (src: Partial<Record<keyof Seller, unknown>>) => {
+    for (const k of Object.keys(out) as (keyof Seller)[]) {
+      const v = String(src[k] ?? "").trim();
+      if (v) out[k] = v;
+    }
+  };
+  try {
+    const rows = await rest("GET", "app_state?select=settings:data->settings&limit=1") as { settings?: Record<string, any> }[];
+    const st = rows?.[0]?.settings;
+    if (st) {
+      const v = st.vat || {};
+      fill({ name: st.brand, cr: v.cr, city: v.city, phone: st.phone, vat_number: v.enabled && v.number ? v.number : "" });
+    }
+  } catch (e) { console.error("shop: app_state settings", String(e)); }
+  try {
+    const rows = await rest("GET", "shop_settings?key=eq.invoice_seller&select=value") as { value?: Record<string, unknown> }[];
+    if (rows?.[0]?.value) fill(rows[0].value as Record<string, unknown>);
+  } catch (e) { console.error("shop: invoice_seller", String(e)); }
+  sellerCache = { at: Date.now(), v: out };
+  return out;
+}
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+/** فاتورة طلب مدفوع بمبلغ (تعطيه رقمه إن لم يكن له) — null للطلب غير المدفوع أو المجّانيّ. */
+async function invoiceFor(order: Order): Promise<Invoice | null> {
+  if (order.status !== "paid" || !(Number(order.amount) > 0)) return null;
+  let no = order.invoice_no ?? null, at = order.invoice_at ?? null;
+  if (!no) {
+    no = Number(await rest("POST", "rpc/shop_invoice_assign", { p_order: order.id }));
+    if (!no) return null;
+    at = (await getOrder(order.id))?.invoice_at ?? order.paid_at;
+  }
+  const seller = await sellerInfo();
+  const total = r2(Number(order.amount));
+  const vat = seller.vat_number ? r2(total - total / 1.15) : 0;
+  const transfer = order.pay_method === "transfer";
+  return {
+    no, noText: "INV-" + String(no).padStart(6, "0"), issuedAt: at || order.paid_at || order.created_at, orderRef: orderRef(order.id),
+    lang: langOf(order.sku) === "ar" ? "ar" : "en", url: await invoiceUrl(order),
+    seller, billTo: order.bill_to ?? null,
+    buyer: { name: order.buyer_name, email: order.buyer_email, phone: order.buyer_phone },
+    items: [{ title: order.title, qty: 1, unit: total, total }],
+    subtotal: r2(total - vat), vat, total, paid: r2(Number(order.paid_amount ?? order.amount)),
+    method: transfer ? "transfer" : "card",
+    methodRef: transfer ? orderRef(order.id) : (order.telr_tran_ref || order.telr_order_ref || order.telr_cart),
+    editsLeft: Math.max(0, MAX_BILL_EDITS - (order.bill_to_edits ?? 0)),
+  };
+}
+
+const INV_L = {
+  ar: {
+    title: "فاتورة", taxTitle: "فاتورة ضريبيّة مبسّطة", no: "رقم الفاتورة", date: "تاريخ الإصدار", order: "رقم الطلب",
+    seller: "البائع", billTo: "فاتورة إلى", contact: "جهة الاتّصال", cr: "السجلّ التجاريّ", vat: "الرقم الضريبيّ", crOrg: "السجلّ/الترخيص",
+    item: "البيان", qty: "الكمّيّة", unit: "سعر الوحدة", total: "المبلغ", subtotal: "المجموع قبل الضريبة", vatLine: "ضريبة القيمة المضافة ١٥٪",
+    grand: "الإجمالي", status: "الحالة", paid: "مدفوعة", paidAmt: "المبلغ المدفوع", method: "طريقة الدفع", ref: "مرجع العمليّة",
+    card: "بطاقة (Telr)", transfer: "تحويل بنكيّ", cur: "ر.س", openPdf: "عرض الفاتورة / تنزيل PDF", country: "المملكة العربية السعودية",
+  },
+  en: {
+    title: "Invoice", taxTitle: "Simplified Tax Invoice", no: "Invoice no.", date: "Issue date", order: "Order no.",
+    seller: "Seller", billTo: "Bill to", contact: "Contact", cr: "Commercial Reg.", vat: "VAT no.", crOrg: "Reg./License",
+    item: "Description", qty: "Qty", unit: "Unit price", total: "Amount", subtotal: "Subtotal (excl. VAT)", vatLine: "VAT 15%",
+    grand: "Total", status: "Status", paid: "PAID", paidAmt: "Amount paid", method: "Payment method", ref: "Transaction ref.",
+    card: "Card (Telr)", transfer: "Bank transfer", cur: "SAR", openPdf: "View invoice / Download PDF", country: "Saudi Arabia",
+  },
+};
+const invDate = (iso: string) => {
+  const d = new Date(Date.parse(iso) + 3 * 3600_000).toISOString(); // توقيت الرياض
+  return `${d.slice(0, 10)} ${d.slice(11, 16)}`;
+};
+const invMoney = (n: number, L: "ar" | "en") => `${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${INV_L[L].cur}`;
+
+/** الفاتورة داخل الإيميل — جداول وأنماط مضمّنة فقط (عملاء البريد). */
+function invoiceMailBlock(inv: Invoice, L: "ar" | "en") {
+  const T = INV_L[L], rtl = L === "ar", side = rtl ? "right" : "left", other = rtl ? "left" : "right";
+  const td = (x: string, st = "") => `<td style="padding:7px 0;font-size:14px;line-height:1.6;vertical-align:top;${st}">${x}</td>`;
+  const kv = (k: string, v: string, ltr = false) => `<tr>${td(`<span style="color:#6E6E73">${esc(k)}</span>`, `text-align:${side};width:42%`)}${td(`<b${ltr ? ' dir="ltr"' : ""}>${esc(v)}</b>`, `text-align:${other}`)}</tr>`;
+  const s = inv.seller, b = inv.billTo;
+  const sellerLines = [s.name, `${T.cr}: ${s.cr}`, s.vat_number ? `${T.vat}: ${s.vat_number}` : "", [s.city, L === "ar" ? s.country : T.country].filter(Boolean).join(rtl ? "، " : ", "), s.phone.replace(/^\+/, "")].filter(Boolean);
+  const toLines = b
+    ? [b.name, b.vat ? `${T.vat}: ${b.vat}` : "", b.cr ? `${T.crOrg}: ${b.cr}` : "", b.address || "", `${T.contact}: ${inv.buyer.name} · ${inv.buyer.email}`].filter(Boolean)
+    : [inv.buyer.name, inv.buyer.email, inv.buyer.phone || ""].filter(Boolean);
+  const col = (h: string, lines: string[]) => `<td style="width:50%;vertical-align:top;padding:0 0 0 0;text-align:${side}"><div style="font-size:12px;color:#2F66FF;font-weight:bold;margin:0 0 4px">${esc(h)}</div>${lines.map((x, i) => `<div style="font-size:13.5px;line-height:1.6;${i ? "color:#3A3A3C" : "font-weight:bold;color:#1D1D1F"}">${esc(x)}</div>`).join("")}</td>`;
+  const it = inv.items.map((x) => `<tr>${td(esc(x.title), `text-align:${side};border-bottom:1px solid #E5E5EA`)}${td(String(x.qty), "text-align:center;border-bottom:1px solid #E5E5EA")}${td(`<span dir="ltr">${invMoney(x.total, L)}</span>`, `text-align:${other};border-bottom:1px solid #E5E5EA;white-space:nowrap`)}</tr>`).join("");
+  return `<div style="margin:30px 0 0;border:1px solid #E5E5EA;border-radius:16px;padding:20px 20px 16px;text-align:${side}">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse"><tr>
+      <td style="text-align:${side};vertical-align:top"><div style="font-size:20px;font-weight:bold;color:#1D1D1F">${esc(s.vat_number ? T.taxTitle : T.title)}</div><div dir="ltr" style="font-size:14px;color:#6E6E73;text-align:${side}">${esc(inv.noText)}</div></td>
+      <td style="text-align:${other};vertical-align:top"><span style="display:inline-block;background:#E6F5EC;color:#146C3A;font-weight:bold;font-size:13px;border-radius:999px;padding:4px 12px">${esc(T.paid)}</span></td>
+    </tr></table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:14px 0 4px">
+      ${kv(T.no, inv.noText, true)}${kv(T.date, invDate(inv.issuedAt), true)}${kv(T.order, inv.orderRef, true)}
+    </table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:12px 0;border-top:1px solid #E5E5EA;padding-top:10px"><tr>
+      ${col(T.seller, sellerLines)}${col(T.billTo, toLines)}
+    </tr></table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:8px 0 0">
+      <tr>${td(`<span style="color:#6E6E73;font-size:12px">${esc(T.item)}</span>`, `text-align:${side};border-bottom:1px solid #E5E5EA`)}${td(`<span style="color:#6E6E73;font-size:12px">${esc(T.qty)}</span>`, "text-align:center;border-bottom:1px solid #E5E5EA;width:56px")}${td(`<span style="color:#6E6E73;font-size:12px">${esc(T.total)}</span>`, `text-align:${other};border-bottom:1px solid #E5E5EA`)}</tr>
+      ${it}
+    </table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:8px 0 0">
+      ${inv.vat ? kv(T.subtotal, invMoney(inv.subtotal, L), true) + kv(T.vatLine, invMoney(inv.vat, L), true) : ""}
+      ${kv(T.grand, invMoney(inv.total, L), true)}
+      ${kv(T.status, `${T.paid} — ${T.paidAmt} ${invMoney(inv.paid, L)}`)}
+      ${kv(T.method, inv.method === "card" ? T.card : T.transfer)}
+      ${kv(T.ref, inv.methodRef, true)}
+    </table>
+  </div>`;
+}
+
+/** يتحقّق من مفتاح الفاتورة؛ يرجع الطلب المدفوع أو null. */
+async function authInvoice(o: unknown, k: unknown): Promise<Order | null> {
+  if (!isUuid(o) || typeof k !== "string" || k.length !== 32) return null;
+  if (!safeEqual(await invoiceKey(o as string), k)) return null;
+  const order = await getOrder(o as string);
+  return order && order.status === "paid" && Number(order.amount) > 0 ? order : null;
+}
+async function invoiceAction(b: Record<string, unknown>) {
+  const order = await authInvoice(b.o, b.k);
+  if (!order) return j({ error: "رابط الفاتورة غير صالح" }, 404);
+  const inv = await invoiceFor(order);
+  if (!inv) return j({ error: "الفاتورة غير جاهزة — راسلني" }, 409);
+  return j(inv);
+}
+async function invoiceBillTo(b: Record<string, unknown>) {
+  const order = await authInvoice(b.o, b.k);
+  if (!order) return j({ error: "رابط الفاتورة غير صالح" }, 404);
+  if ((order.bill_to_edits ?? 0) >= MAX_BILL_EDITS) return j({ error: "وصلت لحدّ التعديلات — راسلني وأعدّلها لك" }, 429);
+  const bill = cleanBill(b.bill);
+  if (bill && "error" in bill) return j({ error: bill.error }, 400);
+  await patchOrder(order.id, { bill_to: bill, bill_to_edits: (order.bill_to_edits ?? 0) + 1, bill_to_updated_at: new Date().toISOString() });
+  const inv = await invoiceFor((await getOrder(order.id))!);
+  return inv ? j(inv) : j({ error: "تعذّر التحديث" }, 500);
 }
 
 // ── الإجراءات ──────────────────────────────────────────────────────────────
@@ -411,6 +609,8 @@ async function checkout(req: Request, b: Record<string, unknown>) {
   if (!sku || name.length < 2 || name.length > 80) return j({ error: "اكتب اسمك" }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return j({ error: "البريد غير صحيح" }, 400);
   if (phone && (phone.length < 9 || phone.length > 16)) return j({ error: "رقم الجوال غير صحيح" }, 400);
+  const bill = cleanBill(b.bill);
+  if (bill && "error" in bill) return j({ error: bill.error }, 400);
 
   const pr = await priceFor(req, sku, b.country, b.tz);
   if (!pr) return j({ error: "المنتج غير متاح" }, 404);
@@ -429,6 +629,7 @@ async function checkout(req: Request, b: Record<string, unknown>) {
     id, sku: p.sku, title: pr.base.title, amount, buyer_name: name, buyer_email: email, buyer_phone: phone || null,
     telr_cart: cart, access_token_hash: await sha256(token), buyer_country: pr.country || null, ip_country: pr.ip || null,
     lang: PAGE_LANGS.has(String(b.lang)) ? String(b.lang) : null,
+    ...(bill ? { bill_to: bill } : {}),
     // طلب الكود يتابعه نظام المبيعات بنفسه — لا تذكير آليّ بسعر عامّ
     ...(cp ? { coupon: cp.c.code, remind1_at: new Date().toISOString(), remind2_at: new Date().toISOString() } : {}),
   }, "return=minimal");
@@ -503,6 +704,8 @@ async function orderAction(b: Record<string, unknown>) {
     needsVerify: order.status === "paid" && !trusted,
     devicesLeft: Math.max(0, MAX_DEVICES - devices.length),
     files: order.status === "paid" && trusted && !hold ? await filesView(order, p) : [],
+    // رابط الفاتورة (للطلب المدفوع بمبلغ) — يفتح الفاتورة فقط، لا الملفّات
+    invoiceUrl: order.status === "paid" && Number(order.amount) > 0 ? await invoiceUrl(order) : null,
   });
 }
 
@@ -662,6 +865,8 @@ async function transfer(req: Request, b: Record<string, unknown>) {
   if (!sku || name.length < 2 || name.length > 80) return j({ error: "اكتب اسمك" }, 400);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return j({ error: "البريد غير صحيح" }, 400);
   if (phone && (phone.length < 9 || phone.length > 16)) return j({ error: "رقم الجوال غير صحيح" }, 400);
+  const bill = cleanBill(b.bill);
+  if (bill && "error" in bill) return j({ error: bill.error }, 400);
   const pr = await priceFor(req, sku, b.country, b.tz);
   if (!pr) return j({ error: "المنتج غير متاح" }, 404);
   const cp = await couponFor(b.coupon, pr.base);
@@ -684,6 +889,7 @@ async function transfer(req: Request, b: Record<string, unknown>) {
   await rest("POST", "shop_orders", {
     id, sku: pr.p.sku, title: pr.base.title, amount, buyer_name: name, buyer_email: email, buyer_phone: phone || null,
     telr_cart: `tr-${id}`, access_token_hash: await sha256(randomToken()), buyer_country: pr.country || null, ip_country: pr.ip || null, pay_method: "transfer",
+    ...(bill ? { bill_to: bill } : {}),
     ...(cp ? { coupon: cp.c.code, remind1_at: new Date().toISOString(), remind2_at: new Date().toISOString() } : {}),
   }, "return=minimal");
   return j({ ref: orderRef(id), amount: Number(amount), country: pr.country });
@@ -748,6 +954,8 @@ Deno.serve(async (req) => {
       case "otp-verify": return await otpVerify(b);
       case "download": return await download(req, b);
       case "recover": return await recover(b);
+      case "invoice": return await invoiceAction(b);
+      case "invoice-billto": return await invoiceBillTo(b);
       default: return j({ error: "unknown action" }, 400);
     }
   } catch (e) {

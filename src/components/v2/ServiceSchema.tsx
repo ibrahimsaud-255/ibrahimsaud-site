@@ -25,6 +25,8 @@ export default function ServiceSchema({ path, name, description, serviceType, pa
   const url = `${SITE_URL}${path}`;
   const offers = packages
     .filter((p) => p.approved)
+    // باقة بخيارات (عدد الحلقات…): عرض لكلّ خيار بسعره، حتى يقرأ الذكاء الاصطناعي السيناريوهات كلّها
+    .flatMap((p) => p.pick ? p.pick.options.map((o) => ({ ...p, id: o.id, name: o.title, price: o.price, unit: undefined, pick: undefined })) : [p])
     .map((p) => {
       const price = toNumber(p.price);
       if (price === null) return null;
