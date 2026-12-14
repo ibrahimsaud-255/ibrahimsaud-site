@@ -1,0 +1,13 @@
+<svg width="44" height="44" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE066"/>
+      <stop offset="50%" stop-color="#FFD700"/>
+      <stop offset="100%" stop-color="#E6B800"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0,2)">
+    <polygon points="22,4 38,13 38,31 22,40 6,31 6,13" fill="url(#goldGrad)" stroke="#0D0D2B" stroke-width="1.5"/>
+    <text x="22" y="29" text-anchor="middle" font-family="'Cairo',sans-serif" font-size="22" font-weight="900" fill="#0D0D2B">ح</text>
+  </g>
+</svg>

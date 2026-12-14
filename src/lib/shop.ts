@@ -10,7 +10,7 @@ import { INTL, INTL_CODES } from "./shopIntl";
 
 export const SHOP_FN = "https://rrerwhhxrjyzmnnjsfev.supabase.co/functions/v1/shop";
 const SUPA_URL = "https://rrerwhhxrjyzmnnjsfev.supabase.co";
-const SUPA_KEY = "sb_publishable_T-ka4hy2LVRjUuf0wUH9yA_g4Emxm13";
+export const SUPA_KEY = "sb_publishable_T-ka4hy2LVRjUuf0wUH9yA_g4Emxm13";
 
 export type ShopItem = {
   sku: string;

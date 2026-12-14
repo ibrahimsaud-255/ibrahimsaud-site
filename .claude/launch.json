@@ -71,6 +71,14 @@
         "/Volumes/1 TB/نشر الدروس العلمية/app/web/server.mjs"
       ],
       "port": 4920
+    },
+    {
+      "name": "course-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "/Volumes/1 TB/دورة البناء بالذكاء الاصطناعي/05_المنصّة/serve-local.mjs"
+      ],
+      "port": 8767
     }
   ]
 }

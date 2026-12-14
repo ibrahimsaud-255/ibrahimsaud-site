@@ -1,0 +1,126 @@
+/* منصّة الدورة (/course/learn/): هويّة الموقع — أبيض، نصّ شبه أسود، أزرق #2F66FF لمسة، خطّ ثمانية. */
+
+.ln { min-height: 100vh; background: var(--alt); }
+.ln .ic { flex: none; }
+
+/* الشريط العلويّ */
+.ln-top { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 18px; padding: 12px clamp(16px, 3vw, 28px); background: var(--glass); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0, 0, 0, .06); }
+.ln-brand { font-weight: 900; font-size: 19px; color: var(--fg); text-decoration: none; }
+.ln-prog { display: flex; align-items: center; gap: 10px; margin-inline-start: auto; }
+.ln-prog span { width: clamp(80px, 16vw, 180px); height: 6px; border-radius: 99px; background: rgba(0, 0, 0, .08); overflow: hidden; }
+.ln-prog i { display: block; height: 100%; background: var(--blue); border-radius: inherit; transition: width .6s var(--ease); }
+.ln-prog small { font-size: 13px; color: var(--fg-2); font-weight: 700; white-space: nowrap; }
+.ln-out { font: inherit; font-size: 14px; color: var(--fg-2); background: none; border: 0; cursor: pointer; padding: 10px 4px; min-height: 44px; }
+.ln-preview { background: #1D1D1F; color: #FFD66B; text-align: center; font-size: 13px; font-weight: 700; padding: 6px; }
+
+.ln-grid { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 28px; max-width: 1360px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 28px) 80px; align-items: start; }
+
+/* قائمة الدروس */
+.ln-side { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow: auto; background: var(--card); border-radius: 22px; padding: 8px 8px 16px; overscroll-behavior: contain; }
+.ln-side-toggle { display: none; }
+.ln-side section { padding: 6px 0; }
+.ln-side h3 { font-size: 12.5px; font-weight: 800; color: var(--fg-3); padding: 12px 12px 6px; letter-spacing: 0; }
+.ln-side ol { list-style: none; margin: 0; padding: 0; }
+.ln-side li a, .ln-side li .soon { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; min-height: 44px; text-decoration: none; color: var(--fg); font-size: 15px; line-height: 1.45; }
+.ln-side li a:hover { background: var(--alt); }
+.ln-side li a.cur { background: rgba(47, 102, 255, .1); color: var(--blue); font-weight: 800; }
+.ln-side li .st { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--alt); color: var(--fg-2); }
+.ln-side li .st .ic { width: 14px; height: 14px; }
+.ln-side li a.cur .st { background: var(--blue); color: #fff; }
+.ln-side li a.done .st { background: #34C759; color: #fff; }
+.ln-side li small { font-size: 12px; color: var(--fg-3); white-space: nowrap; }
+.ln-side li .soon { color: var(--fg-3); }
+.ln-side li em { font-style: normal; font-size: 11px; font-weight: 800; background: #FFD66B; color: #1D1D1F; padding: 1px 7px; border-radius: 99px; margin-inline-start: 6px; }
+
+/* الدرس */
+.ln-main { min-width: 0; }
+.ln-video { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 22px; overflow: hidden; box-shadow: 0 24px 60px -30px rgba(0, 0, 0, .5); }
+.ln-video video, .ln-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.ln-skel { background: linear-gradient(100deg, #E8E8ED 30%, #F2F2F5 50%, #E8E8ED 70%); background-size: 300% 100%; animation: ln-sk 1.4s linear infinite; box-shadow: none; }
+@keyframes ln-sk { to { background-position: -150% 0; } }
+.ln-soon { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #A1A1A6; font-weight: 700; }
+.ln-soon .ic { width: 40px; height: 40px; }
+.ln-qcount { position: absolute; top: 12px; inset-inline-start: 12px; background: rgba(0, 0, 0, .55); color: #fff; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; pointer-events: none; backdrop-filter: blur(8px); }
+
+/* السؤال فوق الفيديو */
+.ln-quiz { position: absolute; inset: 0; display: flex; padding: 16px; background: rgba(0, 0, 0, .55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: ln-in .35s var(--ease); z-index: 5; overflow: auto; }
+@keyframes ln-in { from { opacity: 0; } }
+.ln-quiz .box { margin: auto; width: min(560px, 100%); background: var(--card); border-radius: 22px; padding: clamp(18px, 3vw, 28px); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .5); }
+.v2 .ln-quiz h3 { font-size: clamp(18px, 2.3vw, 24px); line-height: 1.45; margin: 6px 0 16px; }
+.ln-quiz .opts { display: grid; gap: 10px; }
+.ln-quiz .opts button { font: inherit; font-size: 16px; text-align: start; padding: 13px 16px; min-height: 48px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--fg); cursor: pointer; transition: border-color .2s, background .2s; }
+.ln-quiz .opts button:hover:not(:disabled) { border-color: var(--blue); }
+.ln-quiz .opts button.ok { border-color: #34C759; background: #EAF9EE; font-weight: 800; }
+.ln-quiz .opts button.no { border-color: #FF3B30; background: #FFF0EF; color: #8E1B12; text-decoration: line-through; cursor: default; }
+.ln-quiz .hint { color: #C4291C; font-weight: 700; font-size: 15px; margin-top: 12px; }
+.ln-quiz .res { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.ln-quiz .res p { font-size: 15.5px; line-height: 1.7; color: var(--fg-2); }
+
+.ln-head { padding: 22px 4px 6px; }
+.ln-unit { color: var(--blue); font-weight: 800; font-size: 14px; }
+.v2 .ln-head h1 { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.25; margin: 6px 0 16px; }
+.ln-actions, .ln-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ln-actions .v2-btn { display: inline-flex; align-items: center; gap: 6px; }
+
+.ln-card { background: var(--card); border-radius: 22px; padding: clamp(18px, 3vw, 28px); margin-top: 18px; }
+.v2 .ln-card h2 { font-size: 21px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.ln-kicker { color: var(--blue); font-weight: 800; font-size: 14px; }
+.ln-task h2 { margin-top: 4px; }
+.ln-steps { margin: 0 0 18px; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 12px; }
+.ln-steps li { counter-increment: s; position: relative; padding-inline-start: 40px; font-size: 16.5px; line-height: 1.75; }
+.ln-steps li::before { content: counter(s, arabic-indic); position: absolute; inset-inline-start: 0; top: 1px; width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; font-size: 14px; display: grid; place-items: center; }
+.ln-prompt { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--alt); }
+.ln-prompt .bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 14px; padding-inline-start: 16px; border-bottom: 1px solid var(--line); background: #fff; }
+.ln-prompt .bar b { font-size: 14px; }
+.ln-prompt .bar button { font: inherit; font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; background: var(--blue); color: #fff; border: 0; border-radius: 99px; padding: 8px 16px; min-height: 40px; cursor: pointer; }
+.ln-prompt pre { margin: 0; padding: 16px; white-space: pre-wrap; font: inherit; font-size: 15.5px; line-height: 1.85; color: var(--fg); max-height: 340px; overflow: auto; }
+.ln-prompt mark { background: #FFE58A; color: inherit; border-radius: 4px; padding: 0 3px; }
+.ln-prompt small { display: block; padding: 0 16px 12px; color: #1E8E3E; font-weight: 700; font-size: 13.5px; }
+.ln-prompt + .ln-prompt { margin-top: 12px; }
+.ln-phrases { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ln-phrases li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 14px; padding: 8px 8px 8px 14px; padding-inline-start: 14px; background: var(--alt); font-size: 15.5px; }
+.ln-phrases button { font: inherit; font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--blue); border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; min-height: 40px; cursor: pointer; flex: none; }
+.ln-more { margin-top: 12px; font-size: 14.5px; line-height: 1.7; color: var(--fg-2); }
+.ln-tip { margin-top: 14px; font-size: 15px; line-height: 1.7; color: var(--fg-2); background: var(--alt); border-radius: 14px; padding: 12px 14px; }
+.ln-out-line { margin-top: 14px; font-size: 15px; color: var(--fg-2); }
+
+.ln-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ln-files li { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 16px; background: var(--alt); }
+.ln-files .ic { width: 42px; height: 42px; flex: none; border-radius: 12px; background: #fff; color: #E5484D; display: grid; place-items: center; }
+.ln-files .ic svg { width: 22px; height: 22px; }
+.ln-files .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ln-files .meta b { font-size: 16px; }
+.ln-files .meta small { font-size: 13.5px; color: var(--fg-2); line-height: 1.5; }
+.ln-files .meta small.err { color: #C4291C; }
+.ln-files .soon { font-size: 13px; color: var(--fg-3); font-weight: 700; }
+.ln-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ln-links li { display: flex; flex-direction: column; padding: 8px 2px; border-bottom: 1px solid rgba(0, 0, 0, .06); }
+.ln-links li:last-child { border-bottom: 0; }
+.ln-links a { color: var(--blue); font-weight: 700; font-size: 16px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+.ln-links small { font-size: 12.5px; color: var(--fg-3); }
+
+.ln-login, .ln-state { max-width: 520px; margin: clamp(48px, 10vh, 120px) auto; }
+.ln-login { text-align: center; }
+.v2 .ln-login h1 { font-size: clamp(28px, 4vw, 38px); margin: 6px 0 12px; }
+
+/* الجوال: القائمة تصير زرّاً فوق الدرس */
+@media (max-width: 900px) {
+  .ln-grid { grid-template-columns: 1fr; gap: 14px; padding-top: 12px; }
+  .ln-side { position: static; max-height: none; padding: 0; overflow: visible; background: transparent; }
+  .ln-side-toggle { display: flex; align-items: center; gap: 8px; width: 100%; font: inherit; font-size: 15px; font-weight: 800; background: var(--card); color: var(--fg); border: 0; border-radius: 16px; padding: 12px 14px; min-height: 48px; cursor: pointer; text-align: start; }
+  .ln-side-toggle small { flex: 1; min-width: 0; font-weight: 500; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ln-side nav { display: none; background: var(--card); border-radius: 16px; margin-top: 8px; padding: 4px 6px 10px; }
+  .ln-side.open nav { display: block; }
+  .ln-video { border-radius: 16px; margin-inline: calc(-1 * clamp(16px, 3vw, 28px) + 0px); }
+  .ln-quiz { padding: 10px; }
+  .ln-quiz .box { padding: 16px; border-radius: 18px; }
+  .ln-quiz .opts button { padding: 10px 12px; font-size: 15px; }
+}
+@media (max-width: 600px) {
+  .ln-video { border-radius: 0; margin-inline: calc(-1 * 16px); }
+  /* على الجوال الصغير السؤال أكبر من الفيديو: يطلع تحته بدل ما يغطّيه */
+  .ln-video:has(.ln-quiz) { aspect-ratio: auto; min-height: 56.25vw; }
+  .ln-video:has(.ln-quiz) video, .ln-video:has(.ln-quiz) iframe { position: relative; aspect-ratio: 16 / 9; height: auto; }
+  .ln-video .ln-quiz { position: relative; inset: auto; background: #111; }
+}
+@media (prefers-reduced-motion: reduce) { .ln-quiz, .ln-skel { animation: none; } }

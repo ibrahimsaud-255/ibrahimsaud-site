@@ -1,0 +1,35 @@
+/* النسخة العالميّة فقط — كل القواعد مقيّدة بـ html[dir=ltr] أو html[data-font] أو عناصر غير موجودة في العربيّ، فلا أثر لها على النسخة العربيّة */
+/* الخطوط: اللاتينيّة والروسيّة والتركيّة = خطّ النظام؛ الفارسيّة والأورديّة والبشتو والكرديّة = IBM Plex Sans Arabic + أميري (ثمانية لا يغطّي حروفها) */
+html[data-font=latin],html[data-font=sys]{--f:system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;--fd:Georgia,"Times New Roman",serif}
+html[data-font=naskh]{--f:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--fd:"Amiri","IBM Plex Sans Arabic",serif}
+html[dir=ltr] #side{border-left:0;border-right:1px solid var(--line)}
+html[dir=ltr] .meter i{background:linear-gradient(90deg,var(--ok) 70%,#F2C744 85%,var(--red));margin-right:auto}
+html[dir=ltr] .switch i::after{right:auto;left:3px}
+html[dir=ltr] .switch input:checked+i::after{right:auto;left:23px}
+html[dir=ltr] .slot .num{right:auto;left:9px}
+html[dir=ltr] .lv-search .ic{right:auto;left:14px}
+html[dir=ltr] .lv-search input{padding:14px 16px 14px 48px}
+html[dir=ltr] .sh-card #shClose{left:auto;right:14px}
+html[dir=ltr] .plat ol{padding-right:0;padding-left:20px}
+html[dir=ltr] .acc summary .sum{text-align:right}
+/* السابقة/التالية: الأسهم تشير للخارج كما يتوقّع قارئ LTR (الكتاب نفسه يبقى عربيّاً) */
+html[dir=ltr] #pPrev .ic,html[dir=ltr] #pNext .ic{transform:scaleX(-1)}
+html[dir=ltr] #tabs button{font-size:11px;letter-spacing:-.1px}
+/* عناوين الكتب العربيّة تحت الأغلفة: تبقى RTL حتى لا تنقصّ من الطرف */
+html[dir=ltr] .bk .cap{direction:rtl;text-align:right}
+html[dir=ltr] .tile{font-size:11.5px;min-width:0;overflow:hidden;line-height:1.2}
+/* زرّ اللغة + شاشة اختيار اللغة (النسخة العالميّة فقط — العنصران غير موجودين في النسخة العربيّة) */
+.langsw{display:flex;align-items:center;gap:7px;background:#1A2E28;border:1px solid var(--line);border-radius:99px;padding:6px 13px;-webkit-app-region:no-drag;min-height:0;font-size:12.5px;font-weight:600;color:var(--fg)}
+.langsw [data-i] svg{width:15px;height:15px;color:var(--gold)}
+.langpick{position:fixed;inset:0;z-index:999;background:rgba(4,10,8,.72);backdrop-filter:blur(6px);display:grid;place-items:center;-webkit-app-region:no-drag}
+.langpick.first{background:radial-gradient(ellipse at 50% 30%,#14302A,#060D0B 75%)}
+.lp-card{position:relative;width:min(560px,92vw);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 26px 24px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.lp-h{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px;font:600 18px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gold-hi)}
+.lp-h b+b{font-family:"TS","IBM Plex Sans Arabic",sans-serif;color:var(--fg2);font-weight:600;padding-inline-start:12px;border-inline-start:1px solid var(--line)}
+.lp-h [data-i] svg{width:22px;height:22px;color:var(--gold)}
+.lp-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lp-list button{justify-content:center;padding:14px 12px;font:600 16px system-ui,-apple-system,"Segoe UI","IBM Plex Sans Arabic",sans-serif;border-radius:14px}
+.lp-list button[data-l=ar]{font-family:"TS","IBM Plex Sans Arabic",sans-serif}
+.lp-list button[dir=rtl]:not([data-l=ar]){font-family:"IBM Plex Sans Arabic",sans-serif}
+.lp-x{position:absolute;top:12px;right:12px;width:34px;height:34px;padding:0;border-radius:99px;background:none;border:0;color:var(--fg2)}
+.lp-x svg{width:18px;height:18px}

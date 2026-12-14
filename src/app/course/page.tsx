@@ -5,7 +5,7 @@ import "./course.css";
 import Shell from "@/components/v2/Shell";
 import Footer from "@/components/v2/Footer";
 import StickyCta from "@/components/v2/StickyCta";
-import { course as c, courseWa, proof, story, forWho, outcomes, modules, freeLessons, stack, guarantee, instructor, faqs } from "@/lib/course";
+import { course as c, courseWa, proof, story, forWho, outcomes, modules, journey, videos, stack, guarantee, instructor, faqs } from "@/lib/course";
 
 // صفحة بيع الدورة: مخفيّة أثناء العمل (noindex، بلا روابط من الموقع، وليست في sitemap.ts).
 // البنية مقتبسة من صفحات بيع الدورات: وعد، ثمّ دليل، ثمّ قصّة، ثمّ منهج، ثمّ كلّ ما تستلمه بقيمه، ثمّ ضمان، ثمّ أسئلة، ثمّ زرّ يتكرّر.
@@ -18,7 +18,8 @@ export const metadata: Metadata = {
 
 const ar = (n: number) => n.toLocaleString("ar-SA");
 const lessonsCount = modules.reduce((s, m) => s + m.lessons.length, 0);
-const minutes = modules.reduce((s, m) => s + m.lessons.reduce((x, l) => x + l[1], 0), 0);
+const tripsCount = modules.filter((m) => m.trip).length;
+const minutes = modules.reduce((s, m) => s + m.lessons.reduce((x, l) => x + l[1], 0) + (m.trip?.[1] ?? 0), 0);
 const totalValue = stack.reduce((s, i) => s + i.v, 0);
 const off = Math.round((1 - c.offer.price / c.offer.regular) * 100);
 const wa = courseWa();
@@ -44,7 +45,6 @@ function Price({ big }: { big?: boolean }) {
 
 const CHECK = <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 12-12-1.4-1.4z" fill="currentColor" /></svg>;
 const CROSS = <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L12 13.4l-6.3 6.3-1.4-1.4L10.6 12 4.3 5.7l1.4-1.4L12 10.6l6.3-6.3z" fill="currentColor" /></svg>;
-const PLAY = <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>;
 const GIFT = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 7h-2.2A3 3 0 0 0 12 3.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Zm-5-2a1 1 0 1 1 0 2h-2a2 2 0 0 1 2-2Zm-6 0a2 2 0 0 1 2 2H9a1 1 0 1 1 0-2Zm2 15H6v-8h5Zm0-10H5V9h6Zm7 10h-5v-8h5Zm1-10h-6V9h6Z" fill="currentColor" /></svg>;
 
 export default function CoursePage() {
@@ -59,10 +59,7 @@ export default function CoursePage() {
             <h1>{c.headline}</h1>
             <p className="cr-sub">{c.sub}</p>
             <div className="cr-video" data-rise>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={instructor.img} alt="استوديو إبراهيم سعود" />
-              <span className="play">{PLAY}</span>
-              <span className="cap">فيديو التعريف · قريباً</span>
+              <video src={videos.intro.src} poster={videos.intro.poster} controls playsInline preload="metadata" />
             </div>
             <Cta />
           </div>
@@ -149,25 +146,57 @@ export default function CoursePage() {
           </div>
         </section>
 
+        {/* ===== الرحلة: استوديو المعلم ===== */}
+        <section className="v2-sec dark cr-trip">
+          <div className="v2-wrap">
+            <p className="cr-gift-tag" data-rise>رحلة «{journey.name}»</p>
+            <h2 data-rise>{journey.title}</h2>
+            <p className="lead" data-rise>{journey.text}</p>
+            <ol className="cr-trip-steps" data-rise>
+              {journey.steps.map((t, i) => <li key={t}><span>ر{ar(i + 1)}</span>{t}</li>)}
+            </ol>
+          </div>
+        </section>
+
+        {/* ===== عيّنة: الدرس الأوّل كاملاً ===== */}
+        <section className="v2-sec cr-sample">
+          <div className="v2-wrap">
+            <p className="v2-eyebrow" data-rise>شوف بنفسك</p>
+            <h2 className="v2-title" data-rise>الدرس الأوّل كاملاً، مجّاناً.</h2>
+            <p className="cr-cur-meta" data-rise>{videos.sample.title} · {videos.sample.min} د</p>
+            <div className="cr-video" data-rise>
+              <video src={videos.sample.src} poster={videos.sample.poster} controls playsInline preload="none" />
+            </div>
+          </div>
+        </section>
+
         {/* ===== المنهج ===== */}
         <section className="v2-sec cr-cur" id="curriculum">
           <div className="v2-wrap">
             <p className="v2-eyebrow" data-rise>محتوى الدورة</p>
-            <h2 className="v2-title" data-rise>{ar(lessonsCount)} درساً في {ar(modules.length)} وحدة.</h2>
+            <h2 className="v2-title" data-rise>{ar(lessonsCount)} درساً، و{ar(tripsCount)} حلقات بناء حقيقيّ.</h2>
             <p className="cr-cur-meta" data-rise>قرابة {ar(Math.round(minutes / 60))} ساعات · مسجّلة · ودروس مجّانيّة تشوفها قبل ما تشتري</p>
             <div className="cr-mods">
               {modules.map((m, i) => (
-                <details key={m.n} open={i === 5} data-rise>
+                <details key={m.n} open={i === 1} className={m.gift ? "gift" : undefined} data-rise>
                   <summary>
-                    <span className="n">{m.n}</span>
-                    <span className="t">{m.title}</span>
-                    <span className="c">{ar(m.lessons.length)} دروس · {ar(m.lessons.reduce((x, l) => x + l[1], 0))} د</span>
+                    <span className="n">{m.gift ? GIFT : m.n}</span>
+                    <span className="t">{m.title}<small>تطلع منها بـ: {m.out}</small></span>
+                    <span className="c">{ar(m.lessons.length)} دروس · {ar(m.lessons.reduce((x, l) => x + l[1], 0) + (m.trip?.[1] ?? 0))} د</span>
                   </summary>
                   <ol>
-                    {m.lessons.map(([t, d]) => (
-                      <li key={t}><span>{t}{freeLessons.includes(t) && <em>مجّانيّ</em>}</span><span className="d">{ar(d)} د</span></li>
+                    {m.lessons.map(([t, d, free]) => (
+                      <li key={t}><span>{t}{free && <em>مجّانيّ</em>}</span><span className="d">{ar(d)} د</span></li>
                     ))}
                   </ol>
+                  {m.trip && <p className="trip"><span>رحلة</span>{journey.name}: {m.trip[0]}<span className="d">{ar(m.trip[1])} د</span></p>}
+                  {m.trip?.[2] && (
+                    <ol className="trip-parts">
+                      {m.trip[2].map(([t, d]) => (
+                        <li key={t}><span>{t}</span><span className="d">{ar(d)} د</span></li>
+                      ))}
+                    </ol>
+                  )}
                 </details>
               ))}
             </div>

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>حروف و دروس × NJD Games</title>
+<style>
+@font-face{font-family:"TS";src:url(assets/thmanyahsans-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"TS";src:url(assets/thmanyahsans-Medium.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"TS";src:url(assets/thmanyahsans-Bold.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"TS";src:url(assets/thmanyahsans-Black.woff2) format("woff2");font-weight:900}
+:root{
+  --orange:#FF9000;--orange-edge:#C46F00;--orange-ink:#A35C00;
+  --sky:#00C6FF;--sky-ink:#007799;--navy:#1A3365;--yellow:#FFBB00;
+  --surface:#F6F8FC;--surface2:#EDF1F8;--border:#DCE3EF;--muted:#5A6B8A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0F1729;overflow:hidden}
+body{font-family:"TS",system-ui,sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform-origin:center}
+.slide{position:absolute;inset:0;background:#fff;padding:96px 120px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transition:opacity .25s ease}
+.slide.on{opacity:1;visibility:visible}
+.bar{position:absolute;top:0;inset-inline:0;height:14px;display:flex}
+.bar i{flex:1}.bar i:nth-child(1){background:var(--sky)}.bar i:nth-child(2){background:var(--orange)}.bar i:nth-child(3){background:var(--navy)}
+.logo-sm{position:absolute;top:56px;left:120px;height:64px}
+.kicker{font-weight:700;font-size:30px;color:var(--orange-ink);margin-bottom:18px}
+h1{font-weight:900;font-size:84px;line-height:1.25;text-wrap:balance}
+h2{font-weight:900;font-size:68px;line-height:1.3;text-wrap:balance;max-width:1400px}
+.lead{font-size:34px;line-height:1.7;color:var(--muted);margin-top:22px;max-width:1300px;text-wrap:pretty}
+.foot{position:absolute;bottom:56px;inset-inline:120px;display:flex;justify-content:space-between;font-size:22px;color:var(--muted)}
+.hl{color:var(--orange-ink)}
+.i3d{display:block;object-fit:contain;filter:drop-shadow(0 14px 18px rgba(26,51,101,.16))}
+
+/* cover */
+.cover{justify-content:center;align-items:center;background:radial-gradient(1300px 760px at 50% 115%,#EAF9FF 0%,#fff 62%)}
+.duo{display:flex;align-items:center;gap:110px}
+.duo .hd{height:230px}
+.duo .njd{height:230px;image-rendering:pixelated}
+.duo .x{width:2px;height:200px;background:var(--border)}
+
+/* cards */
+.grid{display:grid;gap:36px;margin-top:64px}
+.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--surface);border:2px solid var(--border);border-bottom-width:6px;border-radius:36px;padding:44px 40px}
+.card .i3d{height:150px;width:150px}
+.card h3{font-weight:900;font-size:42px;margin:26px 0 14px}
+.card p{font-size:28px;line-height:1.65;color:var(--muted)}
+.c-sky{border-color:#BFEFFF;border-bottom-color:var(--sky)}
+.c-or{border-color:#FFE0B8;border-bottom-color:var(--orange)}
+.c-nv{border-color:#C9D3E6;border-bottom-color:var(--navy)}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:52px}
+.num{border-radius:32px;padding:34px 40px;background:var(--surface);border:2px solid var(--border);display:flex;gap:28px;align-items:center}
+.num .i3d{width:120px;height:120px;flex:none}
+.num b{display:block;font-weight:900;font-size:84px;line-height:1.1;font-variant-numeric:tabular-nums}
+.num span{display:block;font-size:29px;font-weight:700;margin-top:6px}
+.num small{display:block;font-size:22px;color:var(--muted);margin-top:6px;line-height:1.5}
+.num .brand{width:120px;height:auto;flex:none}.num .brand.badge{width:190px}
+.num.big{background:var(--navy);border-color:var(--navy);color:#fff}.num.big small{color:#B9C6E2}.num.big b{color:var(--yellow)}
+.n-or b{color:var(--orange-ink)}.n-sky b{color:var(--sky-ink)}
+
+/* engine flow */
+.flow{display:flex;align-items:center;gap:40px;margin-top:80px}
+.box{border-radius:32px;padding:40px;font-size:30px;line-height:1.55;text-align:center}
+.box h4{font-size:38px;font-weight:900;margin-bottom:10px}
+.src{flex:0 0 360px;background:var(--surface);border:2px solid var(--border)}
+.src .i3d{width:130px;height:110px;margin:0 auto 14px}
+.engine{flex:0 0 520px;background:var(--navy);color:#fff;padding:52px 40px;
+  background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 18px,transparent 18px 36px)}
+.engine .i3d{width:120px;height:140px;margin:0 auto 18px;filter:drop-shadow(0 12px 20px rgba(0,0,0,.35))}
+.engine h4{font-size:46px}.engine p{color:#B9C6E2;font-size:26px}
+.arrow{flex:0 0 auto;width:70px;height:6px;background:var(--border);border-radius:3px;position:relative}
+.arrow::after{content:"";position:absolute;left:-8px;top:-11px;border:14px solid transparent;border-right:20px solid var(--border);border-left:0}
+.outs{flex:1;display:grid;gap:16px}
+.out{display:flex;align-items:center;gap:22px;background:#fff;border:2px solid var(--border);border-radius:24px;padding:14px 26px;font-size:30px;font-weight:700}
+.out .i3d{width:64px;height:64px;flex:none}
+.note{margin-top:56px;font-size:28px;color:var(--muted);display:flex;gap:16px;align-items:center}
+.note svg{width:34px;height:34px;stroke:var(--orange-ink);fill:none;stroke-width:2.2;flex:none}
+
+/* growth */
+.ch{background:var(--surface);border:2px solid var(--border);border-radius:36px;padding:44px 38px;display:flex;flex-direction:column}
+.ch .lg{height:96px;display:flex;align-items:center;gap:18px}
+.ch .lg svg{height:84px;width:auto}
+.ch .lg .i3d{height:96px;width:auto}
+.ch h3{font-weight:900;font-size:40px;margin:28px 0 12px}
+.ch p{font-size:27px;line-height:1.65;color:var(--muted)}
+.handle{margin-top:auto;padding-top:24px;direction:ltr;text-align:right;font-weight:700;font-size:26px;color:#CC0000}
+
+/* growth meter */
+.head-row{display:flex;justify-content:space-between;align-items:flex-start}
+.head-row .i3d{width:190px;height:190px;margin-top:70px;margin-inline-start:40px;flex:none}
+.track{margin-top:60px}
+.track .row{display:flex;justify-content:space-between;font-size:30px;font-weight:700;margin-bottom:20px}
+.meter{height:76px;border-radius:999px;background:var(--surface2);overflow:hidden;position:relative}
+.meter i{position:absolute;inset-block:0;right:0;width:8.1%;background:var(--orange);border-radius:999px}
+.meter span{position:absolute;inset-block:0;right:9.5%;display:flex;align-items:center;font-size:28px;font-weight:900}
+.ticks{display:flex;justify-content:space-between;font-size:24px;color:var(--muted);margin-top:14px}
+.pts{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:72px}
+.pt{border-inline-start:6px solid var(--sky);padding-inline-start:28px}
+.pt b{display:block;font-size:36px;font-weight:900;margin-bottom:10px}.pt p{font-size:27px;line-height:1.6;color:var(--muted)}
+.pt:nth-child(2){border-color:var(--orange)}.pt:nth-child(3){border-color:var(--navy)}
+
+/* system list */
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:24px 40px;margin-top:60px}
+.ck{display:flex;gap:28px;align-items:center;font-size:32px;font-weight:700;line-height:1.45;padding:22px 30px;border-radius:28px;background:var(--surface)}
+.ck .i3d{width:96px;height:96px;flex:none}
+.ck small{display:block;font-size:24px;font-weight:400;color:var(--muted)}
+
+/* tools wall */
+.wall{display:flex;flex-wrap:wrap;justify-content:center;gap:28px;margin-top:60px}
+.tl{width:313px;background:var(--surface);border:2px solid var(--border);border-radius:32px;padding:34px 20px 28px;text-align:center}
+.tl .i3d{height:130px;width:130px;margin:0 auto 18px}
+.tl b{font-size:30px;font-weight:900;display:block}
+.tl small{font-size:22px;color:var(--muted)}
+
+/* end */
+.end{justify-content:center;align-items:center;text-align:center;background:var(--navy);color:#fff}
+.end .logo{height:260px;margin-bottom:60px}
+.end h1{font-size:96px}.end .lead{color:#DCE3EF;margin-inline:auto;font-weight:700}
+
+#hud{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px;opacity:0;transition:opacity .3s;z-index:9}
+body:hover #hud{opacity:.85}
+#hud i{width:10px;height:10px;border-radius:50%;background:#55617a;cursor:pointer}
+#hud i.on{background:var(--orange)}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{overflow:visible;background:#fff;height:auto}
+  .slide{transition:none}#viewport{position:static;overflow:visible}#hud{display:none}
+  #stage{position:static;transform:none!important}
+  .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;width:1920px;height:1080px}
+  @page{size:1920px 1080px;margin:0}
+}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- ١ الغلاف -->
+<section class="slide cover on">
+  <div class="bar"><i></i><i></i><i></i></div>
+  <div class="duo">
+    <img class="hd" src="assets/logo-official-trim.png" alt="حروف و دروس">
+    <span class="x"></span>
+    <img class="njd" src="assets/njd-logo-crop.png" alt="NJD Games">
+  </div>
+</section>
+
+<!-- ٢ الفكرة -->
+<section class="slide">
+  <div class="bar"><i></i><i></i><i></i></div>
+  <img class="logo-sm" src="assets/logo-official-trim.png" alt="">
+  <div class="kicker">الفكرة في دقيقة</div>
+  <h2>الطالب يراجع وهو يلعب، والمعلّم يدير الفصل بلعبة</h2>
+  <div class="grid g3">
+    <div class="card c-sky">
+      <img class="i3d" src="assets/i3d/huroof.webp" alt="">
+      <h3>في الفصل</h3>
+      <p>تحدّيات بالفرق على البروجكتر، أسئلة مطابقة لدرس اليوم</p>
+    </div>
+    <div class="card c-or">
+      <img class="i3d" src="assets/i3d/dev-phones.webp" alt="">
+      <h3>في البيت</h3>
+      <p>تطبيق iOS وويب: مراجعة، دروس 3D، ونقاط ومكافآت</p>
+    </div>
+    <div class="card c-nv">
+      <img class="i3d" src="assets/i3d/building.webp" alt="">
+      <h3>للمدرسة</h3>
+      <p>اشتراكات مدارس، لوحة إدارة، وأدوات وأوراق عمل للمعلّم</p>
+    </div>
+  </div>
+  <div class="foot"><span>حروف و دروس</span><span>٢</span></div>
+</section>
+
+<!-- ٣ الأرقام -->
+<section class="slide">
+  <div class="bar"><i></i><i></i><i></i></div>
+  <img class="logo-sm" src="assets/logo-official-trim.png" alt="">
+  <div class="kicker">ما هو موجود اليوم</div>
+  <h2>أصول جاهزة، لا فكرة على ورق</h2>
+  <div class="nums">
+    <div class="num big"><img class="i3d" src="assets/i3d/question-bank.webp" alt=""><div><b>+51 ألف</b><span>سؤال مطابق للمنهج</span><small>تمرّ بخطّ جودة قبل النشر</small></div></div>
+    <div class="num n-or"><img class="i3d" src="assets/i3d/lab3d.webp" alt=""><div><b>582</b><span>نموذجاً تفاعليّاً 3D</span><small>علوم ورياضيّات تُلمس وتُدار</small></div></div>
+    <div class="num n-sky"><img class="brand" src="assets/youtube-official.png" alt="YouTube"><div><b>770</b><span>درساً على يوتيوب</span><small>مربوطة بصفحات الدروس</small></div></div>
+    <div class="num"><img class="i3d" src="assets/i3d/book.webp" alt=""><div><b>9,543</b><span>درساً في خريطة المنهج</span><small>كلّ الصفوف والموادّ، مفهرسة</small></div></div>
+    <div class="num n-or"><img class="i3d" src="assets/i3d/user.webp" alt=""><div><b>307</b><span>مستخدماً مسجّلاً</span><small>منهم 51 في آخر 30 يوماً</small></div></div>
+    <div class="num n-sky"><img class="brand badge" src="assets/app-store-badge.svg" alt="App Store"><div><b>iOS</b><span>على App Store</span><small>ونسخة ويب بالحساب نفسه</small></div></div>
+  </div>
+  <div class="foot"><span>الأرقام من لوحة التحكّم · ٢٩ نوفمبر ٢٠٢٦</span><span>٣</span></div>
+</section>
+
+<!-- ٤ داخل التطبيق -->
+<section class="slide">
+  <div class="bar"><i></i><i></i><i></i></div>
+  <img class="logo-sm" src="assets/logo-official-trim.png" alt="">
+  <div class="kicker">داخل حروف و دروس اليوم</div>
+  <h2>ألعاب صفّيّة وأدوات معلّم جاهزة للاستخدام</h2>
+  <div class="wall">
+    <div class="tl"><img class="i3d" src="assets/i3d/huroof.webp" alt=""><b>خليّة الحروف</b><small>لعبة الفرق</small></div>
+    <div class="tl"><img class="i3d" src="assets/i3d/millionaire.webp" alt=""><b>من سيربح</b><small>أسئلة متدرّجة</small></div>
+    <div class="tl"><img class="i3d" src="assets/i3d/code-lab.webp" alt=""><b>مختبر البرمجة</b><small>تعلّم بالتجربة</small></div>
+    <div class="tl"><img class="i3d" src="assets/i3d/lab3d.webp" alt=""><b>مختبر 3D</b><small>دروس مجسّمة</small></div>
+    <div class="tl"><img class="i3d" src="assets/i3d/teams.webp" alt=""><b>تقسيم الفرق</b><small>بضغطة</small></div>
+    <div class="tl"><img class="i3d" src="assets/i3d/scoreboard.webp" alt=""><b>لوحة النقاط</b><small>للبروجكتر</small></div>
+    <div class="tl"><img class="i3d" src="assets/i3d/worksheet.webp" alt=""><b>أوراق العمل</b><small>تُطبع جاهزة</small></div>
+    <div class="tl"><img class="i3d" src="assets/i3d/certificates.webp" alt=""><b>الشهادات</b><small>تكريم الطلاب</small></div>
+    <div class="tl"><img class="i3d" src="assets/i3d/timer.webp" alt=""><b>المؤقّت</b><small>وأدوات الفصل</small></div>
+  </div>
+  <div class="foot"><span>حروف و دروس</span><span>٤</span></div>
+</section>
+
+<!-- ٥ المحرّك -->
+<section class="slide">
+  <div class="bar"><i></i><i></i><i></i></div>
+  <img class="logo-sm" src="assets/logo-official-trim.png" alt="">
+  <div class="kicker">كيف بُني كلّ هذا</div>
+  <h2>محرّك إنتاج آليّ: المنهج يدخل، والمحتوى يخرج</h2>
+  <div class="flow">
+    <div class="box src"><img class="i3d" src="assets/i3d/book.webp" alt=""><h4>المنهج</h4>الكتب والدروس ومعايير الوزارة</div>
+    <div class="arrow"></div>
+    <div class="box engine">
+      <img class="i3d" src="assets/i3d/lock.webp" alt="">
+      <h4>محرّك الإنتاج</h4>
+      <p>ذكاء اصطناعيّ + خطّ جودة + نشر آليّ</p>
+    </div>
+    <div class="arrow"></div>
+    <div class="outs">
+      <div class="out"><img class="i3d" src="assets/i3d/question-bank.webp" alt="">أسئلة مُراجَعة لكلّ درس</div>
+      <div class="out"><img class="i3d" src="assets/i3d/lab3d.webp" alt="">نماذج ودروس 3D</div>
+      <div class="out"><img class="i3d" src="assets/i3d/youtube.webp" alt="">فيديوهات يوتيوب منشورة</div>
+      <div class="out"><img class="i3d" src="assets/i3d/ui-pencil.webp" alt="">مقالات وصفحات SEO</div>
+    </div>
+  </div>
+  <div class="foot"><span>حروف و دروس</span><span>٥</span></div>
+</section>
+
+<!-- ٦ قنوات النمو -->
+<section class="slide">
+  <div class="bar"><i></i><i></i><i></i></div>
+  <img class="logo-sm" src="assets/logo-official-trim.png" alt="">
+  <div class="kicker">قنوات النموّ</div>
+  <h2>الطالب يبحث، فيجد حروف و دروس</h2>
+  <div class="grid g4">
+    <div class="ch">
+      <div class="lg"><img src="assets/google-g.svg" alt="Google" style="height:84px;width:auto"></div>
+      <h3>SEO قوقل</h3>
+      <p>كلّ درس صفحة بترميز يفهمه قوقل، ومقالات منتظمة للمعلّمين</p>
+    </div>
+    <div class="ch">
+      <div class="lg">
+        <img src="assets/youtube-official.png" alt="YouTube" style="height:84px;width:auto">
+      </div>
+      <h3>قناة يوتيوب</h3>
+      <p>770 درساً منشوراً، كلّ فيديو مربوط بصفحة درسه في الموقع</p>
+      <div class="handle">youtube.com/@huroofduroos</div>
+    </div>
+    <div class="ch">
+      <div class="lg"><img src="assets/google-ads.svg" alt="Google Ads" style="height:84px;width:auto"></div>
+      <h3>Google Ads</h3>
+      <p>حساب إعلانيّ تعلّمت خوارزميّته من تحويلات حقيقيّة</p>
+    </div>
+    <div class="ch">
+      <div class="lg"><img src="assets/google-tag.png" alt="Google Tag" style="height:84px;width:auto"></div>
+      <h3>Google Tag</h3>
+      <p>قياس الرحلة كاملة: زيارة، ثمّ تسجيل، ثمّ اشتراك</p>
+    </div>
+  </div>
+  <div class="foot"><span>حروف و دروس</span><span>٦</span></div>
+</section>
+
+<!-- ٧ التراكم -->
+<section class="slide">
+  <div class="bar"><i></i><i></i><i></i></div>
+  <img class="logo-sm" src="assets/logo-official-trim.png" alt="">
+  <div class="head-row">
+    <div>
+      <div class="kicker">القيمة تتراكم</div>
+      <h2>المغطّى اليوم <bdi class="hl" dir="ltr">8%</bdi> فقط من المنهج</h2>
+      <p class="lead">كلّ درس جديد صفحة وفيديو يجلبان زيارات لسنوات، بلا تكلفة إضافيّة لكلّ زائر</p>
+    </div>
+    <img class="i3d" src="assets/i3d/ui-trophy.webp" alt="">
+  </div>
+  <div class="track">
+    <div class="row"><span>دروس منشورة على يوتيوب</span><span class="hl">770 من 9,543</span></div>
+    <div class="meter"><i></i><span>770</span></div>
+    <div class="ticks"><span>اليوم</span><span>المنهج كاملاً · 9,543 درساً</span></div>
+  </div>
+  <div class="pts">
+    <div class="pt"><b>طلب يتجدّد كلّ فصل</b><p>نفس الدروس يبحث عنها جيل جديد من الطلاب كلّ سنة</p></div>
+    <div class="pt"><b>المحرّك جاهز</b><p>الإنتاج مستمرّ بالآلية نفسها حتى تغطية المنهج</p></div>
+    <div class="pt"><b>كلّ شهر يرفع القيمة</b><p>محتوى أكثر، ترتيب أعلى، بيانات أغنى</p></div>
+  </div>
+  <div class="foot"><span>حروف و دروس</span><span>٧</span></div>
+</section>
+
+<!-- ٨ المنظومة -->
+<section class="slide">
+  <div class="bar"><i></i><i></i><i></i></div>
+  <img class="logo-sm" src="assets/logo-official-trim.png" alt="">
+  <div class="kicker">ما هو قائم</div>
+  <h2>منظومة مكتملة وتعمل اليوم</h2>
+  <div class="checks">
+    <div class="ck"><img class="i3d" src="assets/i3d/dev-phones.webp" alt=""><div>تطبيق iOS + ويب<small>حساب واحد على كلّ الأجهزة</small></div></div>
+    <div class="ck"><img class="i3d" src="assets/i3d/code-lab.webp" alt=""><div>خادم وقاعدة بيانات مستقلّة<small>واجهة برمجيّة تغذّي كلّ المنصّات</small></div></div>
+    <div class="ck"><img class="i3d" src="assets/i3d/star.webp" alt=""><div>دفع مفعّل واشتراكات متجدّدة<small>Apple داخل التطبيق + دفع محلّيّ على الويب</small></div></div>
+    <div class="ck"><img class="i3d" src="assets/i3d/building.webp" alt=""><div>اشتراكات مدارس ولوحة إدارة<small>مقاعد للمعلّمين وتقارير</small></div></div>
+    <div class="ck"><img class="i3d" src="assets/i3d/target.webp" alt=""><div>موقع بصفحات الدروس<small>مبنيّ للسيو من الأساس</small></div></div>
+    <div class="ck"><img class="i3d" src="assets/i3d/discord.webp" alt=""><div>ماب Roblox وبوت Discord<small>المحتوى نفسه خارج التطبيق</small></div></div>
+  </div>
+  <div class="foot"><span>حروف و دروس</span><span>٨</span></div>
+</section>
+
+<!-- ٩ الختام -->
+<section class="slide end">
+  <div class="bar"><i></i><i></i><i></i></div>
+  <img class="logo" src="assets/logo-white.png" alt="حروف و دروس">
+  <h1>شكراً لكم</h1>
+  <p class="lead">إبراهيم سعود</p>
+</section>
+
+</div></div>
+<div id="hud"></div>
+<script>
+const S=[...document.querySelectorAll('.slide')],stage=document.getElementById('stage'),hud=document.getElementById('hud');
+let cur=0;
+S.forEach((_,i)=>{const d=document.createElement('i');d.onclick=e=>{e.stopPropagation();go(i)};hud.appendChild(d)});
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));[...hud.children].forEach((d,k)=>d.classList.toggle('on',k===cur));history.replaceState(null,'','#'+(cur+1))}
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fit);fit();
+addEventListener('keydown',e=>{
+  if(['ArrowLeft','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowRight','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+document.getElementById('viewport').addEventListener('click',e=>{go(e.clientX<innerWidth/2?cur+1:cur-1)});
+const fromHash=()=>go((parseInt(location.hash.slice(1))||1)-1);
+addEventListener('hashchange',fromHash);fromHash();
+</script>
+</body>
+</html>

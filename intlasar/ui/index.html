@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بث الدروس العلمية</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="ltr.css">
+<script src="icons.js"></script>
+<script src="i18n-langs.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body>
+<header id="top">
+  <div class="brand"><img src="logo-white.png" alt="بث الدروس العلمية" class="logo"></div>
+  <div id="eng" class="pill">يشتغل…</div>
+  <div class="grow"></div>
+  <div id="qBadge" class="pill q">Full HD</div>
+  <button id="btnRec" class="out rec"><span class="ic" data-i="rec"></span><span class="lb">تسجيل</span></button>
+  <button id="btnLive" class="out live"><span class="ic" data-i="live"></span><span class="lb">بثّ مباشر</span></button>
+</header>
+
+<main>
+  <aside id="side">
+    <nav id="tabs">
+      <button data-t="lib" class="on"><span class="ic" data-i="library"></span>الكتب</button>
+      <button data-t="lesson"><span class="ic" data-i="lesson"></span>الدرس</button>
+      <button data-t="design"><span class="ic" data-i="design"></span>الشكل</button>
+      <button data-t="logos"><span class="ic" data-i="logos"></span>الشعارات</button>
+      <button data-t="dev"><span class="ic" data-i="devices"></span>الأجهزة</button>
+      <button data-t="live"><span class="ic" data-i="live"></span>البثّ</button>
+    </nav>
+
+    <div class="tab on" id="t-lib">
+      <div id="curBook"></div>
+      <button id="openLib" class="big pri"><span class="ic" data-i="library"></span>تصفّح المكتبة الشاملة</button>
+      <div class="two">
+        <button id="pdfPick" class="mid"><span class="ic" data-i="file"></span>كتاب من جهازي</button>
+        <button id="openArchive" class="mid"><span class="ic" data-i="globe"></span>أرشيف الإنترنت</button>
+      </div>
+      <h3>كتبي</h3>
+      <div id="myBooks" class="shelf"></div>
+      <div id="job" hidden><div class="jt"></div><div class="bar"><i></i></div></div>
+    </div>
+
+    <div class="tab" id="t-lesson">
+      <h3>بيانات الدرس <small>تظهر في البثّ فوراً</small></h3>
+      <div id="textForm"></div>
+    </div>
+
+    <div class="tab" id="t-design">
+      <h3>الألوان</h3>
+      <div id="themes" class="swatches"></div>
+      <div id="customColors" class="two" hidden>
+        <label class="fld">لون الخلفيّة <input type="color" id="cBg"></label>
+        <label class="fld">اللون البارز <input type="color" id="cAc"></label>
+      </div>
+      <h3>النقش</h3>
+      <div id="patterns" class="tiles"></div>
+      <h3>تحت اسم المتحدّث</h3>
+      <div class="cards2" id="gradSeg"></div>
+      <h3>الانتقال بين المشاهد</h3>
+      <div class="cards2" id="transSeg"></div>
+      <h3>مكان المتحدّث <small>في «الكتاب + المتحدّث» و«صفحة + المتحدّث»</small></h3>
+      <div class="cards2" id="sideSeg"></div>
+      <h3>شكل إطار المتحدّث</h3>
+      <div class="cards4" id="frameSeg"></div>
+      <h3>تقليب الكتاب</h3>
+      <div class="cards2" id="flipSeg"></div>
+    </div>
+
+    <div class="tab" id="t-logos">
+      <h3>شعارات الجهة والرعاة</h3>
+      <label class="switch"><input type="checkbox" id="sponsorsOn"><i></i><span>إظهار الشعارات في البثّ</span></label>
+      <div id="logoSlots" class="slots"></div>
+      <p class="hint">اضغط على خانة فاضية وارفع الشعار — حتى ٦ شعارات. الأفضل صورة PNG بخلفيّة شفّافة.<br>
+        الشعار يظهر <b>بألوانه الأصليّة</b>. زرّ «ألوانه / أبيض» يحوّله للأبيض فقط لو كانت ألوانه غامقة ما تبين على الخلفيّة.</p>
+    </div>
+
+    <div class="tab" id="t-dev">
+      <h3><span class="ic" data-i="camera"></span>الكاميرا</h3>
+      <label class="fld">كاميرا المتحدّث <select id="camSheikh"></select></label>
+      <label class="fld">كاميرا القارئ <select id="camReader"></select></label>
+      <h3><span class="ic" data-i="mic"></span>الصوت <small>تنقية الضوضاء وتسوية الصوت تلقائيّة</small></h3>
+      <label class="fld">مايك المتحدّث <select id="micSheikh"></select><div class="meter"><i id="mtSheikh"></i></div></label>
+      <label class="fld">مايك القارئ <select id="micReader"></select><div class="meter"><i id="mtReader"></i></div></label>
+      <button id="devRefresh" class="mid">تحديث قائمة الأجهزة</button>
+      <h3><span class="ic" data-i="sc_screen"></span>الشاشة <small>لمشهد «الشاشة»: آيباد، سبّورة، عرض تقديميّ</small></h3>
+      <label class="switch"><input type="checkbox" id="screenOn"><i></i><span>تفعيل مشهد الشاشة</span></label>
+      <label class="fld" id="screenPickF" hidden>ماذا تعرض؟ <select id="screenPick"></select></label>
+      <p class="hint mac-only">أوّل مرّة على الماك: يطلب النظام إذن «تسجيل الشاشة» لمحرّك البثّ (OBS). وافق عليه من «إعدادات النظام ← الخصوصية والأمن ← تسجيل الشاشة والصوت»، ثمّ أعد تشغيل البرنامج.</p>
+      <p class="hint">تعرض شاشة الآيباد؟ اعرضها على الكمبيوتر ببرنامج عرض الشاشة (مثل LetsView أو AirPlay)، ثمّ اختر نافذته هنا.</p>
+      <h3>تقريب المتحدّث في الصورة</h3>
+      <div class="sliders" data-who="sheikh">
+        <label><span>تقريب</span><input type="range" min="1" max="2.5" step=".05" data-k="zoom"></label>
+        <label><span>يمين ويسار</span><input type="range" min="0" max="1" step=".01" data-k="fx" class="ltr"></label>
+        <label><span>أعلى وأسفل</span><input type="range" min="0" max="1" step=".01" data-k="fy" class="ltr"></label>
+      </div>
+      <h3>تقريب القارئ</h3>
+      <div class="sliders" data-who="reader">
+        <label><span>تقريب</span><input type="range" min="1" max="2.5" step=".05" data-k="zoom"></label>
+        <label><span>يمين ويسار</span><input type="range" min="0" max="1" step=".01" data-k="fx" class="ltr"></label>
+        <label><span>أعلى وأسفل</span><input type="range" min="0" max="1" step=".01" data-k="fy" class="ltr"></label>
+      </div>
+    </div>
+
+    <div class="tab" id="t-live">
+      <h3>جودة البثّ والتسجيل</h3>
+      <div class="cards2" id="qualSeg"></div>
+      <h3>وين تبثّ؟ <small>فعّل منصّة أو أكثر — تنبثّ كلها مع بعض</small></h3>
+      <div id="platforms"></div>
+      <h3>التسجيلات</h3>
+      <p class="hint">كل درس يُحفظ كاملاً على جهازك بصيغة MP4 لمّا تضغط «تسجيل».</p>
+      <button id="recFolder" class="mid"><span class="ic" data-i="folder"></span>افتح مجلّد التسجيلات</button>
+      <h3>فصول يوتيوب <small>تتسجّل تلقائيّاً من أبواب الكتاب</small></h3>
+      <textarea id="chapters" readonly rows="6" placeholder="تظهر هنا أثناء البثّ: كل باب بوقته"></textarea>
+      <button id="chCopy" class="mid"><span class="ic" data-i="copy"></span>انسخ للوصف</button>
+    </div>
+  </aside>
+
+  <section id="stageCol">
+    <div id="previewBox">
+      <img id="preview" alt="">
+      <div id="previewMsg">جارٍ تشغيل المحرّك…</div>
+      <div id="busy" hidden></div>
+      <div id="onair" hidden>على الهواء</div>
+    </div>
+    <div id="camBar">
+      <div id="camState"><span class="dot"></span><span class="tx">الكاميرا…</span></div>
+      <label class="switch"><input type="checkbox" id="bookOnly"><i></i><span>الكتاب فقط <small>(إخفاء المتحدّث)</small></span></label>
+    </div>
+    <div id="scenes"></div>
+    <div id="bookbar">
+      <div class="bk-title"><b id="bkName">لا يوجد كتاب</b><small id="bkChap"></small></div>
+      <div class="bk-ctl">
+        <button id="pPrev" class="nav"><span class="ic" data-i="prev"></span>السابقة</button>
+        <div id="pNum">—</div>
+        <button id="pNext" class="nav"><span>التالية</span><span class="ic" data-i="next"></span></button>
+        <span class="sep"></span>
+        <button id="bBand"><span class="ic" data-i="band"></span>شريط القراءة</button>
+        <button id="bUp"><span class="ic" data-i="up"></span>سطر</button>
+        <button id="bDown"><span class="ic" data-i="down"></span>سطر</button>
+        <button id="bFocus"><span class="ic" data-i="zoom"></span>تكبير</button>
+        <button id="bZout" class="zbtn" aria-label="−">−</button><span id="zLvl">×١</span><button id="bZin" class="zbtn" aria-label="+">+</button>
+        <span class="sep"></span>
+        <select id="toc"><option value="">انتقل إلى باب…</option></select>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- المكتبة: تصفّح مثل نتفليكس -->
+<div id="libView" hidden>
+  <div class="lv-head">
+    <div class="lv-title"><span class="ic" data-i="library"></span><b>المكتبة</b></div>
+    <div class="seg" id="lvSrc"><button data-s="shamela" class="on">المكتبة الشاملة</button><button data-s="archive">أرشيف الإنترنت</button></div>
+    <div class="lv-search"><span class="ic" data-i="search"></span><input id="lvQ" placeholder="ابحث باسم الكتاب أو المؤلّف…"></div>
+    <button id="lvClose" class="iconbtn" title="إغلاق"><span class="ic" data-i="close"></span></button>
+  </div>
+  <div id="lvBody"></div>
+  <div id="sheet" hidden>
+    <div class="sh-card">
+      <button id="shClose" class="iconbtn"><span class="ic" data-i="close"></span></button>
+      <div class="sh-cover"></div>
+      <div class="sh-info">
+        <h2 id="shTitle"></h2><div id="shAuthor"></div><div id="shMeta"></div>
+        <p id="shDesc"></p>
+        <div id="shBtns"></div>
+        <div id="shJob" hidden><div class="jt"></div><div class="bar"><i></i></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script src="/ov/themes.js"></script>
+<script src="app.js"></script>
+<script type="module" src="pdfrender.js"></script>
+</body></html>

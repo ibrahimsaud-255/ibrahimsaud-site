@@ -1,0 +1,28 @@
+{
+  "name": "charity-backend",
+  "private": true,
+  "description": "نظام الجمعيات — خدمات Neon (قاعدة البيانات، الدخول، الملفات، دالة الدفع)",
+  "type": "module",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1173.0",
+    "@neon/config": "^1.14.4",
+    "@neon/env": "^2.1.7",
+    "@neon/functions": "^0.11.0",
+    "@neon/neon-js": "^0.10.2",
+    "hono": "^4.13.19",
+    "jose": "^6.2.18",
+    "pg": "^8.23.1",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.28.2"
+  },
+  "scripts": {
+    "build:client": "esbuild client/entry.js --bundle --format=iife --minify --target=es2020 --platform=browser --legal-comments=none --outfile=../../public/charity/vendor/neon-client.js",
+    "deploy:staging": "neon deploy -y --branch staging --no-env-pull",
+    "deploy:production": "neon deploy -y --branch production --no-env-pull",
+    "sql": "node scripts/sql.mjs",
+    "backup": "node scripts/backup.mjs"
+  }
+}

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الكتاب</title>
+<link rel="stylesheet" href="ov.css">
+<style>
+  #stage{position:absolute;inset:0;perspective:2600px}
+  .layer{position:absolute;inset:0;transition:opacity .45s ease}
+  .pg{position:absolute;background:var(--paper);overflow:hidden}
+  .pg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;display:block}
+  .pg .tex{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%, rgba(255,255,255,0) 60%, rgba(150,120,70,.10) 100%)}
+  .spine-r{background:linear-gradient(90deg, rgba(90,70,40,.22), rgba(90,70,40,0) 7%)}
+  .spine-l{background:linear-gradient(270deg, rgba(90,70,40,.22), rgba(90,70,40,0) 7%)}
+  .band{position:absolute;left:5%;right:5%;border-radius:8px;background:color-mix(in srgb, var(--accent) 34%, transparent);mix-blend-mode:multiply;
+    transition:top .35s cubic-bezier(.2,.8,.2,1),height .35s,opacity .3s;box-shadow:0 0 0 1.5px color-mix(in srgb, var(--accent) 60%, transparent) inset;z-index:3}
+  .band::after{content:"";position:absolute;right:-22px;top:50%;width:11px;height:11px;margin-top:-6px;transform:rotate(45deg);background:var(--accent)}
+  .leaf{position:absolute;transform-style:preserve-3d;z-index:5}
+  .leaf .face{position:absolute;inset:0;backface-visibility:hidden;background:var(--paper);overflow:hidden}
+  .leaf .shade{position:absolute;inset:0;pointer-events:none;z-index:4}
+  /* صفحة نصّيّة (من الشاملة): تُصفّ كصفحة مطبوعة */
+  .tp{position:absolute;inset:0;box-sizing:border-box;padding:7.5% 9% 6%;color:var(--ink);font-family:"Amiri",serif;display:flex;flex-direction:column}
+  .tp .hd{display:flex;justify-content:space-between;align-items:baseline;font:500 .62em var(--fs);color:#7a6a4c;border-bottom:1px solid #cdbb91;padding-bottom:.35em;margin-bottom:.7em;flex:none}
+  .tp .bd{flex:1;overflow:hidden;line-height:1.85;text-align:justify}
+  .tp .bd p{margin:0 0 .25em}
+  .tp .bd .h{display:block;text-align:center;font-weight:700;color:#5b3f12;margin:.35em 0}
+  .tp .ft{flex:none;border-top:1px solid #cdbb91;margin-top:.5em;padding-top:.4em;font-size:.72em;line-height:1.7;color:#3c3a33;max-height:42%;overflow:hidden}
+  .tp sup{font-size:.62em;color:#8a6a2c}
+  .tp .no{flex:none;text-align:center;font:500 .6em var(--fs);color:#7a6a4c;margin-top:.5em}
+  .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--fg2);font:500 30px var(--fs)}
+</style></head>
+<body>
+<div id="stage" data-keep="1"></div>
+<script src="/ui/i18n-langs.js"></script><script src="/ui/i18n.js"></script><script src="themes.js"></script><script src="ov.js"></script>
+<script>
+// الكتاب بثلاثة أساليب:  ?mode=card (بطاقة) | page (صفحة كاملة) | open (كتاب مفتوح)
+// المقاس الفعليّ للطبقة من ?w=&h= (OBS يعطي المصدر حجمه)
+const MODE = P("mode") || "card", BW = +(P("w") || 1920), BH = +(P("h") || 1080);
+document.documentElement.style.width = document.body.style.width = BW + "px";
+document.documentElement.style.height = document.body.style.height = BH + "px";
+const stage = document.getElementById("stage");
+let META = null, TEXT = null, ST = { page: 1, focus: false, band: null, step: .042, zoom: 1 }, spread = null, focusL = null;
+const NP = () => (META ? META.pages : 0), ASP = () => (META && META.aspect) || .70;
+// صفحة واحدة: وضع «صفحة»، أو كتاب مصوّر بصفحتين في كل صورة (عرضها أكبر من طولها) — صفحتان منه جنباً لجنب تطلع صغيرة
+const SINGLE = () => MODE === "page" || ASP() > 1.02;
+const RTL = () => (MB.S.design.flip || "rtl") === "rtl";
+const src = n => `/books/${encodeURIComponent(META.id)}/pages/${String(n).padStart(4, "0")}.jpg`;
+const clampP = p => Math.max(1, Math.min(NP() || 1, p));
+const spreadOf = p => p % 2 ? p : p - 1;
+
+// ---------- محتوى الصفحة ----------
+function fillPage(d, n) {
+  d.querySelectorAll("img,.tp").forEach(x => x.remove());
+  d.dataset.n = n;
+  if (!META || n < 1 || n > NP()) return;
+  if (META.kind === "text") return textPage(d, n);
+  const i = document.createElement("img"); i.src = src(n); d.prepend(i);
+}
+function textPage(d, n) {
+  const pg = TEXT && TEXT[n - 1]; if (!pg) return;
+  const w = parseFloat(d.style.width) || d.clientWidth, h = parseFloat(d.style.height) || d.clientHeight;
+  const box = document.createElement("div"); box.className = "tp"; d.prepend(box);
+  box.innerHTML = `<div class="hd"><span>${META.short || META.title}</span><span>${pg.label || ""}</span></div><div class="bd">${pg.body}</div>${pg.notes ? `<div class="ft">${pg.notes}</div>` : ""}<div class="no">${AR(pg.p ?? n)}</div>`;
+  box._fs0 = Math.min(w * .055, h * .036);
+  fit(box);
+}
+// يصغّر الخطّ حتى تدخل الصفحة كاملة (يُعاد بعد اكتمال تحميل الخطّ — كان النصّ ينقصّ لو الخطّ وصل متأخّراً)
+function fit(box) {
+  let fs = box._fs0; const bd = box.querySelector(".bd"), ft = box.querySelector(".ft");
+  box.style.fontSize = fs + "px";
+  const over = () => bd.scrollHeight > bd.clientHeight + 1 || (ft && ft.scrollHeight > ft.clientHeight + 1);
+  for (let k = 0; k < 50 && over() && fs > 9; k++) { fs *= .95; box.style.fontSize = fs + "px"; }
+}
+document.fonts.addEventListener("loadingdone", () => document.querySelectorAll(".tp").forEach(fit));
+document.fonts.load("20px Amiri"); document.fonts.load("bold 20px Amiri");
+
+// ---------- الهندسة ----------
+function geo() {
+  const a = ASP();
+  if (SINGLE() && MODE !== "page") { const m = 30, pw = Math.min(BW - m * 2, (BH - m * 2) * a); return { ph: pw / a, pw, cx: BW / 2, top: (BH - pw / a) / 2, single: true, bg: MODE === "card" }; }
+  if (MODE === "card") { const pad = 34, ph = BH - pad * 2, pw = Math.min(ph * a, (BW - 60) / 2); return { ph: pw / a, pw, cx: BW / 2, top: (BH - pw / a) / 2, bg: true }; }
+  if (MODE === "page") { const pw = Math.min(BW, BH * a); return { ph: pw / a, pw, cx: BW / 2, top: 0, single: true }; }
+  const pw = Math.min((BH - 40) * a, (BW - 60) / 2); return { ph: pw / a, pw, cx: BW / 2, top: (BH - pw / a) / 2, cover: true };
+}
+function pageEl(n, x, y, w, h, side, parent) {
+  const d = el("div", { left: x + "px", top: y + "px", width: w + "px", height: h + "px" }, parent, "pg");
+  el("div", {}, d, "tex");
+  if (side) el("div", { position: "absolute", inset: 0 }, d, side === "r" ? "spine-r" : "spine-l");
+  fillPage(d, n);
+  return d;
+}
+function band(parent) { return el("div", { top: ((ST.band ?? 0) * 100) + "%", height: (ST.step * 115) + "%", opacity: ST.band == null ? 0 : 1 }, parent, "band"); }
+
+// صفحتان: «أ» الصفحة الأولى من الزوج (يمين في الكتاب العربيّ) و«ب» التالية
+function buildSpread() {
+  const g = geo(), L = el("div", {}, stage, "layer");
+  if (g.bg) el("div", { inset: 0, background: "linear-gradient(180deg,#FBF6EA,#F1E8D3)", borderRadius: "24px" }, L, "abs");
+  if (g.single) {
+    const p = pageEl(ST.page, (BW - g.pw) / 2, g.top, g.pw, g.ph, null, L);
+    p.style.boxShadow = "0 24px 60px rgba(0,0,0,.35)"; p.style.borderRadius = "4px";
+    L._pages = { one: p }; band(p); L._s = ST.page; return L;
+  }
+  const s = spreadOf(ST.page), x0 = g.cx - g.pw, y = g.top;
+  if (g.cover) {
+    el("div", { left: (x0 - 22) + "px", top: (y - 14) + "px", width: (g.pw * 2 + 44) + "px", height: (g.ph + 28) + "px", background: "linear-gradient(180deg,var(--hi),var(--deep))", borderRadius: "10px", boxShadow: "0 40px 90px rgba(0,0,0,.45), inset 0 0 0 2px var(--line)" }, L, "abs");
+    for (let i = 0; i < 4; i++) el("div", { left: (x0 - 4 - i * 3) + "px", top: (y + 3 + i) + "px", width: (g.pw * 2 + 8 + i * 6) + "px", height: (g.ph - 6 - i * 2) + "px", background: i % 2 ? "#EDE3CC" : "#F7F0DF", borderRadius: "3px" }, L, "abs");
+  } else el("div", { left: x0 + "px", top: y + "px", width: g.pw * 2 + "px", height: g.ph + "px", boxShadow: "0 18px 40px rgba(60,45,20,.22)" }, L, "abs");
+  const rtl = RTL();
+  const right = pageEl(rtl ? s : s + 1, g.cx, y, g.pw, g.ph, "r", L), left = pageEl(rtl ? s + 1 : s, x0, y, g.pw, g.ph, "l", L);
+  L._pages = { right, left, A: rtl ? right : left, B: rtl ? left : right }; L._s = s; L._g = g;
+  band(ST.page === s ? L._pages.A : L._pages.B);
+  return L;
+}
+function buildFocus() {
+  const L = el("div", { overflow: "hidden", borderRadius: MODE === "card" ? "24px" : "0" }, stage, "layer");
+  if (MODE === "card") el("div", { inset: 0, background: "linear-gradient(180deg,#FBF6EA,#F1E8D3)" }, L, "abs");
+  // التكبير: عرض الصفحة × مستوى التكبير (١ … ٢٫٢) — يتجاوز عرض الطبقة فيُقصّ الطرفان بالتساوي
+  const base = MODE === "page" ? BW * .98 : MODE === "card" ? BW * .74 : Math.min(BW * .62, 1250);
+  const fw = base * Math.max(1, Math.min(2.5, ST.zoom || 1)), fh = fw / ASP();
+  const wrap = el("div", { left: ((BW - fw) / 2) + "px", top: 0, width: fw + "px", height: fh + "px", transition: "transform .6s cubic-bezier(.2,.8,.2,1)" }, L, "abs");
+  const p = pageEl(ST.page, 0, 0, fw, fh, null, wrap);
+  if (MODE !== "card") p.style.boxShadow = "0 30px 80px rgba(0,0,0,.4)";
+  L._wrap = wrap; L._fh = fh; L._b = band(p);
+  panFocus(L); return L;
+}
+function panFocus(L) {
+  const center = ((ST.band ?? .12) + ST.step / 2) * L._fh;
+  L._wrap.style.transform = `translateY(${Math.max(Math.min(BH * .42 - center, 0), BH - L._fh)}px)`;
+}
+
+// ---------- التقليب: الورقة تنقلب من جهة «ب» إلى «أ» للأمام، والعكس للخلف ----------
+function flip(dir, from, to) {
+  const g = spread._g, PG = spread._pages;
+  const leafSide = dir > 0 ? (PG.B === PG.right ? "r" : "l") : (PG.A === PG.right ? "r" : "l");
+  const leaf = el("div", { left: (leafSide === "r" ? g.cx : g.cx - g.pw) + "px", top: g.top + "px", width: g.pw + "px", height: g.ph + "px", transformOrigin: leafSide === "r" ? "left center" : "right center" }, spread, "leaf");
+  const front = el("div", {}, leaf, "face"), back = el("div", { transform: "rotateY(180deg)" }, leaf, "face");
+  front.style.width = back.style.width = g.pw + "px"; front.style.height = back.style.height = g.ph + "px";
+  fillPage(front, dir > 0 ? from + 1 : from);
+  fillPage(back, dir > 0 ? to : to + 1);
+  const shF = el("div", {}, front, "shade"), shB = el("div", {}, back, "shade");
+  if (dir > 0) fillPage(PG.B, to + 1); else fillPage(PG.A, to);
+  const D = 820, ease = "cubic-bezier(.45,.05,.25,1)", sgn = leafSide === "l" ? 1 : -1;
+  leaf.animate([{ transform: "rotateY(0deg)" }, { transform: `rotateY(${sgn * 180}deg)` }], { duration: D, easing: ease, fill: "forwards" });
+  const sh = `linear-gradient(${leafSide === "l" ? 270 : 90}deg, rgba(0,0,0,.28), rgba(0,0,0,0) 60%)`;
+  shF.style.background = shB.style.background = sh;
+  shF.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D / 2, fill: "forwards" });
+  shB.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D / 2, delay: D / 2, fill: "forwards" });
+  setTimeout(() => { if (dir > 0) fillPage(PG.A, to); else fillPage(PG.B, to + 1); leaf.remove(); spread._s = to; placeBand(); }, D);
+}
+function placeBand() {
+  if (!spread || !spread._pages) return;
+  stage.querySelectorAll(".layer .band").forEach(b => { if (!b.closest(".leaf")) b.remove(); });
+  const PG = spread._pages;
+  band(PG.one || (String(ST.page) === PG.A.dataset.n ? PG.A : PG.B));
+}
+
+// ---------- الرسم ----------
+function preload(n) { if (META && META.kind !== "text") for (const k of [n - 2, n - 1, n + 1, n + 2, n + 3, n + 4]) if (k >= 1 && k <= NP()) new Image().src = src(k); }
+function render(prev) {
+  if (!META) { stage.innerHTML = ""; const e = el("div", {}, stage, "empty"); e.innerHTML = `<div style="font:700 44px var(--fa);color:var(--accent-hi)">${tr("اختر كتاباً من «المكتبة»")}</div><div>${tr("في برنامج بث الدروس العلمية")}</div>`; return; }
+  const was = prev || {};
+  const sNew = SINGLE() ? ST.page : spreadOf(ST.page), modeChanged = was.focus !== ST.focus || (ST.focus && was.zoom !== ST.zoom);
+  if (spread && !ST.focus && !modeChanged && spread._s != null && Math.abs(sNew - spread._s) === 2 && !SINGLE()) { flip(Math.sign(sNew - spread._s), spread._s, sNew); preload(ST.page); return; }
+  if (spread && !ST.focus && !modeChanged && sNew === spread._s) { placeBand(); return; }
+  if (focusL && ST.focus && !modeChanged && was.page === ST.page) {
+    focusL._b.style.top = ((ST.band ?? 0) * 100) + "%"; focusL._b.style.height = (ST.step * 115) + "%"; focusL._b.style.opacity = ST.band == null ? 0 : 1;
+    panFocus(focusL); return;
+  }
+  const old = [...stage.children];
+  const L = ST.focus ? buildFocus() : buildSpread();
+  if (ST.focus) { focusL = L; spread = null; } else { spread = L; focusL = null; }
+  L.style.opacity = 0; requestAnimationFrame(() => requestAnimationFrame(() => { L.style.opacity = 1; }));
+  old.forEach(o => { o.style.opacity = 0; setTimeout(() => o.remove(), 500); });
+  preload(ST.page);
+}
+function setState(n) { const prev = Object.assign({}, ST); ST = Object.assign({}, ST, n); ST.page = clampP(ST.page); render(prev); }
+async function loadBook(S) {
+  const id = S.book && S.book.id;
+  if (!id) { META = null; TEXT = null; return; }
+  if (META && META.id === id && META._v === S.book.v) return;
+  META = await (await fetch(`/books/${encodeURIComponent(id)}/book.json`, { cache: "no-store" })).json(); META._v = S.book.v;
+  TEXT = META.kind === "text" ? await (await fetch(`/books/${encodeURIComponent(id)}/text.json`)).json() : null;
+}
+let lastKey = "";
+boot(async S => {
+  await loadBook(S);
+  ST = Object.assign(ST, S.bookState || {}); ST.page = clampP(ST.page);
+  const key = [S.book && S.book.id, S.book && S.book.v, S.design.flip, S.design.theme].join("|");
+  if (key !== lastKey) { lastKey = key; stage.innerHTML = ""; spread = focusL = null; render(null); }
+}, { onBook: b => setState(b) });
+</script>
+</body></html>

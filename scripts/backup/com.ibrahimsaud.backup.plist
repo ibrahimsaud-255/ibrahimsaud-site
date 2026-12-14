@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  نسخة النظام الداخليّ → الهاردسك، كلّ ساعة (واليوميّة مع أوّل تشغيل في اليوم).
+  التثبيت والنقل للماك ميني: scripts/backup/README.md
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.ibrahimsaud.backup</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/ibrahimsaud/.local/node/bin/node</string>
+        <string>/Users/ibrahimsaud/ibrahimsaud-site/scripts/backup/backup.mjs</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>3600</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>LowPriorityIO</key>
+    <true/>
+    <key>Nice</key>
+    <integer>10</integer>
+    <key>StandardOutPath</key>
+    <string>/Users/ibrahimsaud/Library/Logs/ibrahimsaud-backup.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/ibrahimsaud/Library/Logs/ibrahimsaud-backup.log</string>
+    <key>WorkingDirectory</key>
+    <string>/Users/ibrahimsaud/ibrahimsaud-site</string>
+</dict>
+</plist>
