@@ -581,12 +581,12 @@ export const navItems: NavItem[] = [
       { title: "احصل عليه", links: [{ label: "اشترِ الآن", href: "/lessons-broadcast/#buy" }, { label: "ويندوز · ماك · أندرويد", href: "/lessons-broadcast/#platforms" }] },
     ],
   },
-  // المنتج الوحيد للأنظمة (قرار ٢٠٢٦-١١-٢١): نظام الجمعيات الشبابية — جمهور بث الدروس من الجمعيّات أصلاً
+  // استوديو المعلم مكان «نظام الجمعيات» في الشريط العلويّ (طلب إبراهيم ١٥ ديسمبر ٢٠٢٦)؛ نظام الجمعيات باقٍ في التذييل والصفحات
   {
-    label: "نظام الجمعيات", href: "/systems/charities/",
+    label: "استوديو المعلم", href: "/shop/teacher-studio/",
     menu: [
-      { title: "نظام الجمعيات الشبابية", big: true, links: [{ label: "نظرة عامّة", href: "/systems/charities/" }, { label: "للطلاب", href: "/systems/charities/#jawwali" }, { label: "للمشرفين", href: "/systems/charities/#staff" }, { label: "الأندية الشبابية", href: "/systems/charities/youth-clubs/" }, { label: "معيار الشفافية والإفصاح", href: "/systems/charities/transparency/" }] },
-      { title: "ابدأ", links: [{ label: "ابدأ ١٤ يوماً مجّاناً", href: "/charity/?signup=1" }, { label: "جرّبه بدون تسجيل", href: "/systems/charities/#try" }, { label: "السعر", href: "/systems/charities/#buy" }] },
+      { title: "استوديو المعلم", big: true, links: [{ label: "نظرة عامّة", href: "/shop/teacher-studio/" }, { label: "وش بالداخل؟", href: "/shop/teacher-studio/#inside" }, { label: "أسئلة", href: "/shop/teacher-studio/#faq" }] },
+      { title: "احصل عليه", links: [{ label: "اشترِ الآن", href: "/shop/teacher-studio/#buy" }, { label: "ويندوز · ماك · أندرويد", href: "/shop/teacher-studio/#platforms" }] },
     ],
   },
   {
