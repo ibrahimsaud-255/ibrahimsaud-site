@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ...(i.publicPath ? { alternates: { canonical: `${SITE_URL}${i.publicPath}` } } : {}),
     ...share({ title, description: i.sub }, `/shop/${i.slug}/`, i.slug.startsWith("lessons-broadcast")
       ? { url: `${SITE_URL}/shop/lessons-broadcast/shot-book.jpg`, alt: i.name }
+      : i.slug === "teacher-studio" ? { url: `${SITE_URL}/shop/teacher-studio/shot-pen.jpg`, alt: i.name }
       : i.slug === "ai-idea-to-launch" ? "course" : "home"),
   };
 }
