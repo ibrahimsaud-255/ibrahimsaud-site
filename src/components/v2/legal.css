@@ -1,0 +1,11 @@
+/* صفحات الخصوصيّة والشروط: نصّ مقروء بعرض سطر مريح، بلا بطاقات */
+.v2-legal { padding: clamp(40px, 7vw, 90px) 0 clamp(72px, 10vw, 120px); }
+.v2-legal article { max-width: 720px; margin: 0 auto; }
+.v2-legal h1 { font-size: clamp(34px, 5vw, 48px); font-weight: 800; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+.v2-legal .upd { color: var(--fg-2); font-size: 15px; margin: 10px 0 36px; }
+.v2-legal h2 { font-size: 21px; font-weight: 700; margin: 34px 0 10px; }
+.v2-legal p, .v2-legal li { font-size: 17px; line-height: 1.8; color: var(--fg); margin: 0 0 10px; }
+.v2-legal ul { margin: 0 0 12px; padding-inline-start: 22px; }
+.v2-legal li { margin-bottom: 6px; }
+.v2-legal .en { margin-top: 80px; padding-top: 48px; border-top: 1px solid var(--line); }
+.v2-legal .en h1 { font-size: clamp(28px, 4vw, 36px); }

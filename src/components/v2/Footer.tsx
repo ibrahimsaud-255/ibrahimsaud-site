@@ -29,7 +29,7 @@ export default function Footer() {
         </div>
         <div className="copy">
           <span>حقوق النشر © {new Date().getFullYear()} إبراهيم سعود. جميع الحقوق محفوظة.</span>
-          <span className="loc">الرياض، المملكة العربيّة السعوديّة</span>
+          <span className="loc"><a href="/privacy/">الخصوصيّة</a> · <a href="/terms/">الشروط</a> · الرياض، المملكة العربيّة السعوديّة</span>
         </div>
       </div>
     </footer>

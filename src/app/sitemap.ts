@@ -17,6 +17,8 @@ const pages: { path: string; priority: number }[] = [
   { path: "/video/", priority: 0.6 },
   { path: "/ad-packages/", priority: 0.5 },
   { path: "/blog/", priority: 0.7 },
+  { path: "/privacy/", priority: 0.2 },
+  { path: "/terms/", priority: 0.2 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
