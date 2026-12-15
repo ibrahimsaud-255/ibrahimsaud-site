@@ -34,6 +34,28 @@ export default function Home() {
         <h1 className="v2-sr">إبراهيم سعود — أبني حلولاً تعليميّة وعلميّة للجمعيّات والدروس العلميّة والتعليم، وأصنع المحتوى</h1>
         {/* ===== بانر المنتج الجديد (فترة الإطلاق) ===== */}
         <div className="v2-tiles v2-launch-wrap">
+          {/* استوديو المعلم — تطبيق إضافيّ جديد (١٦ ديسمبر ٢٠٢٦)؛ الآيفون «قريباً» حتى توافق آبل */}
+          <section className="v2-tile v2-launch">
+            <WindowLight style={{ top: -60, left: "50%", width: 1000, height: 600, marginLeft: -500 }} />
+            <p className="new">جديد</p>
+            <h2 className="logo">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/shop/teacher-studio/logo-black.png" alt="استوديو المعلم" width={763} height={586} style={{ width: "clamp(190px, 24vw, 300px)" }} />
+            </h2>
+            <p className="line">اشرح درسك واكتب عليه وسجّله. من شاشة وحدة.</p>
+            <p className="plats">ويندوز · ماك · أندرويد · آيفون قريباً</p>
+            <div className="ctas">
+              <a className="v2-btn v2-btn-primary sm" href="/shop/teacher-studio/">اعرف أكثر</a>
+              <a className="v2-btn v2-btn-ghost sm" href="/shop/teacher-studio/#buy">اشترِ</a>
+            </div>
+            <a className="art frame wide" href="/shop/teacher-studio/" aria-label="استوديو المعلم">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/shop/teacher-studio/shot-pen.jpg" alt="معلّم يكتب بالقلم على صفحة الدرس في استوديو المعلم" />
+            </a>
+          </section>
+        </div>
+
+        <div className="v2-tiles v2-launch-wrap">
           <section className="v2-tile v2-launch">
             <WindowLight style={{ top: -60, left: "50%", width: 1000, height: 600, marginLeft: -500 }} />
             <p className="new">جديد</p>

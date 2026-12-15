@@ -257,6 +257,8 @@ export const shopItems: ShopItem[] = [
       { key: "windows", name: "ويندوز", note: "ويندوز ١٠ و١١" },
       { key: "mac", name: "ماك", note: "أجهزة آبل وإنتل — موقّع وموثّق من آبل" },
       { key: "android", name: "أندرويد", note: "ملفّ APK للتابلت والجوّال" },
+      // «قريباً» حتى توافق آبل؛ بعد الموافقة احذف soon وضع href: "https://apps.apple.com/app/id6846284188"
+      { key: "ios", name: "آيفون · آيباد", note: "تطبيق مستقلّ في App Store", soon: "قريباً" },
     ],
     inside: [
       { title: "افتح ملفّ درسك", text: "PDF أو صور، أو عرض باوربوينت وكي‌نوت يتحوّل صفحات — وتقلّب الصفحات وأنت تشرح." },
@@ -536,7 +538,7 @@ const IOS_SEP: Record<string, { name?: string; label?: string; note: string; buy
   ckb: { note: "ئەپێکی جیاوازە — لە App Store دەکڕدرێت", buy: "ئایفۆن و ئایپاد: ئەپێکی جیاوازە و لە App Store دەکڕدرێت — لەم کڕینەدا نییە.", q: "ئایا ئەم کڕینە ئەپی ئایفۆنیش دەگرێتەوە؟", a: "نەخێر. بە کڕین لێرە وەشانی ویندۆز و ماک و ئەندرۆید وەردەگریت. ئەپی ئایفۆن و ئایپاد بە جیا لە App Store دەکڕدرێت." },
 };
 for (const it of shopItems) {
-  if (!it.platforms?.some((p) => p.key === "ios")) continue;
+  if (!it.platforms?.some((p) => p.key === "ios" && !p.soon)) continue;   // بطاقة «قريباً» تبقى كما هي (استوديو المعلم قبل موافقة آبل)
   const t = IOS_SEP[it.lang || "ar"] || IOS_SEP.en;
   it.platforms = it.platforms.map((p) => p.key === "ios" ? { ...IOS_CARD, name: t.name || IOS_CARD.name, hrefLabel: t.label || IOS_CARD.hrefLabel, note: t.note } : p);
   it.buyNote = t.buy;
