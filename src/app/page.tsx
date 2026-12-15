@@ -58,7 +58,6 @@ export default function Home() {
         <div className="v2-tiles v2-launch-wrap">
           <section className="v2-tile v2-launch">
             <WindowLight style={{ top: -60, left: "50%", width: 1000, height: 600, marginLeft: -500 }} />
-            <p className="new">جديد</p>
             <h2 className="logo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/shop/lessons-broadcast/logo-black.png" alt="برنامج بث الدروس العلمية" width={900} height={418} />
