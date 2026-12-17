@@ -32,7 +32,7 @@ const socials: { name: Net; label: string; href: string; at: string; note?: stri
   { name: "linkedin", label: "لينكدإن", href: site.social.linkedin, at: "إبراهيم سعود" },
 ].filter((s) => s.href) as { name: Net; label: string; href: string; at: string; note?: string }[];
 
-// «وش تبي؟» — كلّ زرّ يفتح واتساب برسالة جاهزة، فيوفّر على الزائر يكتب من الصفر.
+// «كيف أقدر أخدمك؟» — كلّ زرّ يفتح واتساب برسالة جاهزة، فيوفّر على الزائر يكتب من الصفر.
 const intents = [
   { t: "موقع أو نظام أو تطبيق", d: "لجهتك أو جمعيّتك أو شركتك", msg: "السلام عليكم، شفتك في تيك توك وأبي موقع/نظام لـ" },
   { t: "برنامج بث الدروس العلمية", d: "سؤال قبل الشراء أو بعده", msg: "السلام عليكم، عندي سؤال عن برنامج بث الدروس العلمية" },
@@ -115,8 +115,8 @@ export default function ContactPage() {
           </section>
 
           <section className="ct-sec" aria-labelledby="ct-why">
-            <h2 id="ct-why">وش تبي؟</h2>
-            <p className="ct-hint">اختر، ويفتح لك واتساب برسالة جاهزة.</p>
+            <h2 id="ct-why">كيف أقدر أخدمك؟</h2>
+            <p className="ct-hint">اختر الخدمة، ويفتح لك واتساب برسالة جاهزة.</p>
             <ul className="ct-list">
               {intents.map((x) => (
                 <li key={x.t}>
