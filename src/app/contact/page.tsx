@@ -75,7 +75,7 @@ export default function ContactPage() {
             <img className="ct-photo" src="/v2/contact/ibrahim.jpg" alt="إبراهيم سعود" width={640} height={640} />
             <h1>تواصل معي</h1>
             <p className="ct-name">إبراهيم سعود</p>
-            <p className="ct-sub">{site.tagline} · أبني مواقع وأنظمة وتطبيقات</p>
+            <p className="ct-sub">{site.tagline}</p>
           </header>
 
           <section className="ct-main" aria-label="تواصل مباشر">

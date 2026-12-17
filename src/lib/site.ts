@@ -3,8 +3,8 @@
 
 export const site = {
   name: "إبراهيم سعود",
-  tagline: "مخرج ومنتج ومدير إبداعي",
-  bio: "مدير إبداعي · مخرج ومنتج",
+  tagline: "بين التقنية والأعمال",
+  bio: "بين التقنية والأعمال",
   whatsapp: "966504895213", // بدون + وبدون أصفار، صيغة دولية
   email: "ibrahimsaud25@gmail.com",
   domain: "ibrahimsaud.com",
