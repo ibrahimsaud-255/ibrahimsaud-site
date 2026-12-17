@@ -57,11 +57,17 @@ function SoonCard({ s, source }: { s: SoonItem; source: string }) {
   }
 
   return (
-    <article className="v2-soon-card" id={`soon-${s.key}`}>
-      <div className="top">
+    <article className={s.image ? "v2-soon-card has-img" : "v2-soon-card"} id={`soon-${s.key}`}>
+      {s.image ? (
+        <div className="shot">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={s.image.src} alt={s.image.alt} width={960} height={540} loading="lazy" />
+          <span className="badge">قريباً</span>
+        </div>
+      ) : <div className="top">
         <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden dangerouslySetInnerHTML={{ __html: ICONS[s.icon] }} />
         <span className="badge">قريباً</span>
-      </div>
+      </div>}
       <span className="kicker">{s.kind}</span>
       <h3>{s.name}</h3>
       <p>{s.tagline}</p>

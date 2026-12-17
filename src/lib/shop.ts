@@ -555,7 +555,7 @@ export const itemBySlug = (slug: string) => shopItems.find((i) => i.slug === slu
 // التسجيل يُحفظ عبر الدالّة shop_interest_add في جدول shop_interest (supabase/shop_interest.sql)،
 // ويظهر عدد كلّ منتج وقائمته في «المتجر الرقميّ» باللوحة (26-dshop.js — DSH_SOON بنفس المفاتيح).
 // المفتاح: حروف إنجليزيّة صغيرة وأرقام وشرطة فقط (٢–٤٠) — منتج جديد هنا لا يحتاج هجرة.
-export type SoonItem = { key: string; kind: string; name: string; tagline: string; points: string[]; icon: "course" | "clips" | "ai" };
+export type SoonItem = { key: string; kind: string; name: string; tagline: string; points: string[]; icon: "course" | "clips" | "ai"; image?: { src: string; alt: string } };
 export const shopSoon: SoonItem[] = [
   {
     key: "course-lessons-broadcast",
@@ -580,6 +580,8 @@ export const shopSoon: SoonItem[] = [
     tagline: "من فكرة إلى موقع أو تطبيق منشور باسمك — مع Claude، بدون ما تكتب كوداً بيدك.",
     points: ["دومين وقاعدة بيانات باسمك", "GitHub والنشر خطوة خطوة", "App Store وGoogle Play للتطبيقات"],
     icon: "ai",
+    // لقطة حقيقيّة من درس الدورة نفسه (public/course/lesson-0-1.mp4 عند الثانية ٧٠)
+    image: { src: "/v2/shop/ai-dev-course.jpg", alt: "إبراهيم سعود يشرح في أحد دروس دورة التطوير بالذكاء الاصطناعي" },
   },
 ];
 export const SOON_RPC = `${SUPA_URL}/rest/v1/rpc/shop_interest_add`;
