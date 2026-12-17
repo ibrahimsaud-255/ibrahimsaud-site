@@ -12,13 +12,14 @@ export const site = {
   // بعد إنشاء حساب Cal.com وربط Google (لتوليد Google Meet)، عدّل هذا السطر.
   // مثال: لو رابطك cal.com/ibrahim-saud/30min اكتب: "ibrahim-saud/30min"
   calLink: "ibrahim-saud/30min",
+  // نفس روابط «الحسابات» في إعدادات النظام (site_settings → socials) — عدّلهما معاً.
   social: {
-    tiktok: "https://www.tiktok.com/@ibrahimsaud", // ← عدّل الرابط
-    instagram: "", // ← أضف لو تبي
-    youtube: "https://www.youtube.com/@Sa3Podcast",
-    x: "",
-    linkedin: "",
-    snapchat: "",
+    tiktok: "https://www.tiktok.com/@ibrahimsaud25",
+    instagram: "https://www.instagram.com/ibrahimsaud_25/",
+    youtube: "https://www.youtube.com/channel/UCZYSSliHM_2H5L8rLyEvlNQ",
+    x: "https://x.com/ibrahimsaud25",
+    linkedin: "https://www.linkedin.com/in/%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85-%D8%B3%D8%B9%D9%88%D8%AF-%D8%A8%D9%88%D8%AD%D9%8A%D9%85%D8%AF-549b11223/",
+    snapchat: "https://www.snapchat.com/add/sdx27",
   },
   // ===== بودكاست سَعي (أصبح قسماً داخل الموقع بدل موقع منفصل) =====
   podcast: {

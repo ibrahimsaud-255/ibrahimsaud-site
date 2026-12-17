@@ -50,6 +50,7 @@ export default function Nav({ sticky = true }: { sticky?: boolean }) {
         {navItems.map((it) => <a key={it.label} href={it.href} onClick={() => setOpen(false)}>{it.label}</a>)}
         <a href="/account/" onClick={() => setOpen(false)}>حسابي — حمّل آخر نسخة</a>
         <a href="/shop/" onClick={() => setOpen(false)}>المتجر</a>
+        <a href="/contact/" onClick={() => setOpen(false)}>تواصل معي</a>
         <a href={bookHref} target="_blank" rel="noopener" className="small">احجز مكالمة ٢٠ دقيقة</a>
       </nav>
     </header>

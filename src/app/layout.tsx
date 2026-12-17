@@ -74,7 +74,7 @@ const structuredData = {
       ],
       knowsLanguage: ["ar", "en"],
       sameAs: [
-        "https://www.tiktok.com/@ibrahimsaud",
+        "https://www.tiktok.com/@ibrahimsaud25",
         "https://www.youtube.com/@ibrahimsaud",
         "https://www.youtube.com/@Sa3Podcast",
       ],
