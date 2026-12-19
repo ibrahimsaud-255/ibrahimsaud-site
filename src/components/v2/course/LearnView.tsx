@@ -143,7 +143,6 @@ export default function LearnView() {
         </div>
         {!LOCAL && <button className="ln-out" onClick={logout}>خروج</button>}
       </header>
-      {course.preview && <p className="ln-preview">معاينة المالك: تشوف الدروس غير المنشورة كذلك.</p>}
       <div className="ln-grid">
         <Sidebar units={course.units} cur={cur} />
         <main className="ln-main">
