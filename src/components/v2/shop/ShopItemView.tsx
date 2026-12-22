@@ -12,6 +12,7 @@ import StickyBuy from "@/components/v2/shop/StickyBuy";
 import MoreToggle from "@/components/v2/shop/MoreToggle";
 import LangSelect from "@/components/v2/shop/LangSelect";
 import { PlatformCards } from "@/components/v2/shop/Platforms";
+import TikTokPixel from "@/components/v2/shop/TikTokPixel";
 import type { ShopItem } from "@/lib/shop";
 import { shopT } from "@/lib/shopUi";
 import { LANG_NAMES, langPath } from "@/lib/shopIntl";
@@ -61,6 +62,7 @@ export default function ShopItemView({ item: i, promo, idea }: { item: ShopItem;
   const foreign = !!i.lang && i.lang !== "ar";
   return (
     <Shell dir={T.dir} lang={i.lang}>
+      <TikTokPixel sku={i.sku} name={i.name} value={i.fallbackPrice} />
       {!foreign && <Nav sticky={false} />}
       <LocalNav name={i.name} buy={T.navBuy} links={[{ label: T.navOverview, href: "#top" }, { label: T.navInside, href: "#inside" }, ...(i.specs ? [{ label: T.navSpecs, href: "#specs" }] : []), { label: T.navFaq, href: "#faq" }]} />
       {/* data-more: على الجوال الأقسام .v2-shop-extra مطويّة خلف «التفاصيل» (MoreToggle) — الكمبيوتر كما هو */}

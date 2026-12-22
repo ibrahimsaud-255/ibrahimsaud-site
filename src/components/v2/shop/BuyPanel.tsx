@@ -7,6 +7,7 @@ import { shopCall, type ShopItem } from "@/lib/shop";
 import { money, shopT, usdApprox } from "@/lib/shopUi";
 import { waHref } from "@/lib/v2";
 import { geo, localApprox, urlCoupon, useLive } from "./ShopPrice";
+import { ttqContent, ttqTrack } from "@/lib/tiktokPixel";
 
 // «فاتورة باسم جهة» (جمعيّة/شركة/جهة حكوميّة تدفع أو تعوّض): اختياريّ ومطويّ — يُخزَّن على الطلب (bill_to)
 // ويظهر «فاتورة إلى» في الفاتورة، والمشتري جهة الاتّصال. يُعدَّل بعد الشراء من صفحة الفاتورة.
@@ -45,6 +46,7 @@ export default function BuyPanel({ item }: { item: ShopItem }) {
     e.preventDefault();
     if (busy || !check()) return;
     setBusy(true);
+    ttqTrack("InitiateCheckout", ttqContent(item.sku, item.name, price));
     // صفحة الشكر (عودة تلر) تعرض لغة المشتري قبل ما يوصل الطلب
     try { if (foreign) localStorage.setItem("shop-lang", item.lang!); else localStorage.removeItem("shop-lang"); } catch { /* تخزين مقفل */ }
     const code = coupon?.code || urlCoupon();

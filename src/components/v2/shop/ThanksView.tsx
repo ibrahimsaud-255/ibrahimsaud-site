@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { fmtSize, shopCall, itemBySlug, shopItems } from "@/lib/shop";
 import { isShopLang, langOfSku, money, shopT, type ShopLang, type ShopT } from "@/lib/shopUi";
 import { PlatformLogo, fileKey } from "./Platforms";
+import { ttqPurchase } from "@/lib/tiktokPixel";
 import { waHref } from "@/lib/v2";
 
 type FileView = { id: string; name: string; size: number; used: number; max: number };
@@ -119,6 +120,12 @@ function ThanksInner({ T, lang, onLang }: { T: ShopT; lang: ShopLang; onLang: (l
     const id = setTimeout(() => { setChecks((c) => c + 1); load(); }, 3000);
     return () => clearTimeout(id);
   }, [order, checks, load]);
+
+  // بكسل تيك توك: شراء مكتمل (مرّة لكلّ طلب) — لا للعرض التجريبيّ ولا لاشتراك الجمعيّات
+  useEffect(() => {
+    if (q?.demo || !order || order.status !== "paid" || order.sku.startsWith("charity-")) return;
+    ttqPurchase(order.id, order.sku, order.title, order.amount, order.paidAt);
+  }, [order, q]);
 
   // بلا رابط (أو رابط خربان): استرجاع الطلب بالإيميل — المشتري ما يضيع طلبه أبداً
   if (q && !q.demo && (!q.o || !q.t)) return <Recover T={T} lang={lang} />;
