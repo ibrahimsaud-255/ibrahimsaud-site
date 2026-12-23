@@ -56,6 +56,21 @@ const P = {
   none: () => `<div class="w pg"><h1>الصفحة غير موجودة</h1><p class="in">ربما تغيّر رابطها.</p><a class="btn" href="#/">الرئيسية</a></div>`,
 };
 const form = (x, msg) => `<form novalidate>${x}<label>الاسم<input name="name" required maxlength="120" autocomplete="name"></label><label>الجوال<input name="phone" required inputmode="tel" dir="ltr" maxlength="20" autocomplete="tel" style="text-align:right"></label><label>${msg ? 'الرسالة' : 'ملاحظة (اختياري)'}<textarea name="message" maxlength="2000"${msg ? ' required' : ''}></textarea></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn">إرسال</button><p class="msg" role="status"></p></form>`;
+/* مدّ الكلمات (ـــ) في العناوين الكبيرة: موضع واحد مناسب في الكلمة، والقارئ الآلي يقرأ النص الأصلي */
+const JN = 'بتثجحخسشصضطظعغفقكلمنهيئ', stretch = (w, n) => {
+  const m = w.match(/^([وفبك]?ال|لل)?(.*)$/), a = m[1] || '', L = [...m[2]]; if (w.includes('ـ') || L.length < 3 || /[^\u0621-\u064a]/.test(m[2])) return w;
+  let at = -1, best = 0; for (let i = 0; i < L.length - 1; i++) { const c = L[i], x = L[i + 1], z = i === L.length - 2; if (!JN.includes(c) || x === 'ء' || (c === 'ل' && 'اأإآ'.includes(x))) continue;
+    const v = 'سشصض'.includes(c) && !z ? 4 : z && 'ةهدذ'.includes(x) ? 5 : 'اأإآ'.includes(x) ? 5 : z ? 4 : 'رزو'.includes(x) ? 3 : 1; if (v >= best) { best = v; at = i; } }
+  return best < 3 ? w : a + L.slice(0, at + 1).join('') + 'ـ'.repeat(n) + L.slice(at + 1).join('');
+};
+function stretchHeads(root) {
+  root.querySelectorAll('h1,h2,.pr h3,.vals li').forEach(h => {
+    if (h.closest('.art') || h.dataset.k) return; h.dataset.k = 1; const full = h.textContent.replace(/ـ/g, ''), big = !h.matches('h3'), n = big ? 3 : 2;
+    const tw = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+    nodes.forEach(t => { const w = t.data.split(' '); let left = w.length > 4 ? 2 : 1; for (let i = w.length - 1; i >= 0 && left; i--) { const s = stretch(w[i], n); if (s !== w[i]) { w[i] = s; left--; i--; } } t.data = w.join(' '); });
+    if (h.textContent !== full && h.tagName !== 'LI') h.setAttribute('aria-label', full.trim());
+  });
+}
 /* توازن الشعارات: نقصّ الفراغ حول كل شعار ثم نعطي الجميع مساحة بصرية متساوية */
 function evenLogos() {
   document.querySelectorAll('.pts img').forEach(im => {
@@ -80,7 +95,7 @@ function route(first) {
   const [, pg = '', id] = location.hash.split('/'), k = pg || 'home', fn = Object.hasOwn(P, k) && k !== 'none' ? P[k] : P.none; let a; try { a = id && decodeURIComponent(id); } catch { a = id; } $('#main').innerHTML = fn(a);
   document.querySelectorAll('nav a').forEach(x => x.getAttribute('href') === '#/' + pg ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); $('nav').classList.remove('on'); $('.burger').setAttribute('aria-expanded', 'false');
   const h = $('#main h1'); document.title = (k === 'home' || !h ? '' : h.textContent + '، ') + 'جمعية وثبة لتنمية الشباب والنشء'; if (!first) { scrollTo({ top: 0, behavior: 'instant' }); $('#main').focus({ preventScroll: true }); }
-  evenLogos(); const f = $('#main form'); if (f) { f.addEventListener('submit', send); const s = f.elements.kind, sync = () => f.querySelectorAll('[data-k]').forEach(x => x.hidden = x.dataset.k !== s.value); f.querySelectorAll('[data-k]').forEach(x => x.style.display = ''); if (s.tagName === 'SELECT') { s.onchange = sync; sync(); } }
+  stretchHeads($('main')); evenLogos(); const f = $('#main form'); if (f) { f.addEventListener('submit', send); const s = f.elements.kind, sync = () => f.querySelectorAll('[data-k]').forEach(x => x.hidden = x.dataset.k !== s.value); f.querySelectorAll('[data-k]').forEach(x => x.style.display = ''); if (s.tagName === 'SELECT') { s.onchange = sync; sync(); } }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-yt]'); if (b) { const d = document.createElement('dialog'); d.setAttribute('aria-label', b.dataset.t); d.innerHTML = `<div class="bar"><b>${esc(b.dataset.t)}</b><button type="button">إغلاق</button></div><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.yt)}?autoplay=1&rel=0" title="${esc(b.dataset.t)}" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>`; $('#layer').append(d); d.querySelector('button').onclick = () => d.close(); d.onclose = () => d.remove(); d.onclick = x => { if (x.target === d) d.close(); }; d.showModal(); }
@@ -93,6 +108,6 @@ function foot() {
 }
 (async () => {
   const get = async u => { const r = await fetch(u); if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) throw 0; return r.json(); };
-  C = await get('content.json?v=mxzzh58p'); try { if (!window.WT_PREVIEW) { const d = await get('/api/public'); if (d.settings) { C = { ...C, ...d, settings: { ...C.settings, ...d.settings }, assembly: d.board && d.board.length ? d.board : C.assembly }; LIVE = true; } } } catch {}
+  C = await get('content.json?v=mxzzygro'); try { if (!window.WT_PREVIEW) { const d = await get('/api/public'); if (d.settings) { C = { ...C, ...d, settings: { ...C.settings, ...d.settings }, assembly: d.board && d.board.length ? d.board : C.assembly }; LIVE = true; } } } catch {}
   C.news.sort((a, b) => a.date < b.date ? 1 : -1); C.programs.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0)); foot(); route(true); addEventListener('hashchange', () => route());
 })();
