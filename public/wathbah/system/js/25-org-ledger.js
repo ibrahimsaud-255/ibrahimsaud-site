@@ -800,7 +800,7 @@ async function acReopen(y) {
 }
 
 /* ═════════ الطباعة بهوية الجمعية ═════════ */
-function acPrintDoc(title, inner) {
+function acPrintDoc(title, inner, sigs) {
   rPrintHTML(`<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc(title)}</title><base href="${location.href.replace(/[^/]*$/, '')}"><style>${CONFIG.printFonts || ''}
   @page{size:A4;margin:14mm}body{font-family:${CONFIG.printFontFamily || 'Tahoma'},Tahoma,sans-serif;color:#1D1D1F;font-size:12.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #652F68;padding-bottom:10px;margin-bottom:14px}.hd img{height:48px}.hd h1{margin:0;font-size:20px}
@@ -808,7 +808,7 @@ function acPrintDoc(title, inner) {
   button,select,input[type=checkbox],.r-chip,.r-badge{display:none!important}.r-sub{color:#5d7378;font-size:11px}.r-card-h h3,h3{font-size:15px;margin:6px 0 10px}
   .sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px;text-align:center}.sigs div{border-top:1px solid #9fb6ba;padding-top:6px}.ft{margin-top:24px;font-size:10.5px;color:#5d7378;border-top:1px dashed #E5E5EA;padding-top:6px}</style></head><body>
   <div class="hd"><img src="${esc(CONFIG.brandLogo)}" alt=""><h1>${esc(title)}</h1></div>${inner}
-  <div class="sigs"><div>أعدّه (المحاسب)</div><div>راجعه (${esc(TERMS.finHead || 'مدير الشؤون المالية')})</div><div>اعتمده (${esc(TERMS.head)})</div></div>
+  ${sigs !== undefined ? sigs : `<div class="sigs"><div>أعدّه (المحاسب)</div><div>راجعه (${esc(TERMS.finHead || 'مدير الشؤون المالية')})</div><div>اعتمده (${esc(TERMS.head)})</div></div>`}
   <div class="ft">${esc(CONFIG.companyName)} — ترخيص ${esc(CONFIG.license || '')} — طُبع ${new Date().toLocaleString('ar-u-ca-gregory-nu-latn')}</div></body></html>`);
 }
 function acPrintBox(id, title) { const el = document.getElementById(id); if (el) acPrintDoc(title, el.innerHTML); }

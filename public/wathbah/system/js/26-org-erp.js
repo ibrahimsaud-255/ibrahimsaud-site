@@ -151,7 +151,7 @@ const benName = id => ((ERP.rows.beneficiaries || []).find(b => b.id === id) || 
 const volName = id => ((ERP.rows.volunteers || []).find(b => b.id === id) || {}).name || '—';
 const volHours = id => (ERP.rows.volunteer_hours || []).filter(h => h.volunteer_id === id && h.status === 'approved').reduce((s, h) => s + Number(h.hours || 0), 0);
 const donorName = id => ((ERP.rows.donors || []).find(d => d.id === id) || {}).name || '—';
-const meetTitle = id => { const m = (ERP.rows.meetings || []).find(x => x.id === id); return m ? MEET_BODY[m.body] + ' ' + (m.number || '') + ' (' + (m.date || '') + ')' : '—'; };
+const meetTitle = id => { const m = (ERP.rows.meetings || []).find(x => x.id === id); return m ? m.title || MEET_BODY[m.body] + ' ' + (m.number || '') + ' (' + (m.date || '') + ')' : '—'; };
 const mailNo = r => r.own_ref || (r.direction === 'in' ? 'و' : 'ص') + '-' + String(r.date || '').slice(0, 4) + '-' + String(r.number || 0).padStart(4, '0');
 const attPct = r => { const a = r.attendance || []; if (!a.length) return '—'; const p = a.filter(x => x.p).length; return Math.round(p / a.length * 100) + '% <span class="r-sub">(' + p + '/' + a.length + ')</span>'; };
 function expiryChip(d) { if (!d) return '—'; const left = daysBetween(today(), d) - 1; return left < 0 ? `<span class="r-badge" style="--c:#ef4444">منتهية ${fmtD(d)}</span>` : left <= 60 ? `<span class="r-badge" style="--c:#f59e0b">${fmtD(d)} — بعد ${left} يوماً</span>` : fmtD(d); }
@@ -247,7 +247,7 @@ function erpView(t, id) {
   const show = f => { const v = r[f[0]], ty = f[2]; if (v == null || v === '' || (Array.isArray(v) && !v.length)) return ''; let h;
     if (ty === 'bool') h = v ? 'نعم' : 'لا'; else if (ty === 'select') h = esc(f[3][v] || v); else if (ty === 'member') h = esc(memName(v)); else if (ty === 'program') h = esc(programName(v)); else if (ty === 'dept') h = esc((DEPTS[v] || {}).name || v);
     else if (ty === 'donor') h = esc(donorName(v)); else if (ty === 'expcat') h = esc(finCat(v).name); else if (ty === 'ref') { const R = ERP_T[f[3]], x = (ERP.rows[f[3]] || []).find(z => z.id === v); h = x ? esc(typeof R.title === 'function' ? R.title(x) : x[R.title]) : '—'; }
-    else if (ty === 'date') h = fmtD(v); else if (ty === 'money') h = sar(v) + ' ر.س'; else if (ty === 'url') h = linkChip({ url: v, title: 'فتح' }); else if (ty === 'list-obj') h = `<table class="r-table r-fs"><tbody>${v.map(o => `<tr>${f[3].map(c => `<td>${/^https?:/.test(o[c[0]] || '') ? linkChip({ url: o[c[0]], title: 'رابط' }) : esc(o[c[0]] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    else if (ty === 'date') h = fmtD(v); else if (ty === 'money') h = sar(v) + ' ر.س'; else if (ty === 'url') h = linkChip({ url: v, title: 'فتح' }); else if (ty === 'list-obj') h = `<table class="r-table r-fs"><tbody>${v.map(o => `<tr>${f[3].map(c => `<td>${/^(https?:|\/files\/|\/media\/)/.test(o[c[0]] || '') ? linkChip({ url: o[c[0]], title: 'فتح' }) : esc(o[c[0]] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
     else h = esc(v).replace(/\n/g, '<br>');
     return `<dt>${f[1]}</dt><dd>${h}</dd>`; };
   const flow = (T.flow ? T.flow(r) : []).map((a, i) => `<button class="btn ${a.ghost ? 'btn-ghost' : 'btn-gold'}" onclick="erpMove('${t}','${id}',${i})">${a.label}</button>`).join('');
@@ -403,11 +403,12 @@ function prPrintPO(id) {
 /* ═════════ الحوكمة ═════════ */
 function meetPrint(id) {
   const m = ERP.rows.meetings.find(x => x.id === id), decs = (ERP.rows.decisions || []).filter(d => d.meeting_id === id);
-  acPrintDoc((m.status === 'planned' ? 'دعوة اجتماع ' : 'محضر اجتماع ') + MEET_BODY[m.body] + ' رقم ' + (m.number || ''), `<p><b>التاريخ:</b> ${fmtD(m.date)} · <b>المكان:</b> ${esc(m.location || '')}</p>
-    <h3>جدول الأعمال</h3><p style="white-space:pre-line">${esc(m.agenda || '')}</p>
-    ${(m.attendees || []).length ? `<h3>الحضور</h3><table><thead><tr><th>الاسم</th><th>الصفة</th><th>الحضور</th><th>التوقيع</th></tr></thead><tbody>${m.attendees.map(a => `<tr><td>${esc(a.name)}</td><td>${esc(a.role)}</td><td>${esc(a.present || '')}</td><td></td></tr>`).join('')}</tbody></table>` : ''}
-    ${decs.length ? `<h3>القرارات</h3><table><thead><tr><th>الرقم</th><th>القرار</th><th>المسؤول</th><th>الموعد</th></tr></thead><tbody>${decs.map(d => `<tr><td>${esc(d.number || '')}</td><td>${esc(d.text)}</td><td>${esc(memName(d.owner))}</td><td>${fmtD(d.due)}</td></tr>`).join('')}</tbody></table>` : ''}
-    ${m.status !== 'planned' ? `<p>النصاب: ${m.quorum ? 'مكتمل' : 'غير مكتمل'}</p>` : ''}`);
+  const s = m.minutes_signed, chair = (ERP.rows.assembly_members || []).find(a => a.role === 'رئيس مجلس الإدارة') || {}, T = (h, r) => `<table><thead><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x => `<tr>${x.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  acPrintDoc((m.status === 'planned' ? 'دعوة: ' : 'محضر: ') + (m.title || 'اجتماع ' + MEET_BODY[m.body] + ' ' + (m.number || '')), `${T(['الجهة', 'الرقم', 'التاريخ', 'الساعة', 'المكان', 'النصاب'], [[MEET_BODY[m.body], esc(m.ref || m.number || ''), fmtD(m.date) + '<br>' + wtHijri(m.date), esc(m.time || ''), esc(m.location || ''), m.status === 'planned' ? '' : (m.attendees || []).length ? (m.quorum ? 'مكتمل' : 'غير مكتمل') : 'لم يُحتسب']])}
+    <h3>جدول الأعمال</h3><p style="white-space:pre-line">${esc(m.agenda || 'لا توجد بنود')}</p>
+    ${(m.attendees || []).length ? '<h3>الحضور</h3>' + T(['الاسم', 'الصفة', 'الحضور'], m.attendees.map(a => [esc(a.name), esc(a.role), esc(a.present || '')])) : ''}
+    ${decs.length ? '<h3>القرارات</h3>' + T(['الرقم', 'القرار', 'مع / ضد / ممتنع', 'المسؤول', 'الموعد'], decs.map(d => [esc(d.number || ''), esc(d.text), [d.yes, d.no, d.abstain].some(x => x != null && x !== '') ? [d.yes, d.no, d.abstain].map(x => +x || 0).join(' / ') : '', esc(memName(d.owner)), fmtD(d.due)])) : ''}
+    ${m.minutes ? `<h3>نص المحضر</h3><p style="white-space:pre-line">${esc(m.minutes)}</p>` : ''}`, m.status === 'planned' ? '' : `<div class="sigs"><div>رئيس الاجتماع<br><b>${esc(s ? s.name : chair.name || '')}</b>${s && s.sig ? `<br><img src="${esc(s.sig)}" alt="" style="height:60px">` : ''}${s ? '<br>' + fmtD(s.at) : ''}</div><div>أمين المجلس</div><div>ختم الجمعية</div></div>`);
 }
 /* تقويم الالتزامات: يُعبّأ تلقائياً من مواعيد اللوائح أول مرة، والإنجاز يولّد الموعد القادم للالتزامات الدورية */
 async function erpSeedCompliance() {

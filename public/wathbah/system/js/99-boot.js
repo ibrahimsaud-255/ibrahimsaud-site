@@ -34,7 +34,7 @@ if(typeof renderOrgFile==='function'){Object.assign(RENDER,{orgfile:renderOrgFil
 ;
 
 /* ⤶ 02-shell.js · سطر الأصل 1002 */
-RENDER.control=renderControl;
+RENDER.control=renderControl;Object.assign(RENDER,BOD_RENDER);
 const NAV=[{id:'home',name:'الرئيسية',icon:'home'},{id:'desktop',name:'المكتب',icon:'layout-grid'},...APPS,{id:'team',name:'الفريق',icon:'users'}];
 ;
 

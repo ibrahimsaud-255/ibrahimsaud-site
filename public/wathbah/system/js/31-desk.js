@@ -28,9 +28,9 @@ const DK_ICON_V = 'v=2';
 function dkLook() { const d = (S.settings && S.settings.desk) || {}; return { look: DK_LOOKS[d.look] ? d.look : 'default', tint: DK_TINTS[d.tint] ? d.tint : 'blue' }; }
 function appIcon(a, look, tint) {
   const L = dkLook(), lk = look || L.look, tn = tint || L.tint;
-  if (!DK_ART.has(a.id)) { const [c1, c2] = String(a.c || '#652F68,#43204A').split(','); return `<span class="lp-ic r-ic" style="--c1:${c1};--c2:${c2 || c1}"><i data-lucide="${a.icon}"></i></span>`; }
+  if (!DK_ART.has(a.art || a.id)) { const [c1, c2] = String(a.c || '#652F68,#43204A').split(','); return `<span class="lp-ic r-ic" style="--c1:${c1};--c2:${c2 || c1}"><i data-lucide="${a.icon}"></i></span>`; }
   const dir = lk === 'tinted' ? 'tint-' + tn : lk;
-  return `<span class="lp-ic ai ai-img${lk === 'clear' ? ' ai-clear' : ''}"><img src="./assets/apps/${dir}/${a.id}.webp?${DK_ICON_V}" alt="" draggable="false" decoding="async"></span>`;
+  return `<span class="lp-ic ai ai-img${lk === 'clear' ? ' ai-clear' : ''}"><img src="./assets/apps/${dir}/${a.art || a.id}.webp?${DK_ICON_V}" alt="" draggable="false" decoding="async"></span>`;
 }
 /* يستبدل lpTile في 20-org-core — شبكة التطبيقات في أيّ شاشة تأخذ الأيقونات نفسها */
 function lpTile(a) {
@@ -58,11 +58,11 @@ function dkCzTint(n) { document.querySelectorAll('.dk-tc').forEach(b => b.classL
 /* ═════════ التخطيط: ما في الشبكة وما في الـDock وما المخفيّ ═════════ */
 function dkApps() { return RUSO_APPS.filter(a => a.id === 'home').concat(looseLaunch(), DK_EXTRA); }
 /* على الجوال يُفتح النظام على المكتب مباشرة (لا شريط سفليّ — التطبيقات هي التنقّل) */
-function dkLanding() { try { return matchMedia('(max-width:820px)').matches ? 'desktop' : 'home'; } catch (e) { return 'home'; } }
+function dkLanding() { if (isPortalOnly()) return 'home'; try { return matchMedia('(max-width:820px)').matches ? 'desktop' : 'home'; } catch (e) { return 'home'; } }
 function dkLayout() {
   const all = dkApps(), byId = Object.fromEntries(all.map(a => [a.id, a])), st = (S.settings && S.settings.desk) || {};
   const hidden = (st.hidden || []).filter(id => byId[id]);
-  const dockSrc = Array.isArray(st.dock) ? st.dock : DK_DOCK_DEF;
+  const dockSrc = Array.isArray(st.dock) ? st.dock : isPortalOnly() ? BOD_DOCK : DK_DOCK_DEF;
   const dock = dockSrc.filter(id => byId[id] && !hidden.includes(id)).slice(0, DK_DOCK_MAX);
   const taken = new Set(dock.concat(hidden));
   const grid = (st.order || DK_ORDER_DEF).filter(id => byId[id] && !taken.has(id));

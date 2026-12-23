@@ -6,8 +6,8 @@ NV_GROUPS.splice(0, NV_GROUPS.length, ['', ['home', 'desktop']], ['العمل ا
 DK_DOCK_DEF.splice(0, 9, 'tasks', 'mail', 'calendar', 'plan'); DK_ORDER_DEF.splice(0, 40, 'home', 'donors', 'governance', 'site', 'inbox', 'team', 'control', '_wall');
 /* بيانات الجمعية تُفتح من لوحة التحكم فلا تتكرر كتطبيق */
 const WT_NOAPP = ['orgfile'];
-function appVisible(a) { return !WT_NOAPP.includes(a.id) && featOn(a.id) && (!a.app || can(a.app)); }
-if (typeof goBase === 'undefined') { window.goBase = go; go = function (v) { const a = RUSO_APPS.find(x => x.id === v); goBase(a && !['home', 'orgfile'].includes(v) && !appVisible(a) ? 'home' : v); }; }
+function appVisible(a) { if (a.portal) return isPortal() && (!a.on || a.on()); if (isPortalOnly()) return a.id === 'home'; return !WT_NOAPP.includes(a.id) && featOn(a.id) && (!a.app || can(a.app)); }
+if (typeof goBase === 'undefined') { window.goBase = go; go = function (v) { const a = RUSO_APPS.find(x => x.id === v); if (isPortalOnly() && !['home', 'desktop'].includes(v) && !(a && appVisible(a))) v = v === 'settings' ? 'bme' : 'home'; goBase(a && !['home', 'orgfile'].includes(v) && !appVisible(a) ? 'home' : v); }; }
 
 function saasBar() {} function saasStatus() { return { state: 'active', days: 999 }; } async function saasCheckReturn() {} function saasShowSignup() {}
 function saasPrice() { return ''; }
@@ -16,12 +16,12 @@ async function enterApp(user) {
   if (USER && user && USER.id === user.id) return; USER = user; lmsg('جارٍ الدخول');
   try {
     const { data: m, error } = await sb.from('members').select('*').eq('id', user.member_id).maybeSingle(); if (error) throw error; if (!m) throw new Error('حسابك غير مضاف في الفريق');
-    ME = m; await saasReloadOrg(); await loadCloud(); migrateData(); saasApplyProfile(SAAS_ORG); CONFIG.brandLogo = './assets/logo.png'; save(); await loadOrg(); await featLoad();
+    ME = m; await saasReloadOrg(); await loadCloud(); migrateData(); saasApplyProfile(SAAS_ORG); CONFIG.brandLogo = './assets/logo.png'; save(); await loadOrg(); await featLoad(); await bodSetLoad();
   } catch (e) { USER = null; lerr(e.message || String(e)); lmsg(''); return; }
   lmsg(''); showShell();
 }
 async function bootstrap() {
-  const q = new URLSearchParams(location.search); if (q.get('demo') || window.WT_DEMO_ONLY) { await enterRusoDemo(); await featLoad(); renderNav(); go(dkLanding()); return; }
+  const q = new URLSearchParams(location.search); if (q.get('demo') || window.WT_DEMO_ONLY) { const o = demoDB(); if (o && !(o.members || []).some(m => m.assembly_id)) localStorage.removeItem(DEMO_KEY); /* نسخة تجريبية أقدم من بوابة المجلس */ await enterRusoDemo(); await featLoad(); await bodSetLoad(); renderNav(); go(dkLanding()); return; }
   if (q.get('token')) { RECOVERY_MODE = true; showReset(); return; }
   const { data } = await sb.auth.getSession(); if (data && data.session) await enterApp(data.session.user); else { const e = document.getElementById('em'); if (e) e.focus(); }
 }
@@ -38,7 +38,7 @@ async function renderHome() {
   const [tasks, mails, dons, subs, acts, kp, evs] = await Promise.all([L('org_tasks', can('tasks') && featOn('tasks')), L('correspondence', can('mail') && featOn('mail')), L('donors', can('donors') && featOn('donors')), L('submissions', can('inbox') && featOn('inbox')), L('activities', can('plan') && featOn('plan')), L('kpis', can('plan') && featOn('plan:kpis')), L('org_events', featOn('calendar'))]);
   const now = today(), h = new Date().getHours(), open = tasks.filter(t => t.status !== 'done' && !t.archived), mine = open.filter(t => t.assignee === ME.id || (t.members || []).includes(ME.id)).sort((a, b) => (a.due_date || '9').localeCompare(b.due_date || '9'));
   const need = []; const add = (i, t, s, g) => need.push({ i, t, s, g });
-  if (isAdmin()) mails.filter(m => m.status === 'pending').forEach(m => add('pen-line', 'توقيع خطاب: ' + m.subject, m.party, `wtOpen('mail','correspondence','${m.id}')`));
+  if (isAdmin()) mails.filter(m => m.status === 'pending' && (!m.signer || m.signer === ME.id)).forEach(m => add('pen-line', 'توقيع خطاب: ' + m.subject, m.party, `wtOpen('mail','correspondence','${m.id}')`));
   mails.filter(m => m.direction === 'in' && m.status === 'open' && (m.assigned_to === ME.id || isAdmin())).forEach(m => add('mail-open', 'خطاب وارد: ' + m.subject, m.party, `wtOpen('mail','correspondence','${m.id}')`));
   if (isManager()) open.filter(t => t.status === 'review' && (isAdmin() || t.dept === ME.dept)).forEach(t => add('eye', 'مراجعة مهمة: ' + t.title, memberName(t.assignee), "go('tasks')"));
   dons.filter(d => d.next_at && d.next_at <= now && d.stage !== 'closed' && (isAdmin() || d.owner === ME.id)).forEach(d => add('phone-call', 'متابعة ' + d.name, d.next_step || '', `wtOpen('donors','donors','${d.id}')`));
