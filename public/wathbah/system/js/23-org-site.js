@@ -250,14 +250,19 @@ async function inboxSubscribers() {
 
 /* ═════════ الفريق والصلاحيات ═════════ */
 /* JOB_TITLES — من CONFIG.org.jobTitles (انظر 20-org-core.js) */
+/* تطبيقات القسم الظاهرة: أيقونة واسم */
+function teamApps(k) {
+  const L = (DEPT_APPS[k] || []).map(id => RUSO_APPS.find(a => a.id === id && (k === 'board' || !a.portal) && (typeof featOn !== 'function' || featOn(id)))).filter(Boolean);
+  return L.length ? `<div class="tm-apps">${L.map(a => `<span>${appIcon(a)}${esc(a.short || a.name)}</span>`).join('')}</div>` : '';
+}
 async function renderTeam() {
   document.getElementById('main').innerHTML = `<div class="r-page"><div class="r-skel"></div></div>`;
   await loadOrg();
   const by = k => ORG.members.filter(m => m.dept === k);
   document.getElementById('main').innerHTML = `<div class="r-page">
-    <div class="page-head"><div><h1>الفريق والصلاحيات</h1><p class="r-sub" style="margin:4px 0 0">أضف بريد الموظف هنا، ثم أنشئ له رابط تفعيل من لوحة التحكم، حسابات الدخول وتظهر له تطبيقات قسمه فقط.</p></div><button class="btn btn-gold" onclick="memberModal()"><i data-lucide="user-plus"></i> إضافة موظف</button></div>
-    <div class="r-org">${Object.entries(DEPTS).map(([k, d]) => `<div class="card r-card"><div class="r-card-h"><h3><span class="r-dot" style="background:${d.color}"></span>${d.name}</h3><span class="r-sub">${(DEPT_APPS[k] || []).map(a => APP_LABELS[a]).join('، ')}</span></div>
-      ${by(k).map(m => `<button class="r-member${m.active === false ? ' off' : ''}" onclick="memberModal('${m.id}')">${avatar(m, 38)}<span><b>${esc(m.name)}</b><small>${esc(m.title)} · ${ROLES[m.role]}</small><small dir="ltr" style="text-align:right">${esc(m.email)}</small></span>${m.user_id || RUSO_DEMO ? '<span class="r-chip" style="--c:#22c55e">فعّال</span>' : '<span class="r-chip" style="--c:#f59e0b">بانتظار التسجيل</span>'}${m.role !== 'admin' && isCustomApps(m) ? '<span class="r-chip" style="--c:#7B5EA7">صلاحيات مخصصة</span>' : ''}</button>`).join('') || '<p class="r-sub">لا موظفين بعد.</p>'}</div>`).join('')}</div>
+    <div class="page-head"><div><h1>الفريق والصلاحيات</h1><p class="r-sub" style="margin:4px 0 0">أضف بريد الموظف هنا، ثم أنشئ له رابط التفعيل من لوحة التحكم. كل موظف يرى تطبيقات قسمه فقط.</p></div><button class="btn btn-gold" onclick="memberModal()"><i data-lucide="user-plus"></i> إضافة موظف</button></div>
+    <div class="r-org">${Object.entries(DEPTS).map(([k, d]) => `<div class="card r-card"><div class="r-card-h"><h3><span class="r-dot" style="background:${d.color}"></span>${d.name}</h3><span class="tm-n">${by(k).length || ''}</span></div>
+      ${teamApps(k)}<div class="tm-list">${by(k).map(m => `<button class="r-member${m.active === false ? ' off' : ''}" onclick="memberModal('${m.id}')">${avatar(m, 38)}<span><b>${esc(m.name)}</b><small>${esc(m.title)} · ${ROLES[m.role]}</small><small dir="ltr" style="text-align:right">${esc(m.email)}</small></span>${m.user_id || RUSO_DEMO ? '<span class="r-chip" style="--c:#22c55e">فعّال</span>' : '<span class="r-chip" style="--c:#f59e0b">بانتظار التسجيل</span>'}${m.role !== 'admin' && isCustomApps(m) ? '<span class="r-chip" style="--c:#7B5EA7">صلاحيات مخصصة</span>' : ''}</button>`).join('') || '<p class="r-sub">لا موظفين بعد.</p>'}</div></div>`).join('')}</div>
     <div class="card r-card r-login-link"><h3><i data-lucide="link"></i> رابط دخول الموظفين</h3><div class="r-row"><code dir="ltr">${esc(location.origin + location.pathname)}</code><button class="btn btn-ghost btn-sm" onclick="navigator.clipboard.writeText('${esc(location.origin + location.pathname)}');rToast('تم النسخ')">نسخ</button></div></div></div>`;
   refreshIcons();
 }

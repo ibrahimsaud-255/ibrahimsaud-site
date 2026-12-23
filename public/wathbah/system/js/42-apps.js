@@ -36,7 +36,32 @@ ERP_DASH.plan = () => {
   <div class="card r-card"><div class="r-card-h"><h3>القادمة</h3></div>${soon.map(act).join('') || '<p class="r-sub">لا أنشطة قادمة.</p>'}</div></div>
   <div class="card r-card"><div class="r-card-h"><h3>إنجاز كل هدف</h3></div>${(R.objectives || []).map(o => `<div class="r-dept-row"><div class="r-dept-n">${esc(o.title)}</div>${wtPct(avg(I.filter(i => i.objective_id === o.id)))}</div>`).join('') || '<p class="r-sub">لا أهداف بعد.</p>'}</div>`;
 };
-function wtKpis(K) { return K.length ? `<div class="wt-kp">${K.map(k => { const l = kpLast(k), p = l && +k.target ? Math.min(100, Math.round(l.v / k.target * 100)) : 0; return `<button onclick="wtOpen('plan','kpis','${k.id}')"><span>${esc(k.title)}</span><b>${l ? esc(l.v) + kpU(k) : 'بلا قراءة'}</b><small>المستهدف ${k.target == null ? 'غير محدد' : esc(k.target) + kpU(k)}</small><i><u style="width:${p}%"></u></i></button>`; }).join('')}</div>` : '<p class="r-sub">اختر 5 إلى 8 مؤشرات من قائمة المؤشرات وفعّل «يظهر في الرئيسية».</p>'; }
+/* بطاقة المؤشر: أيقونة الموضوع داخل حلقة الإنجاز، رقم كبير، حالة واضحة، والمتبقي، ومسار القراءات */
+const KP_IC = [[/مستفيد|مشارك|حضور|أعضاء/, 'users'], [/ساع|وقت/, 'clock'], [/شراك|شريك|اتفاق/, 'handshake'], [/تطوع/, 'heart-handshake'], [/مال|إيراد|دخل|تمويل|ميزان|تبرع|منح|مصروف/, 'wallet'], [/متابع|إعلام|منصات|نشر|محتوى/, 'megaphone'], [/تدريب|تعليم|دورات|تأهيل/, 'graduation-cap'], [/موظف|كادر/, 'briefcase'], [/حوكمة|امتثال|شفافية|سياس/, 'shield-check'], [/خطة|إنجاز|مبادر/, 'target'], [/برنامج|برامج|فعالي|نشاط|أنشطة|نادي/, 'calendar-check']];
+const kpIcon = t => /رضا/.test(t) ? 'smile' : (KP_IC.find(x => x[0].test(t)) || [0, 'gauge'])[1];
+const kpTxt = (v, k) => (isNaN(v) || v === '' ? esc(v) : (+v).toLocaleString('en-US', { maximumFractionDigits: 2 })) + kpU(k), kpNum = (v, k) => `<bdi dir="ltr">${kpTxt(v, k)}</bdi>`;
+function kpState(k) {
+  const l = kpLast(k); if (!l) return { c: 'none', t: 'بلا قراءة', i: 'circle-dashed', p: null }; if (!+k.target) return { c: 'none', t: 'بلا مستهدف', i: 'circle-dashed', p: null };
+  const p = Math.round(l.v / k.target * 100); return p >= 100 ? { c: 'ok', t: 'تحقق', i: 'circle-check', p } : p >= 80 ? { c: 'ok', t: 'قريب من الهدف', i: 'trending-up', p } : p >= 50 ? { c: 'mid', t: 'في الطريق', i: 'clock-3', p } : { c: 'low', t: 'يحتاج متابعة', i: 'triangle-alert', p };
+}
+function kpSpark(k) {
+  const a = (k.readings || []).filter(x => x.v !== '' && x.v != null && !isNaN(x.v)).sort((x, y) => String(x.d).localeCompare(String(y.d))).slice(-12); if (a.length < 2) return '';
+  const V = a.map(x => +x.v), lo = Math.min(...V), hi = Math.max(...V), y = v => hi === lo ? 20 : 36 - (v - lo) / (hi - lo) * 32, x = i => i / (a.length - 1) * 200, P = V.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1));
+  const w = 200 / (a.length - 1), n = a.length - 1;
+  return `<span class="kp-sp"><svg viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="M0,40 L${P.join(' L')} L200,40 Z"/><polyline points="${P.join(' ')}"/>${a.map((r, i) => `<rect x="${(x(i) - w / 2).toFixed(1)}" y="0" width="${w.toFixed(1)}" height="40"><title>${esc(fmtD(r.d))}: ${kpTxt(r.v, k)}</title></rect>`).join('')}</svg><i style="top:${(y(V[n]) / 40 * 100).toFixed(1)}%"></i></span><span class="kp-dt" dir="ltr"><small dir="rtl">${esc(fmtD(a[0].d))}</small><small dir="rtl">${esc(fmtD(a[n].d))}</small></span>`;
+}
+function kpCard(k, ro) {
+  const l = kpLast(k), s = kpState(k), C = 2 * Math.PI * 27, a = (k.readings || []).filter(x => x.v !== '' && !isNaN(x.v)).sort((x, y) => String(x.d).localeCompare(String(y.d))), d = a.length > 1 ? a[a.length - 1].v - a[a.length - 2].v : 0, left = l && +k.target ? k.target - l.v : 0, T = ro ? 'div' : 'button';
+  return `<${T} class="kp ${s.c}"${ro ? '' : ` onclick="wtOpen('plan','kpis','${k.id}')"`}>
+    <span class="kp-h"><span class="kp-r"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27"/>${s.p > 0 ? `<circle class="v" cx="32" cy="32" r="27" stroke-dasharray="${(Math.min(100, s.p) / 100 * C).toFixed(1)} ${C.toFixed(1)}"/>` : ''}</svg><i data-lucide="${kpIcon(k.title || '')}"></i></span><span class="kp-n"><b>${esc(k.title)}</b><em><i data-lucide="${s.i}"></i>${s.t}</em></span></span>
+    <span class="kp-v"><strong>${l ? kpNum(l.v, k) : '—'}</strong><small>${k.target == null || k.target === '' ? 'لم يُحدد مستهدف' : `من ${kpNum(k.target, k)}`}</small></span>
+    ${l ? `<span class="kp-f">${s.p != null ? `<span>${left > 0 ? `باقي ${kpNum(left, k)}` : 'وصلنا للمستهدف'}</span>` : ''}${d ? `<span class="${d > 0 ? 'up' : 'dn'}"><i data-lucide="${d > 0 ? 'arrow-up' : 'arrow-down'}"></i>${d > 0 ? 'زاد' : 'نقص'} ${kpNum(Math.abs(d), k)}</span>` : ''}</span>${kpSpark(k)}` : `<span class="kp-f"><span>${ro ? 'لم تُسجّل قراءة بعد' : 'اضغط لتسجيل أول قراءة'}</span></span>`}</${T}>`;
+}
+function wtKpis(K, ro) {
+  if (!K.length) return '<p class="r-sub">اختر 5 إلى 8 مؤشرات من قائمة المؤشرات وفعّل «يظهر في الرئيسية».</p>';
+  const S = K.map(k => [k, kpState(k)]), R = S.filter(x => x[1].p != null).sort((a, b) => a[1].p - b[1].p), n = c => S.filter(x => x[1].c === c).length, w = R[0];
+  return `${R.length ? `<div class="kp-sum">${[['ok', 'circle-check', 'قريبة أو محققة'], ['mid', 'clock-3', 'في الطريق'], ['low', 'triangle-alert', 'تحتاج متابعة']].filter(x => n(x[0])).map(x => `<span class="${x[0]}"><i data-lucide="${x[1]}"></i><b>${n(x[0])}</b> ${x[2]}</span>`).join('')}${w[1].p < 80 ? `<span class="kp-w">الأبعد عن هدفه: <b>${esc(w[0].title)}</b> (${w[1].p}%)</span>` : ''}</div>` : ''}<div class="wt-kp n${K.length}">${K.map(k => kpCard(k, ro)).join('')}</div>`;
+}
 async function wtOpen(mod, tab, id) { ERP.tab = tab; ERP._mod = mod; ERP.q = ''; ERP.f = ''; CUR = mod; renderNav(); await renderErp(mod); if (id) erpView(tab, id); }
 
 /* ═════════ الداعمون ═════════ */
@@ -157,7 +182,7 @@ wtM('assets', 'الأصول', 'الأصول', 'armchair', '#9AA7B8,#56657A', 'fi
 const AD_ST = { new: EST('جديد', '#6C8EBF'), study: EST('دراسة الحالة', '#C97A08'), approved: EST('معتمد', '#8E4A92'), paid: EST('صُرف', '#2E9E5B'), rejected: EST('مرفوض', '#D14343') };
 wtT('aid_requests', 'طلبات المساعدة', 'طلب', 'life-buoy', [['name', 'المستفيد', 'text'], ['program_id2', 'برنامج المساعدة', 'ref', 'aid_programs'], ['phone', 'الجوال', 'phone'], ['need', 'الاحتياج', 'textarea'], ['amount', 'المبلغ', 'money'], ['date', 'التاريخ', 'date'], ['study', 'نتيجة الدراسة', 'textarea'], ['url', 'المستندات', 'url']], ['name', 'program_id2', 'amount', 'date'], { def: () => ({ date: today(), status: 'new' }), x: { status: ['status', AD_ST], filter: ['status', AD_ST], flow: r => r.status === 'new' ? [{ to: 'study', label: 'بدء الدراسة' }] : r.status === 'study' && isManager() ? [{ to: 'approved', label: 'اعتماد' }, { to: 'rejected', label: 'رفض', ghost: 1, ask: 'السبب:' }] : r.status === 'approved' ? [{ to: 'paid', label: 'تم الصرف' }] : [] } });
 ERP_T.aid_requests.cols.push(['الحالة', r => erpBadge(AD_ST, r.status)]);
-wtT('aid_programs', 'برامج المساعدة', 'برنامج مساعدة', 'package-heart', [['title', 'البرنامج', 'text'], ['budget', 'الميزانية', 'money'], ['criteria', 'شروط الاستحقاق', 'textarea']], ['title', 'budget']);
+wtT('aid_programs', 'برامج المساعدة', 'برنامج مساعدة', 'heart-handshake', [['title', 'البرنامج', 'text'], ['budget', 'الميزانية', 'money'], ['criteria', 'شروط الاستحقاق', 'textarea']], ['title', 'budget']);
 wtM('aid', 'المساعدات', 'المساعدات', 'life-buoy', '#F08A7A,#B8402A', 'beneficiaries', ['aid_requests', 'aid_programs']);
 wtT('mk_accounts', 'الحسابات', 'حساب', 'at-sign', [['title', 'الحساب', 'text'], ['platform', 'المنصة', 'text'], ['url', 'الرابط', 'url'], ['followers', 'المتابعون', 'num'], ['notes', 'ملاحظات', 'text']], ['title', 'platform', 'followers', 'url']);
 wtH('mk_posts', 'المنشورات', 'منشور', 'image', [['date', 'موعد النشر', 'date'], ['platform', 'المنصات', 'text'], ['body', 'النص', 'textarea'], ['url', 'التصميم أو الرابط', 'url'], ['owner', 'المسؤول', 'member']], ['date', 'platform', 'owner']);

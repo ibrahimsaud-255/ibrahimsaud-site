@@ -141,7 +141,7 @@ async function bodPerf() {
   const [O, I, V, K] = await Promise.all(['objectives', 'initiatives', 'activities', 'kpis'].map(t => RDB.list(t).catch(() => []))), avg = L => L.length ? Math.round(L.reduce((n, x) => n + (+x.progress || 0), 0) / L.length) : 0, late = V.filter(x => !['done', 'stopped'].includes(x.status) && x.end && x.end < today()).length;
   return `<div class="r-page bod">${bodHead('الخطة والإنجاز', 'ملخص للمجلس')}<div class="r-kpis">${kpi('target', avg(I) + '%', 'إنجاز المبادرات')}${kpi('flag', I.length, 'مبادرة')}${kpi('circle-check', V.filter(x => x.status === 'done').length + ' من ' + V.length, 'نشاط منجز')}${kpi('clock-alert', late, 'نشاط متأخر')}</div>
   ${bodCard('target', 'الأهداف', O.map(o => { const p = avg(I.filter(i => i.objective_id === o.id)); return `<div class="bod-obj"><b>${esc(o.title)}</b>${wtPct(p)}</div>`; }).join('') || '<p class="r-sub">لا أهداف مسجّلة.</p>')}
-  ${bodCard('gauge', 'المؤشرات', K.filter(k => k.home || (k.readings || []).length).slice(0, 12).map(k => { const r = (k.readings || []).slice(-1)[0]; return bodRow(esc(k.title), 'المستهدف ' + esc(k.target ?? '—') + (k.unit === 'pct' ? '%' : ''), `<b>${r ? esc(r.v) + (k.unit === 'pct' ? '%' : '') : 'بلا قراءة'}</b>`); }).join('') || '<p class="r-sub">لا قراءات بعد.</p>')}</div>`;
+  ${bodCard('gauge', 'المؤشرات', K.some(k => k.home || (k.readings || []).length) ? wtKpis(K.filter(k => k.home || (k.readings || []).length).slice(0, 12), 1) : '<p class="r-sub">لا قراءات بعد.</p>')}</div>`;
 }
 
 /* ═════════ الإفصاح السنوي ═════════ */

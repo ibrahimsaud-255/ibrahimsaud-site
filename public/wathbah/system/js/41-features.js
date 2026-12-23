@@ -42,11 +42,17 @@ async function featReset() {
   try { await RDB.upsertSetting('features', {}); FEAT.over = {}; featApply(); renderNav(); rTabbar(); ctlPaint(); rToast('رجعت الخصائص للاختيار الأول'); } catch (e) { rToast(e.message, 1); }
 }
 function featCount() { const all = FEAT_GROUPS.flatMap(g => g[1]).map(f => f[0]), n = all.filter(featOn).length, e = document.getElementById('ftCount'); if (e) e.textContent = `${n} ظاهرة · ${all.length - n} مخفية`; }
+const FT_G_IC = { 'العمل اليومي': 'sun', 'الخطة والمشاريع': 'map', 'الداعمون والموارد': 'hand-coins', 'المجلس والحوكمة': 'landmark', 'الموقع': 'globe', 'الموظفون': 'users', 'المال': 'wallet', 'المستفيدون والتطوع': 'heart-handshake', 'إضافات': 'layout-grid' };
+/* التطبيق بأيقونته نفسها في المكتب، والخاصية الفرعية بأيقونة صغيرة هادئة */
+function featIcon(id) {
+  if (id.includes(':')) return `<span class="ft-ic s"><i data-lucide="${(ERP_T[id.split(':')[1]] || {}).icon || 'circle'}"></i></span>`;
+  const a = RUSO_APPS.find(x => x.id === id) || (ERP_MODS[id] ? { id, icon: ERP_MODS[id].icon, c: ERP_MODS[id].c } : { id, icon: id === 'sitetools' ? 'wrench' : 'square', c: '#8E8E93,#636366' }); return `<span class="ft-ic">${appIcon(a)}</span>`;
+}
 function featHTML() {
-  const row = ([id, name, desc, , was]) => { const sub = id.includes(':'), p = id.split(':')[0]; return `<label class="ft-row${sub ? ' ft-sub' : ''}${sub && !featOn(p) ? ' off' : ''}"${sub ? ` data-p="${p}"` : ''} data-s="${esc(name + ' ' + desc)}"><span class="ft-t"><b>${name}</b><small>${desc}${was ? ` · <i>${was}</i>` : ''}</small></span><input type="checkbox" role="switch" class="ft-sw" ${(FEAT.over[id] === undefined ? FEAT_DEF[id] : FEAT.over[id]) ? 'checked' : ''} onchange="featSet('${id}',this.checked,this)" aria-label="إظهار ${name}"></label>`; };
+  const row = ([id, name, desc, , was]) => { const sub = id.includes(':'), p = id.split(':')[0]; return `<label class="ft-row${sub ? ' ft-sub' : ''}${sub && !featOn(p) ? ' off' : ''}"${sub ? ` data-p="${p}"` : ''} data-s="${esc(name + ' ' + desc)}">${featIcon(id)}<span class="ft-t"><b>${name}</b><small>${desc}${was ? ` · <i>${was}</i>` : ''}</small></span><input type="checkbox" role="switch" class="ft-sw" ${(FEAT.over[id] === undefined ? FEAT_DEF[id] : FEAT.over[id]) ? 'checked' : ''} onchange="featSet('${id}',this.checked,this)" aria-label="إظهار ${name}"></label>`; };
   return `<div class="ft-top"><input type="search" placeholder="ابحث عن خاصية" aria-label="ابحث عن خاصية" oninput="featFind(this.value)"><span class="r-sub" id="ftCount"></span><button class="btn btn-ghost btn-sm" onclick="featReset()">الاختيار الأول</button></div>
     <p class="r-sub ft-note">شغّل ما تحتاجه وأخفِ الباقي. الإخفاء للجميع ولا يحذف أي بيانات.</p>
-    <div class="ft-grid">${FEAT_GROUPS.map(([t, a]) => `<section class="card r-card ft-g"><h3>${t}</h3>${a.map(row).join('')}</section>`).join('')}</div>`;
+    <div class="ft-grid">${FEAT_GROUPS.map(([t, a]) => `<section class="card r-card ft-g"><h3><i data-lucide="${FT_G_IC[t] || 'layout-grid'}"></i>${t}</h3>${a.map(row).join('')}</section>`).join('')}</div>`;
 }
 function featFind(q) { q = q.trim(); document.querySelectorAll('.ft-row').forEach(r => r.hidden = !!q && !r.dataset.s.includes(q)); document.querySelectorAll('.ft-g').forEach(g => g.hidden = !g.querySelector('.ft-row:not([hidden])')); }
 

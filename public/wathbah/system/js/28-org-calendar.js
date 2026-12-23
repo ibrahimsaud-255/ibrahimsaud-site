@@ -150,8 +150,8 @@ function cvList() {
 
 /* ═════════ لوحة التفاصيل (عرض اليوم) والنافذة المنبثقة ═════════ */
 function cvInspector() {
-  const e = CV.events.find(x => x.id === CV.sel);
-  return `${cvMini(CV.date)}${e ? cvDetail(e) : `<p class="cv-hint">اختر حدثاً لعرض تفاصيله، أو اسحب على الساعات لإنشاء حدث.</p>`}`;
+  const L = cvVisible().filter(x => cvOn(x, CV.date)).sort((a, b) => a.start - b.start), e = L.find(x => x.id === CV.sel);
+  return `<h2 class="cv-ih">${cvSame(CV.date, new Date()) ? 'مواعيد اليوم' : 'مواعيد ' + CV_DAYS[CV.date.getDay()]}</h2>${L.map(x => `<button class="cv-ag${x === e ? ' on' : ''}" style="--c:${AC_CALS[x.cal].c}" onclick="CV.sel=${x === e ? 'null' : `'${esc(x.id)}'`};cvPaint()"><i></i><span><b>${esc(x.title)}</b><small>${x.allDay ? 'طوال اليوم' : cvTime(x.start) + ' – ' + cvTime(x.end)}</small></span></button>`).join('') || '<p class="cv-hint">لا مواعيد في هذا اليوم.</p>'}${e ? cvDetail(e) : '<p class="cv-hint">اسحب على الساعات لإضافة موعد.</p>'}`;
 }
 function cvDetail(e) {
   const c = AC_CALS[e.cal], R = { none: '', daily: 'يتكرر يومياً', weekly: 'يتكرر أسبوعياً', monthly: 'يتكرر شهرياً', yearly: 'يتكرر سنوياً' };

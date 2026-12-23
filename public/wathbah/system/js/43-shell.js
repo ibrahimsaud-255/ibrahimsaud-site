@@ -21,7 +21,7 @@ async function enterApp(user) {
   lmsg(''); showShell();
 }
 async function bootstrap() {
-  const q = new URLSearchParams(location.search); if (q.get('demo') || window.WT_DEMO_ONLY) { const o = demoDB(); if (o && !(o.members || []).some(m => m.assembly_id)) localStorage.removeItem(DEMO_KEY); /* نسخة تجريبية أقدم من بوابة المجلس */ await enterRusoDemo(); await featLoad(); await bodSetLoad(); renderNav(); go(dkLanding()); return; }
+  const q = new URLSearchParams(location.search); if (q.get('demo') || window.WT_DEMO_ONLY) { const o = demoDB(); if (o && (!(o.members || []).some(m => m.assembly_id) || ((o.kpis || [])[0] || { readings: [] }).readings.length === 2)) localStorage.removeItem(DEMO_KEY); /* نسخة تجريبية أقدم من بوابة المجلس */ await enterRusoDemo(); await featLoad(); await bodSetLoad(); renderNav(); go(dkLanding()); return; }
   if (q.get('token')) { RECOVERY_MODE = true; showReset(); return; }
   const { data } = await sb.auth.getSession(); if (data && data.session) await enterApp(data.session.user); else { const e = document.getElementById('em'); if (e) e.focus(); }
 }
@@ -33,6 +33,12 @@ async function doSetNewPassword() {
 function mailPrint(id) { wtMailPrint(id); }
 
 /* ═════════ الرئيسية ═════════ */
+function homeStats(need, T, evs, now) {
+  const wk = iso7(now), late = T.filter(t => t.due_date && t.due_date < now).length, e = evs.filter(x => { const d = String(x.start).slice(0, 10); return d >= now && d <= wk; }).length;
+  const st = (ic, n, t, g, bad) => `<button class="r-kpi${bad ? ' bad' : ''}" onclick="${g}"><i data-lucide="${ic}"></i><b>${n}</b><span>${t}</span></button>`;
+  return `<div class="r-kpis wt-stats">${st('bell', need, 'ينتظر إجراءك', "document.querySelector('.wt-home .r-grid2').scrollIntoView({behavior:'smooth'})")}${can('tasks') && featOn('tasks') ? st('list-checks', T.length, isManager() ? 'مهمة مفتوحة' : 'مهمة عندك', "go('tasks')") + st('alarm-clock', late, 'مهمة متأخرة', "go('tasks')", late) : ''}${featOn('calendar') ? st('calendar-days', e, 'موعد خلال أسبوع', "go('calendar')") : ''}</div>`;
+}
+const iso7 = d => { const x = new Date(d + 'T12:00'); x.setDate(x.getDate() + 7); return x.toISOString().slice(0, 10); };
 async function renderHome() {
   const main = document.getElementById('main'); main.innerHTML = '<div class="r-page"><div class="r-skel"></div></div>'; const L = (t, ok, o) => ok ? RDB.list(t, o).catch(() => []) : Promise.resolve([]);
   const [tasks, mails, dons, subs, acts, kp, evs] = await Promise.all([L('org_tasks', can('tasks') && featOn('tasks')), L('correspondence', can('mail') && featOn('mail')), L('donors', can('donors') && featOn('donors')), L('submissions', can('inbox') && featOn('inbox')), L('activities', can('plan') && featOn('plan')), L('kpis', can('plan') && featOn('plan:kpis')), L('org_events', featOn('calendar'))]);
@@ -46,6 +52,7 @@ async function renderHome() {
   const next = evs.map(e => ({ d: String(e.start).slice(0, 10), t: e.title })).concat(acts.filter(a => !['done', 'stopped'].includes(a.status) && a.end).map(a => ({ d: a.end, t: a.title }))).filter(e => e.d >= now).sort((a, b) => a.d.localeCompare(b.d)).slice(0, 6), K = kp.filter(k => k.home).slice(0, 8);
   const card = (ic, t, btn, inner) => `<div class="card r-card"><div class="r-card-h"><h3><i data-lucide="${ic}"></i> ${t}</h3>${btn}</div>${inner}</div>`;
   main.innerHTML = `<div class="r-page wt-home"><div class="page-head"><div><h1>${h < 12 ? 'صباح الخير' : 'مساء الخير'}، ${esc(ME.name.replace(/^(د|م|أ)\.\s*/, '').split(' ')[0])}</h1><p class="r-sub">${wtHijri(now)}</p></div>${can('mail') && featOn('mail') ? '<button class="btn btn-ghost" onclick="wtLetterNew()"><i data-lucide="mail-plus"></i> خطاب جديد</button>' : ''}${can('tasks') ? '<button class="btn btn-gold" onclick="taskModal()"><i data-lucide="plus"></i> مهمة جديدة</button>' : ''}</div>
+  ${homeStats(need.length, isManager() ? open : mine, evs, now)}
   <div class="r-grid2">${card('bell', 'ينتظرك', '', need.slice(0, 7).map(n => `<button class="r-row ac-alert" onclick="${n.g}"><i data-lucide="${n.i}"></i><span class="ft-t"><b>${esc(n.t)}</b><small>${esc(n.s)}</small></span></button>`).join('') + (need.length > 7 ? `<p class="r-sub">و${need.length - 7} غيرها</p>` : '') || '<p class="r-sub">لا شيء ينتظرك الآن.</p>')}
   ${card('list-checks', 'مهامي', `<button class="link-btn" onclick="go('tasks')">كل المهام</button>`, mine.slice(0, 7).map(t => `<button class="r-row ac-alert" onclick="taskModal('${t.id}')"><span>${esc(t.title)}</span><span class="r-sub" style="color:${t.due_date && t.due_date < now ? 'var(--bad)' : ''}">${t.due_date ? fmtD(t.due_date) : 'بلا موعد'}</span></button>`).join('') || `<p class="r-sub">لا مهام مسندة لك.${isAdmin() && open.length ? ` في الجمعية ${open.length} مهمة مفتوحة.` : ''}</p>`)}</div>
   ${can('plan') && featOn('plan:kpis') && featOn('plan') ? card('gauge', 'مؤشرات الجمعية', `<button class="link-btn" onclick="wtOpen('plan','kpis')">المؤشرات</button>`, wtKpis(K)) : ''}
