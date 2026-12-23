@@ -1,0 +1,26 @@
+/* wathbah.css — ألوان وثبة ومكوّنات لوحة التحكم */
+.login-box .brand-logo{max-width:170px!important}
+.ft-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 8px}.ft-top input{flex:1 1 220px;max-width:340px;min-height:44px}.ft-top button{min-height:44px}
+.ft-note{max-width:70ch;margin:0 0 14px}.ft-note i,.ft-t i{font-style:normal;opacity:.85}
+.ft-grid{columns:2;column-gap:16px}.ft-g{break-inside:avoid;margin:0 0 16px;display:block}.ft-g h3{margin:0 0 6px}
+.ft-row{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}.ft-g h3+.ft-row{border-top:0}.ft-row[hidden],.ft-g[hidden]{display:none}
+.ft-sub{padding-inline-start:20px}.ft-sub.off{opacity:.45}
+.ft-t{flex:1;min-width:0;display:block}.ft-t b{display:block;font-weight:600}.ft-t small{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}
+input.ft-sw{appearance:none;-webkit-appearance:none;flex:none;width:50px!important;height:30px!important;min-height:0!important;border-radius:15px!important;background:#8E8E9359!important;border:0!important;position:relative;cursor:pointer;margin:0;padding:0!important;transition:background .2s}
+input.ft-sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0004;transition:inset-inline-start .2s}
+input.ft-sw:checked{background:var(--accent-fill,var(--accent))!important}input.ft-sw:checked::after{inset-inline-start:23px}input.ft-sw:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wt-pct{display:flex;align-items:center;gap:8px;min-width:110px}.wt-pct .r-mini{flex:1}
+.wt-kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.wt-kp button{display:grid;gap:3px;text-align:start;padding:14px;border-radius:14px;border:0;background:color-mix(in srgb,var(--accent) 8%,transparent);color:inherit;font:inherit;cursor:pointer}
+.wt-kp span{font-size:13px;line-height:1.5}.wt-kp b{font-size:22px}.wt-kp small{font-size:12px;color:var(--muted)}.wt-kp i{height:5px;border-radius:3px;background:#8883;overflow:hidden;margin-top:auto}.wt-kp u{display:block;height:100%;background:var(--accent-fill,var(--accent))}
+.wt-up{display:flex;gap:8px}.wt-up input{flex:1;min-width:0}.wt-up label{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.wt-raw{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.9 inherit;font-family:inherit;max-height:50vh;overflow:auto}.wt-sig{max-width:240px;max-height:110px;display:block;background:#fff;border-radius:10px;padding:8px;margin:10px 0}
+.wt-home .card{margin-bottom:14px}
+@media(max-width:900px){.ft-grid{columns:1}}
+@media(prefers-reduced-motion:reduce){input.ft-sw,input.ft-sw::after{transition:none}}
+
+/* حروف الشعار بنفسجية داكنة؛ في الوضع الداكن يوضع على لوحة بيضاء ليبقى مقروءاً */
+html.ap-dark .brand-logo{background:#fff;border-radius:18px!important;padding:10px 14px}
+/* أزرار رأس الصفحة متجاورة لا متباعدة */
+.wt-home .page-head>div:first-child{margin-inline-end:auto}
+/* شريط البحث والعدد في «الخصائص» فوق بطاقة حتى يُقرأ على أي خلفية */
+.has-wp .ft-top{background:var(--card,#fff);border-radius:18px;padding:10px 14px}html.has-wp .ft-top .btn,html.has-wp .ft-top button{color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 10%,transparent)!important;text-shadow:none}html.has-wp .ft-top,html.has-wp .ft-top *{text-shadow:none}html.has-wp #ftCount{color:var(--ink)!important}
