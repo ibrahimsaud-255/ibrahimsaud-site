@@ -4,14 +4,14 @@
  * أسود حقيقيّ، أسطح #1C1C1E/#2C2C2E، فواصل رماديّة شفّافة، ولون تمييز أفتح حتى يُقرأ على الأسود.
  */
 html.ap-dark,html.ap-dark[data-theme],html.ap-dark[data-theme="light"]{color-scheme:dark;
-  --accent:#8E4A92;--accent-h:#8587FF;--accent-soft:rgba(112,114,255,.18);
+  --accent:#8E4A92;--accent-h:#A865AC;--accent-soft:rgba(190,120,196,.18);
   --bg:#000;--panel:#1C1C1E;--panel2:#2C2C2E;--panel3:#3A3A3C;--line:rgba(84,84,88,.55);
-  --ink:#F5F5F7;--muted:rgba(235,235,245,.62);--deep:#F5F5F7;--gold2:#A9ABFF;
+  --ink:#F5F5F7;--muted:rgba(235,235,245,.62);--deep:#F5F5F7;--gold2:#E3BDE6;
   --ap-fill:rgba(118,118,128,.26);--ap-fill2:rgba(118,118,128,.2);--ap-fill3:rgba(118,118,128,.36);
   --ap-sep:rgba(84,84,88,.62);--ap-l2:rgba(235,235,245,.62);--ap-l3:rgba(235,235,245,.32)}
 html.ap-dark body{background:#000!important;color:var(--ink)}
 html.ap-dark #orgWall{filter:brightness(.6) saturate(1.08)}
-html.ap-dark ::selection{background:rgba(112,114,255,.4)}
+html.ap-dark ::selection{background:rgba(190,120,196,.4)}
 
 /* الأسطح: بطاقات وقوائم ونوافذ */
 html.ap-dark :is(.card,.r-kpi,.r-list,.ws-card,.r-res,.saas-bar,.r-demo-note,.cx-row,.of-wrap>.card,.r-member,.dk-cz-pv+b){background:rgba(28,28,30,.86)!important;color:var(--ink)!important;
@@ -119,4 +119,4 @@ html.ap-dark .tr-due.ok,html.ap-dark .tr-badges .ok{background:rgba(48,209,88,.2
 html.ap-dark :is(.r-hello,.r-filters,.ff-tpl,.ff-card,.ff-card-b,.badge-note,.r-legend,.r-warn){background:rgba(28,28,30,.86)!important;color:var(--ink)!important;border-color:rgba(84,84,88,.5)!important}
 html.ap-dark .r-filters:not(:has(*)){background:none!important}
 html.ap-dark :is(.ff-card,.ff-tpl){box-shadow:0 0 0 .5px rgba(255,255,255,.1)!important}
-html.ap-dark .badge-note{color:#C9CAFF!important}
+html.ap-dark .badge-note{color:#EBCDED!important}

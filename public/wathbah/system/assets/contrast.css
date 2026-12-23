@@ -12,7 +12,7 @@
 :root,:root[data-theme="light"]{--muted:#5C5C62}
 :root{--ap-l2:rgba(52,52,60,.84)}
 html.ap-dark,html.ap-dark[data-theme],html.ap-dark[data-theme="light"]{
-  --accent:#DDB0E0;--accent-h:#B3B4FF;--accent-soft:rgba(112,114,255,.22);--accent-fill:#5E5CE6;--gold2:#B3B4FF;
+  --accent:#DDB0E0;--accent-h:#EBCDED;--accent-soft:rgba(190,120,196,.22);--accent-fill:#8E4A92;--gold2:#EBCDED;
   --muted:rgba(235,235,245,.74);--ap-l2:rgba(235,235,245,.74);--ap-bad-t:#FF6961}
 
 /* ═════════ الفاتح: زجاج البطاقات أكثف فوق الخلفيّة ═════════ */
@@ -24,7 +24,7 @@ html:not(.ap-dark) .ff-h3{background:rgba(255,255,255,.92)}
 .sidebar .nav a.active,html.ap-dark .sidebar .nav a.active{background:var(--accent-fill)!important}
 .ap-al-btns .main,html.ap-dark .ap-al-btns .main{background:var(--accent-fill)}
 .tr-btn b{background:var(--accent-fill)!important}
-html.ap-dark .ws-status.live{background:linear-gradient(150deg,#4B49D6,#2A1F9E)}
+html.ap-dark .ws-status.live{background:linear-gradient(150deg,#7A3E7E,#3A1B3D)}
 html.ap-dark .ws-btn.ghost{background:rgba(0,0,0,.22)}
 html.ap-dark .ws-link-btn{color:#fff}
 html.ap-dark .ws-status.live a{color:#fff}

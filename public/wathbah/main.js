@@ -108,6 +108,6 @@ function foot() {
 }
 (async () => {
   const get = async u => { const r = await fetch(u); if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) throw 0; return r.json(); };
-  C = await get('content.json?v=mxzzygro'); try { if (!window.WT_PREVIEW) { const d = await get('/api/public'); if (d.settings) { C = { ...C, ...d, settings: { ...C.settings, ...d.settings }, assembly: d.board && d.board.length ? d.board : C.assembly }; LIVE = true; } } } catch {}
+  C = await get('content.json?v=my00rrgb'); try { if (!window.WT_PREVIEW) { const d = await get('/api/public'); if (d.settings) { C = { ...C, ...d, settings: { ...C.settings, ...d.settings }, assembly: d.board && d.board.length ? d.board : C.assembly }; LIVE = true; } } } catch {}
   C.news.sort((a, b) => a.date < b.date ? 1 : -1); C.programs.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0)); foot(); route(true); addEventListener('hashchange', () => route());
 })();

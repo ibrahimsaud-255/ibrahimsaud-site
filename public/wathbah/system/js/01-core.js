@@ -23,7 +23,7 @@ const def={
     official:{brand:CONFIG.companyName,owner:CONFIG.ownerName,email:CONFIG.ownerEmail,phone:CONFIG.ownerPhone,vat:CONFIG.vatNumber,cr:CONFIG.vatCR,iban:CONFIG.bankIban,address:CONFIG.companyAddress},
     quoteTemplates:CONFIG.quoteTemplates,
     vat:{enabled:CONFIG.vatEnabled,rate:CONFIG.vatRate,number:CONFIG.vatNumber,sellerName:CONFIG.vatSellerName||CONFIG.companyName,address:CONFIG.companyAddress,cr:CONFIG.vatCR},
-    wallpaper:{type:'url',key:'tahoe-dark',url:'./wallpapers/tahoe-dark.jpg'},wallpapers:[]},
+    wallpaper:{type:'url',key:'wathbah-leap',url:'./wallpapers/wathbah-leap.jpg'},wallpapers:[]},
   products:CONFIG.defaultProducts,
   contacts:[],crm:[],sales:[],invoices:[],credits:[],projects:[],appointments:[],freelancers:[],boards:[],
   subscriptions:[],

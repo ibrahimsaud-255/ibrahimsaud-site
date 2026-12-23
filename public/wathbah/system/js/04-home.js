@@ -32,17 +32,8 @@ const WALLS=[
   {key:'meadow',name:'مروج',light:true,css:'radial-gradient(1000px 620px at 18% -10%, #d9f1e0, transparent 60%), linear-gradient(180deg,#eff7f1,#e7f2eb)'},
   {key:'lavender',name:'خزامى',light:true,css:'radial-gradient(1000px 620px at 84% -10%, #e7ddff, transparent 60%), linear-gradient(180deg,#f3eefb,#ece6f6)'},
 ];
-/* خلفيات النظام الجاهزة (آبل macOS) — قابلة للاختيار افتراضياً */
-const WALL_IMAGES=[
-  {key:'tahoe-dark',name:'Tahoe داكن',url:'./wallpapers/tahoe-dark.jpg'},
-  {key:'tahoe-flow',name:'Tahoe تدفّق',url:'./wallpapers/tahoe-flow.jpg'},
-  {key:'tahoe-blue',name:'Tahoe أزرق',url:'./wallpapers/tahoe-blue.jpg'},
-  {key:'tahoe-sunset',name:'Tahoe غروب',url:'./wallpapers/tahoe-sunset.jpg'},
-  {key:'sequoia-forest',name:'Sequoia غابة',url:'./wallpapers/sequoia-forest.jpg'},
-  {key:'monterey-dark',name:'Monterey داكن',url:'./wallpapers/monterey-dark.jpg'},
-  {key:'monterey-black',name:'Monterey أسود',url:'./wallpapers/monterey-black.jpg'},
-  {key:'bigsur-color',name:'Big Sur ألوان',url:'./wallpapers/bigsur-color.jpg'},
-];
+/* خلفيات وثبة في config.js (org.wallImages) */
+const WALL_IMAGES=[];
 function wpList(){return (S.settings&&S.settings.wallpapers)||[]}
 function wpActiveImg(){const w=S.settings&&S.settings.wallpaper;return w&&w.type==='image'?(w.id||'__legacy'):null}
 function applyWallpaper(){
@@ -128,7 +119,7 @@ function wallpaperModal(){
   openModal('خلفية الشاشة',`
     <p style="color:var(--muted);margin:0 0 16px;font-size:13px">اختر خلفية جاهزة بالهوية، أو ارفع صورك الخاصة لتُحفَظ كخيارات دائمة تختار منها وقتما شئت. كل شيء يُحفظ في حسابك ويُزامَن.</p>
     <div id="wpBody"></div>
-    <div class="field" style="margin-top:6px"><label>رفع صور خلفية (يمكن اختيار أكثر من صورة)</label><input type="file" id="wpFile" accept="image/*" multiple onchange="wpUpload(this)"></div>
+    <label class="wt-drop"><i data-lucide="image-plus"></i><span><b>اختر صورة من جهازك</b><small>تقدر تختار أكثر من صورة</small></span><input type="file" id="wpFile" accept="image/*" multiple onchange="wpUpload(this)"></label>
     <div id="wpMsg" style="font-size:12px;color:var(--muted);margin-top:6px"></div>`,
     ()=>closeModal());
   wpRenderBody();

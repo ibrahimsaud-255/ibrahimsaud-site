@@ -37,7 +37,7 @@ const CONFIG = {
       board: ['tasks'],
     },
     inboxRouting: { registration: ['programs'], volunteer: ['volunteering', 'programs'], job: ['admin_fin'], partnership: ['dev', 'comms'], support: ['dev'], contact: ['comms'], form: ['programs', 'comms'] },
-    boardMembers: [], hr: { annualLeave: 21 }, appLabels: { programs: 'البرامج (في الموقع)', donors: 'الداعمون' }, wallImages: [], wallOnly: false, defaultWallpaper: 'tahoe-blue',
+    boardMembers: [], hr: { annualLeave: 21 }, appLabels: { programs: 'البرامج (في الموقع)', donors: 'الداعمون' }, wallImages: [{ key: 'wathbah-leap', name: 'وثبة', url: './wallpapers/wathbah-leap.jpg' }, { key: 'wathbah-night', name: 'ليل وثبة', url: './wallpapers/wathbah-night.jpg' }, { key: 'wathbah-gulf', name: 'غروب الخليج', url: './wallpapers/wathbah-gulf.jpg' }, { key: 'wathbah-steps', name: 'خطوات', url: './wallpapers/wathbah-steps.jpg' }, { key: 'wathbah-spirals', name: 'جناحان', url: './wallpapers/wathbah-spirals.jpg' }, { key: 'wathbah-silk', name: 'بنفسج', url: './wallpapers/wathbah-silk.jpg' }], wallOnly: true, defaultWallpaper: 'wathbah-leap',
     jobTitles: ['المدير التنفيذي', 'مدير إدارة', 'مدير مشاريع', 'مدير مشروع', 'محاسب', 'أخصائي موارد بشرية', 'أخصائي', 'سكرتير', 'موظف'],
     /* التصنيفات المالية — بنود قائمة الأنشطة الشائعة للمنشآت غير الهادفة للربح */
     finance: {

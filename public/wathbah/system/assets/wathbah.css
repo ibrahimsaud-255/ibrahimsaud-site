@@ -18,9 +18,51 @@ input.ft-sw:checked{background:var(--accent-fill,var(--accent))!important}input.
 @media(max-width:900px){.ft-grid{columns:1}}
 @media(prefers-reduced-motion:reduce){input.ft-sw,input.ft-sw::after{transition:none}}
 
-/* حروف الشعار بنفسجية داكنة؛ في الوضع الداكن يوضع على لوحة بيضاء ليبقى مقروءاً */
-html.ap-dark .brand-logo{background:#fff;border-radius:18px!important;padding:10px 14px}
+/* الشعار: ملوّن على الفاتح، وأبيض كامل بلا خلفية على الداكن */
+html.ap-dark .brand-logo{content:url(logo-white.png);background:none!important;border-radius:0!important;padding:0}
 /* أزرار رأس الصفحة متجاورة لا متباعدة */
 .wt-home .page-head>div:first-child{margin-inline-end:auto}
 /* شريط البحث والعدد في «الخصائص» فوق بطاقة حتى يُقرأ على أي خلفية */
-.has-wp .ft-top{background:var(--card,#fff);border-radius:18px;padding:10px 14px}html.has-wp .ft-top .btn,html.has-wp .ft-top button{color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 10%,transparent)!important;text-shadow:none}html.has-wp .ft-top,html.has-wp .ft-top *{text-shadow:none}html.has-wp #ftCount{color:var(--ink)!important}
+html.has-wp .ft-top{background:rgba(255,255,255,.9);border-radius:18px;padding:10px 14px}html.has-wp.ap-dark .ft-top{background:rgba(28,28,30,.86)}
+html.has-wp .ft-top .btn,html.has-wp .ft-top button{color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 12%,transparent)!important}
+html.has-wp .ft-top,html.has-wp .ft-top *{text-shadow:none}html.has-wp #ftCount{color:var(--ink)!important}
+/* اختيار ملف: حقل هادئ بلون السطح وزر كبسولي واضح */
+:is(.main,.modal) input[type=file]:not(.hidden){width:100%;min-height:52px;padding:7px!important;border:0!important;border-radius:14px!important;background:var(--ap-fill2)!important;color:var(--ink)!important;font:14px/1.4 inherit;font-family:inherit;cursor:pointer}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;min-height:38px;padding:0 18px;margin-inline-end:12px;border:0;border-radius:19px;background:var(--accent-fill,var(--accent));color:#fff;cursor:pointer}
+
+/* ═════════ الوضع الداكن: لا سطوح فاتحة ولا نصوص باهتة ═════════ */
+html.ap-dark :is(.r-badge,.r-chip){background:color-mix(in srgb,var(--c,#8E8E93) 30%,#1C1C1E)!important;color:color-mix(in srgb,var(--c,#8E8E93) 38%,#fff)!important}
+html.ap-dark .r-fs .sec td{background:#2C2C2E!important;color:var(--ink)!important}
+html.ap-dark :is(.ac-tree tr.grp td,.r-fs tr.grp td,.r-fs .grp td,.ac-tree tr.grp td b,.ac-tree td>b){color:var(--accent)!important}
+html.ap-dark .r-av-img{background:#3A3A3C}
+html.ap-dark .r-bar>span[style*="E8EEEF" i]{background:#3A3A3C!important;color:var(--ink)!important}
+html.ap-dark .r-bar>span[style*="652F68" i]{background:var(--accent-fill)!important;color:#fff!important}
+html.ap-dark [style*="D70015" i]{color:#FF8A84!important}
+html.ap-dark .ff-tpl-art svg{color:#fff!important}
+html.ap-dark #syncDot{color:#30D158!important}
+.of-n.done{background:#1B7F3B!important}
+.r-badge{color:color-mix(in srgb,var(--c) 52%,#000)}.r-chip{color:color-mix(in srgb,var(--c) 52%,#000)}
+.sidebar .nav a.active .nic svg{color:#fff!important}
+/* رفع الصور: مساحة واضحة بالعربي بدل حقل المتصفح */
+.wt-drop{position:relative;display:flex;align-items:center;gap:14px;min-height:72px;margin-top:6px;padding:12px 18px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--ink);cursor:pointer;transition:background .15s}
+.wt-drop:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}.wt-drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.wt-drop svg{width:26px;height:26px;color:var(--accent);flex:none}.wt-drop b{display:block;font-size:15px}.wt-drop small{font-size:13px;color:var(--muted)}
+.modal .wt-drop input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+html.ap-dark.has-wp :is(.card,.r-kpi,.r-list,.r-res,.r-tabs,.r-seg,.r-member,.cx-row,.ws-card){border-color:rgba(255,255,255,.1)!important}
+html.ap-dark .r-row .r-sub[style*="--bad"]{color:#FF8A84!important}
+html .sidebar .nav a.active .nic,html.ap-dark .sidebar .nav a.active .nic{color:#fff!important;transition:none!important}
+html .btn:disabled{opacity:.6}
+/* الفاتح: أيقونات أوضح، والصفحة الفارغة فوق بطاقة لا فوق الخلفية مباشرة */
+html:not(.ap-dark) .sidebar .nav a:not(.active) .nic,html:not(.ap-dark) .sidebar .nav a:not(.active) .nic svg{color:#6B5A6D!important}
+html:not(.ap-dark) .r-empty svg{color:#85778A!important}html:not(.ap-dark) .r-chev{color:#8E8E93!important}
+.has-wp .main>.r-page .r-empty:not(.card .r-empty){background:rgba(255,255,255,.9);border-radius:22px}
+html.ap-dark.has-wp .main>.r-page .r-empty:not(.card .r-empty){background:rgba(28,28,30,.84)}
+.sidebar .nav a{transition:none!important}
+.ff-art-brain svg{color:#fff!important}html.wp-dark #syncDot{color:#30D158!important}
+html:is(.wp-dark,.ap-dark) .main .page-head h1{color:#fff!important}
+.has-wp .main>.r-page>p.r-sub{padding:10px 16px;border-radius:14px;background:rgba(20,10,22,.55)}html.wp-light:not(.ap-dark) .main>.r-page>p.r-sub{background:rgba(255,255,255,.7)}
+/* خلفية فاتحة مع الوضع الداكن: تعتّم الصورة نفسها كما يفعل الماك، فيبقى الأبيض مقروءاً */
+html.ap-dark.wp-light #orgWall{filter:brightness(.36) saturate(1.15)!important}html.ap-dark.wp-light .main>.r-page>.page-head h1{color:#fff!important;text-shadow:none!important}
+html.wp-light:not(.ap-dark) .main>.r-page>.page-head :is(p,.r-sub){color:#3A3A3C!important;text-shadow:none!important}
+html:not(.ap-dark):not(.wp-dark) #syncDot{color:#1B7F3B!important}
+.wp-chip.img>span{background:rgba(20,8,22,.62)!important;color:#fff!important;border-radius:9px;padding:2px 9px!important}
