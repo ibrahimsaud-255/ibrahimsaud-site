@@ -50,8 +50,10 @@ async function docPDF(type, id) {
     const doc = f.contentWindow.document; doc.open(); doc.write(html); doc.close();
     // الحروف العربيّة تتقطّع مع letter-spacing في html2canvas — نلغيه، ونزيل هوامش المعاينة
     const st = doc.createElement('style');
-    st.textContent = '*{letter-spacing:0!important}html,body{background:#fff!important}.page{margin:0!important;box-shadow:none!important}';
+    st.textContent = '*{letter-spacing:0!important}button{display:none!important}html,body{background:#fff!important}.page{margin:0!important;box-shadow:none!important}';
     doc.head.appendChild(st);
+    // «ر.س» تتداخل حروفها في html2canvas — تُكتب «ريال» في الملفّ
+    const tw = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT); while (tw.nextNode()) if (tw.currentNode.data.includes('ر.س')) tw.currentNode.data = tw.currentNode.data.replaceAll('ر.س', 'ريال');
     await new Promise(r => setTimeout(r, 120));
     try { await doc.fonts.ready; } catch (e) {}
     await Promise.all([...doc.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 4000); })));
