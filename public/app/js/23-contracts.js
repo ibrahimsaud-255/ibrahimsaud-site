@@ -103,7 +103,7 @@ const CT_DEFAULT_PRICES=[
   {item:'ترخيص مدرسة',unit:'مدرسة / سنة (حتى 30 معلمًا)',price:'3,900',floor:'2,900',note:'الألعاب + الدروس ثلاثية الأبعاد + بنك الأسئلة + الدعم'},
   {item:'ترخيص مدارس بالجملة',unit:'مدرسة / سنة (50–499 مدرسة)',price:'2,900',floor:'1,900',note:''},
   {item:'ترخيص إدارة تعليم أو قطاع',unit:'مدرسة / سنة (500 مدرسة فأكثر)',price:'1,900',floor:'1,200',note:'يُتفاوض عليه بحسب العدد'},
-  {item:'مقاعد المعلمين (المدارس الأهلية)',unit:'معلم / سنة',price:'149 / 129 / 99',floor:'99',note:'10+ / 25+ / 50+ معلمًا'},
+  {item:'مقاعد المعلمين (المدارس الأهلية)',unit:'معلم / سنة',price:'339 / 289 / 225',floor:'99',note:'10+ / 25+ / 50+ معلمًا'},
   {item:'تجربة تشغيل مدفوعة (6 أشهر)',unit:'حتى 30 مدرسة',price:'90,000',floor:'45,000',note:'تدريب + قياس أثر قبلي وبعدي + تقرير ختامي'},
   {item:'تكامل مع منصة الجهة',unit:'رسوم لمرة واحدة',price:'150,000',floor:'80,000',note:'ربط الدخول والتقارير حسب متطلبات الجهة'},
   {item:'تدريب المعلمين',unit:'ورشة (حتى 40 معلمًا)',price:'6,000',floor:'4,000',note:''},
@@ -391,7 +391,7 @@ async function ctPrintFloor(){const assets=await pkAssets();
 /* ── أسعار الترخيص للجهات ── */
 function ctViewPrices(){
   const pr=ctPrices();
-  return `<div class="badge-note" style="margin-bottom:14px"><i data-lucide="info"></i><div>أرقام <b>مقترحة أولية</b> مبنية على سعر المقعد الحالي (149/129/99) — عدّلها قبل أي اجتماع. عمود <b>«حدّي»</b> خاص بك ولا يظهر في قائمة الأسعار المطبوعة للجهات.</div></div>
+  return `<div class="badge-note" style="margin-bottom:14px"><i data-lucide="info"></i><div>أرقام <b>مقترحة أولية</b> مبنية على سعر المقعد الحالي (339/289/225) — عدّلها قبل أي اجتماع. عمود <b>«حدّي»</b> خاص بك ولا يظهر في قائمة الأسعار المطبوعة للجهات.</div></div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0"><i data-lucide="tags"></i> أسعار الترخيص للجهات (ريال، بدون الضريبة)</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="ctPricesSave(true);ctPrintPrices()"><i data-lucide="printer"></i> قائمة أسعار للجهات</button>
       <button class="btn btn-ghost btn-sm" onclick="if(confirm('استعادة الأسعار المقترحة الأصلية؟')){ctInit().prices=null;save();renderPartners()}"><i data-lucide="rotate-ccw"></i> الأصلية</button>

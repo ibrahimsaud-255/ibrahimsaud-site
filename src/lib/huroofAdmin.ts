@@ -110,9 +110,9 @@ export async function api<T>(
 /* ===== التسعير — مطابقٌ لـ`B2B_TIERS` في خادم حروف ودروس ===== */
 
 export const TIERS = [
-  { minSeats: 50, price: 99, label: "خصم ٥٠٪" },
-  { minSeats: 25, price: 129, label: "خصم ٣٥٪" },
-  { minSeats: 10, price: 149, label: "خصم ٢٥٪" },
+  { minSeats: 50, price: 225, label: "خصم ٥٠٪" },
+  { minSeats: 25, price: 289, label: "خصم ٣٥٪" },
+  { minSeats: 10, price: 339, label: "خصم ٢٥٪" },
 ];
 
 export const MIN_SEATS = 10;
