@@ -190,7 +190,7 @@ function rerender(){(RENDER[CUR]||renderHome)()}
 
 /* ===== HOME (branded) — كروت مركّبة قابلة للتخصيص ===== */
 const HOME_WIDGETS=[
-  {key:'huroof_goal',label:'هدف حروف ودروس (١٠٠ ألف مستخدم · ٨٠٠ مشترك)',size:'wide',default:true},
+  {key:'huroof_goal',label:'هدف حروف ودروس',size:'wide',default:true},
   {key:'prayer',label:'مواقيت الصلاة',size:'wide',default:true},
   {key:'kpi_collected',label:'محصّل الشهر حتى الآن',size:'stat',default:true},
   {key:'kpi_due',label:'مستحقات غير مدفوعة',size:'stat',default:true},

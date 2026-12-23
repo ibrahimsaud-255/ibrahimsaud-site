@@ -93,9 +93,28 @@ const HR_GOAL_DEF={
 };
 let HR_GOAL_LIVE=null, HR_GOAL_BUSY=false;
 
+/* أسعار حروف — طابِقها مع `huroof-website/src/data/pricing.ts` في ريبو حروف (العرض حتى ١٥ فبراير ٢٠٢٧).
+   الشهريّ توقّف للجدد؛ قيمته هنا للمشتركين القدامى فقط (٢٩ بالكود، تقدير متحفّظ). */
+const HR_PRICES={offerEnd:'2027-02-16T00:00:00+03:00',netRate:0.946, // الصافي بعد عمولة الدفع
+  yearly:{months:12,offer:449,list:749},semiannual:{months:6,offer:269,list:449},legacyMonthly:29};
+/* عدد المشتركين المطلوب من الأسعار نفسها: نفترض نصف المبيعات سنويّ ونصفها فصليّ. */
+function hrGoalPlan(rev){
+  const offer=Date.now()<new Date(HR_PRICES.offerEnd).getTime(),pr=p=>offer?p.offer:p.list;
+  const Y=HR_PRICES.yearly,H=HR_PRICES.semiannual,R=Math.max(1,Number(rev||(S.huroofGoal&&S.huroofGoal.targetRevenue)||20000));
+  const sale=(pr(Y)+pr(H))/2*HR_PRICES.netRate,months=(Y.months+H.months)/2,avg=sale/months;
+  return {offer,yearly:pr(Y),semiannual:pr(H),avg:Math.round(avg*10)/10,subs:Math.ceil(R/avg),newPerMonth:Math.ceil(R/sale),newPerDay:Math.max(1,Math.round(R/sale/30))};
+}
+/* صافي ما يعادله اشتراكٌ قائم في الشهر حسب باقته الفعليّة. */
+/* مجرِّب لا دافع: تجربة الأسبوع من الموقع، أو أسبوع آبل التمهيديّ (‎…:trial‎) */
+function hrIsTrial(r){return !!r&&(r.platform==='trial'||/:trial$/.test(String(r.planId||'')));}
+function hrSubMonthly(r){const id=String(r&&r.planId||''),off=HR_PRICES;
+  const g=/semiannual/.test(id)?off.semiannual.offer/6:/year|annual/.test(id)?off.yearly.offer/12:off.legacyMonthly;return g*off.netRate}
+
 function hrGoalCfg(){
   if(!S.huroofGoal||typeof S.huroofGoal!=='object')S.huroofGoal=Object.assign({},HR_GOAL_DEF);
   else S.huroofGoal=Object.assign({},HR_GOAL_DEF,S.huroofGoal);
+  // المشتركون والمتوسّط يتبعان الأسعار تلقائيّاً ما لم يثبّتهما إبراهيم بيده
+  if(!S.huroofGoal.manualSubs){const p=hrGoalPlan(S.huroofGoal.targetRevenue);S.huroofGoal.targetSubscribers=p.subs;S.huroofGoal.avgSubPrice=p.avg}
   return S.huroofGoal;
 }
 function hrGoalStats(){
@@ -121,7 +140,8 @@ async function hrGoalLoadLive(force){
     }
     const now=Date.now();
     const allActive=Array.isArray(subs&&subs.entries)?subs.entries.filter(r=>r.status==='active'&&(!r.currentPeriodEnd||new Date(r.currentPeriodEnd).getTime()>=now)):[];
-    const paidEntries=allActive.filter(r=>r.platform&&r.platform!=='manual');
+    const paidEntries=allActive.filter(r=>r.platform&&r.platform!=='manual'&&!hrIsTrial(r));
+    const trialSubscribers=allActive.filter(hrIsTrial).length;
     const grantEntries=allActive.filter(r=>!r.platform||r.platform==='manual');
 
     const totalUsers=Math.max(Number(ext.totalUsers||0),Number(us.total||0),107);
@@ -148,6 +168,7 @@ async function hrGoalLoadLive(force){
       totalUsers,
       paidSubscribers,
       grantedSubscribers,
+      trialSubscribers,
       activeSubscribers,
       devicesOpened,
       totalOpens,
@@ -157,7 +178,7 @@ async function hrGoalLoadLive(force){
       updatedAt:new Date().toISOString()
     };
     S.huroofGoalCache={
-      totalUsers,paidSubscribers,grantedSubscribers,activeSubscribers,devicesOpened,totalOpens,signups30d,signups7d,
+      totalUsers,paidSubscribers,grantedSubscribers,trialSubscribers,activeSubscribers,devicesOpened,totalOpens,signups30d,signups7d,
       paidEntries:paidEntries.slice(0,25),
       updatedAt:HR_GOAL_LIVE.updatedAt
     };
@@ -208,7 +229,9 @@ function hrGoalCardHTML(inHuroofTab){
   const curGranted=Number(st.grantedSubscribers||0);
   const curUsers=Number(st.totalUsers||0);
   const curVisitors=Number(st.devicesOpened||0);
-  const curRev=Math.round(curPaid*avgPrice);
+  const pe=st.paidEntries||[];
+  const curRev=Math.round(curPaid*(pe.length?pe.reduce((a,r)=>a+hrSubMonthly(r),0)/pe.length:avgPrice));
+  const plan=hrGoalPlan(targetRev);
 
   const remSubs=Math.max(0,targetSubs-curPaid);
   const remUsers=Math.max(0,targetUsers-curUsers);
@@ -253,6 +276,7 @@ function hrGoalCardHTML(inHuroofTab){
         ${tile('المشتركون الدافعون',curPaid,targetSubs,'مشترك',pctSubs,'#16a34a','#4ade80','subs')}
         ${tile('المستخدمون المسجّلون',curUsers,targetUsers,'مستخدم',pctUsers,'#0284c7','#38bdf8','users')}
       </div>
+      ${g.manualSubs?'':`<div style="font-size:12.5px;color:var(--muted);margin-top:12px">للوصول إلى الهدف: نحو <b>${HR_ar(plan.newPerMonth)}</b> اشتراكاً جديداً كلّ شهر، بأسعار اليوم (السنويّ ${HR_ar(plan.yearly)} والفصليّ ${HR_ar(plan.semiannual)}).</div>`}
     </div>`;
 }
 // المعادلة والتحليل (القمع + الحملات) — تظهر داخل «تعديل الهدف» لا في الرئيسية
@@ -297,7 +321,7 @@ function hrGoalModal(){
   openModal('إعدادات هدف حروف ودروس (قابل للتعديل)',`
     <details style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:800;margin-bottom:10px"><i class="inl" data-lucide="filter"></i> المعادلة والتحليل (القمع والحملات)</summary>${hrGoalFunnelHTML()}</details>
     <div class="badge-note" style="margin-bottom:14px"><i data-lucide="compass"></i>
-      <div>عدّل أرقام هدفك في أي وقت. يمكنك تثبيتها على <b>١٠٠,٠٠٠ مستخدم</b> و<b>٨٠٠ مشترك</b> و<b>٢٠,٠٠٠ ريال شهرياً</b> أو تغييرها حسب خطتك، وتُحفظ فوراً في النظام.</div>
+      <div>عدّل أرقام هدفك في أي وقت. يمكنك تثبيتها على <b>١٠٠,٠٠٠ مستخدم</b> و<b>٢٠,٠٠٠ ريال شهرياً</b> أو تغييرها حسب خطتك، وعدد المشتركين يُحسب من أسعار الباقات الحاليّة ما لم تكتبه بيدك، وتُحفظ فوراً في النظام.</div>
     </div>
     <div class="field"><label>رسالة الهدف التحفيزية (تظهر أعلى البطاقة)</label>
       <input id="hg_vision" value="${esc(g.visionNote||'')}" placeholder="دخل شهري ثابت ٢٠,٠٠٠ ر.س يحقق الاستقلال الشخصي والزواج وحرية الوقت">
@@ -315,9 +339,6 @@ function hrGoalModal(){
       <div class="field"><label>متوسط صافي الاشتراك الشهري للمشترك (ر.س)</label>
         <input id="hg_price" type="number" step="0.1" inputmode="decimal" value="${g.avgSubPrice||25}" oninput="hrGoalModalPreview()">
         <div class="amt-chips">
-          <button type="button" onclick="document.getElementById('hg_price').value=25;hrGoalModalPreview()">25 (متحفظ)</button>
-          <button type="button" onclick="document.getElementById('hg_price').value=27.2;hrGoalModalPreview()">27.2 (كود 29)</button>
-          <button type="button" onclick="document.getElementById('hg_price').value=38.8;hrGoalModalPreview()">38.8 (سعر 41)</button>
         </div>
       </div>
     </div>
@@ -325,10 +346,7 @@ function hrGoalModal(){
       <div class="field"><label>هدف المشتركين الدافعين (مشترك نشط مدفوع)</label>
         <input id="hg_subs" type="number" inputmode="numeric" value="${g.targetSubscribers||800}" oninput="hrGoalModalPreview()">
         <div class="amt-chips">
-          <button type="button" onclick="document.getElementById('hg_subs').value=800;hrGoalModalPreview()">800 مشترك</button>
-          <button type="button" onclick="document.getElementById('hg_subs').value=735;hrGoalModalPreview()">735 مشترك</button>
-          <button type="button" onclick="document.getElementById('hg_subs').value=515;hrGoalModalPreview()">515 مشترك</button>
-          <button type="button" onclick="hrGoalCalcSubs()">احسب تلقائياً من الدخل</button>
+          <button type="button" onclick="hrGoalCalcSubs()">احسب من أسعار الباقات</button>
         </div>
       </div>
       <div class="field"><label>هدف المستخدمين المسجّلين (حساب مسجّل)</label>
@@ -354,11 +372,13 @@ function hrGoalModal(){
     <div id="hg_preview" style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;line-height:1.7"></div>
   `,()=>{
     const v=id=>document.getElementById(id).value;
+    const auto=hrGoalPlan(v('hg_rev'));
     S.huroofGoal={
       visionNote:(v('hg_vision')||'').trim()||HR_GOAL_DEF.visionNote,
       targetRevenue:Math.max(100,Number(v('hg_rev'))||20000),
       avgSubPrice:Math.max(1,Number(v('hg_price'))||25),
       targetSubscribers:Math.max(1,Number(v('hg_subs'))||800),
+      manualSubs:Number(v('hg_subs'))!==auto.subs||Number(v('hg_price'))!==auto.avg,
       targetUsers:Math.max(10,Number(v('hg_users'))||100000),
       targetVisitors:Math.max(100,Number(v('hg_vis'))||500000),
       estCacSub:Math.max(1,Number(v('hg_cac'))||60),
@@ -374,8 +394,8 @@ function hrGoalModal(){
 }
 function hrGoalCalcSubs(){
   const rev=Math.max(100,Number(document.getElementById('hg_rev').value)||20000);
-  const pr=Math.max(1,Number(document.getElementById('hg_price').value)||25);
-  document.getElementById('hg_subs').value=Math.ceil(rev/pr);
+  const p=hrGoalPlan(rev);
+  document.getElementById('hg_price').value=p.avg;document.getElementById('hg_subs').value=p.subs;
   hrGoalModalPreview();
 }
 function hrGoalModalPreview(){
@@ -484,7 +504,7 @@ function ovDonut(rows,total,size){
 }
 
 function ovRoleLabel(k){return {student:'طالب',teacher:'معلّم',parent:'وليّ أمر',admin:'مسؤول'}[k]||k}
-function ovPlatformLabel(k){return {manual:'منحة يدويّة',telr:'Telr (بطاقة)',revenuecat:'متجر آبل (iOS)',apple:'متجر آبل',google:'متجر جوجل',organization:'مؤسّسة/مدرسة',stripe:'Stripe'}[k]||k}
+function ovPlatformLabel(k){return {trial:'تجربة مجّانيّة',manual:'منحة يدويّة',telr:'Telr (بطاقة)',revenuecat:'متجر آبل (iOS)',apple:'متجر آبل',google:'متجر جوجل',organization:'مؤسّسة/مدرسة',stripe:'Stripe'}[k]||k}
 
 function ovRender(){
   if(OV_ERR&&!OV){hrSet(hrErr(OV_ERR,'ovLoad()'));return}
@@ -646,9 +666,9 @@ async function usLoad(){try{
 function usRoleLabel(k){return {student:'طالب',teacher:'معلّم',parent:'وليّ أمر',admin:'مسؤول'}[k]||k}
 function usSubBadge(u){
   if(!u.subscription)return `<span class="pill" style="background:rgba(148,163,184,.16);color:#94a3b8">مجانيّ</span>`;
-  const s=u.subscription;const isManual=s.isManual;
-  const color=isManual?'#8b5cf6':'#22c55e';const label=isManual?'منحة':'مدفوع';
-  const platform={manual:'يدويّ',telr:'Telr',apple:'آبل',google:'جوجل',organization:'مؤسّسة',stripe:'Stripe'}[s.platform]||s.platform;
+  const s=u.subscription;const isManual=s.isManual,isTrial=hrIsTrial(s);
+  const color=isTrial?'#f59e0b':isManual?'#8b5cf6':'#22c55e';const label=isTrial?'تجربة':isManual?'منحة':'مدفوع';
+  const platform={trial:'الموقع',manual:'يدويّ',telr:'Telr',apple:'آبل',google:'جوجل',organization:'مؤسّسة',stripe:'Stripe'}[s.platform]||s.platform;
   const end=s.currentPeriodEnd?(' · حتى '+new Date(s.currentPeriodEnd).toLocaleDateString('ar-SA',{year:'numeric',month:'short',day:'numeric'})):' · دائم';
   return `<span class="pill" style="background:${color}22;color:${color}">${label} · ${esc(platform)}${end}</span>`;
 }
@@ -716,14 +736,16 @@ function subsStatusChip(st){const m={active:'#22c55e',expired:'#f59e0b',cancelle
 function subsRender(){
   if(SUBS_ERR){hrSet(hrErr(SUBS_ERR,'subsLoad()'));return}
   const st=(SUBS&&SUBS.stats)||{},allRows=(SUBS&&SUBS.entries)||[];
-  const paidRows=allRows.filter(s=>s.platform!=='manual');
+  const paidRows=allRows.filter(s=>s.platform!=='manual'&&!hrIsTrial(s));
+  const trialRows=allRows.filter(hrIsTrial);
   const manualRows=allRows.filter(s=>s.platform==='manual');
-  const rows=SUBS_TYPE==='paid'?paidRows:SUBS_TYPE==='manual'?manualRows:allRows;
+  const rows=SUBS_TYPE==='paid'?paidRows:SUBS_TYPE==='manual'?manualRows:SUBS_TYPE==='trial'?trialRows:allRows;
   const tabs=[['all','الكل',st.total],['active','النشطون',st.active],['expired','المنتهون',st.expired],['cancelled','الملغاة',st.cancelled]]
     .map(([k,l,n])=>`<button class="btn btn-sm ${SUBS_F===k?'btn-gold':'btn-ghost'}" onclick="subsFilter('${k}')">${l}${n!=null?` (${HR_ar(n)})`:''}</button>`).join('');
   const typeTabs=[
     ['all','كل الأنواع',allRows.length],
     ['paid','💳 الدافعون فعلياً (مدفوع)',paidRows.length],
+    ['trial','التجربة المجّانيّة',trialRows.length],
     ['manual','🎁 المنح المجانية (يدوي)',manualRows.length]
   ].map(([k,l,n])=>`<button class="btn btn-sm ${SUBS_TYPE===k?'btn-gold':'btn-ghost'}" onclick="subsTypeFilter('${k}')">${l} (${HR_ar(n)})</button>`).join('');
   const body=rows.length?`<div style="overflow:auto"><table class="hr-table"><thead><tr><th>المشترك</th><th>النوع والمنصّة</th><th>الحالة</th><th>الخطة</th><th>ينتهي</th><th>إجراءات</th></tr></thead><tbody>
@@ -732,9 +754,10 @@ function subsRender(){
       const platBadge=isManual
         ?`<span class="pill" style="background:rgba(139,92,246,.18);color:#a78bfa">منحة مجانية · يدوي</span>`
         :`<span class="pill" style="background:rgba(34,197,94,.18);color:#22c55e">مدفوع · ${esc(s.platform||'—')}</span>`;
+      const typeBadge=hrIsTrial(s)?`<span class="pill" style="background:rgba(245,158,11,.18);color:#f59e0b">تجربة · ${s.platform==='trial'?'الموقع':'آبل'}</span>`:platBadge;
       return `<tr>
       <td><b>${esc(s.displayName||'—')}</b><div style="font-size:11px;color:var(--muted)" dir="ltr">${esc(s.email||'')}</div></td>
-      <td>${platBadge}</td>
+      <td>${typeBadge}</td>
       <td>${subsStatusChip(s.status)}</td>
       <td>${esc(s.planId||'—')}</td>
       <td>${hrDate(s.currentPeriodEnd)}</td>

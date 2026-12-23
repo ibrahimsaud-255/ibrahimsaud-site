@@ -1,13 +1,12 @@
 /* ═══════════ رحلة العميل — /api/admin/funnel ═══════════
    من أوّل زيارة إلى الدفع، يوماً بيوم: الأجهزة ← التسجيل ← الاستخدام بعد
    التسجيل ← بدء الدفع ← الدفع. بدل مراقبة Realtime في GA4 طول اليوم
-   (طلب إبراهيم ١١ نوفمبر ٢٠٢٦). الهدف: ٢٠ ألف ريال شهرياً ≈ ٣ اشتراكات جديدة
-   يومياً. الخادم: artifacts/api-server/src/routes/admin/funnel.ts (ريبو حروف).
+   (طلب إبراهيم ١١ نوفمبر ٢٠٢٦). الهدف: ٢٠ ألف ريال شهرياً وعدد الاشتراكات من أسعار الباقات. الخادم: artifacts/api-server/src/routes/admin/funnel.ts (ريبو حروف).
    يستعمل أصناف .hru من تبويب الاستخدام (HRU_CSS) + HRF_CSS هنا.
    تعريفات فقط؛ التسجيل في HR_VIEWS داخل 99-boot.js. */
 let HRF_DAYS=14,HRF_DATA=null;
-const HRF_GOAL_PER_DAY=3;            // ٣ اشتراكات جديدة يومياً ≈ ٧٠٠ مشترك نشط ≈ ٢٠ ألف ريال
-const HRF_GOAL_MONTHLY=20000;
+/* الهدف وعدد المشتركين من hrGoalCfg/hrGoalPlan (03-huroof) حسب أسعار الباقات الحاليّة. */
+function hrfGoal(){const g=hrGoalCfg(),p=hrGoalPlan(g.targetRevenue);return {rev:Number(g.targetRevenue),subs:Number(g.targetSubscribers),perDay:p.newPerDay,perMonth:p.newPerMonth};}
 const HRF_STAGES=[
   {k:'devices',  name:'زاروا واستخدموا', note:'أجهزة مختلفة فتحت لعبة أو أداة أو درساً', icon:'monitor-smartphone',color:'#38bdf8'},
   {k:'signups',  name:'سجّلوا حساباً',     note:'حسابات جديدة في المدّة',                    icon:'user-plus',        color:'#a78bfa'},
@@ -108,23 +107,24 @@ function hrfChannel(r){const s=String(r.source||'').toLowerCase(),m=String(r.med
   if(!s)return 'مباشر أو غير معروف';
   return s;}
 function hrfGoalCards(f){
+  const G=hrfGoal();
   const st=f.stages,pv=f.prevStages,paying=f.paying||[];
   const paid=paying.filter(p=>p.platform==='telr'||p.platform==='revenuecat').reduce((a,p)=>a+Number(p.n||0),0);
   const gifts=paying.filter(p=>p.platform==='manual').reduce((a,p)=>a+Number(p.n||0),0);
   const orgs=paying.filter(p=>p.platform==='organization').reduce((a,p)=>a+Number(p.n||0),0);
-  const perDay=st.paid/f.days,prog=Math.min(perDay/HRF_GOAL_PER_DAY*100,100);
+  const perDay=st.paid/f.days,prog=Math.min(perDay/G.perDay*100,100);
   return `<div class="hf-goal">
     <div class="hu-card hu-hero" style="grid-row:auto">
       <div class="hu-lbl"><i data-lucide="badge-check"></i> يدفعون الآن</div>
       <div class="hu-big">${hrfN(paid)}<small>مشترك</small></div>
-      <div class="hu-note">تلر وآبل فقط. ${gifts?`و<b>${hrfN(gifts)}</b> منحة مجّانيّة لا تُحسب`:''}${orgs?` و<b>${hrfN(orgs)}</b> مقعد مدارس`:''}.<br>الهدف ≈ <b>٧٠٠</b> مشترك (${hrfN(HRF_GOAL_MONTHLY)} ريال شهرياً).</div>
-      <div class="hf-prog"><i style="width:${Math.max(paid/700*100,1)}%"></i></div>
+      <div class="hu-note">تلر وآبل فقط. ${gifts?`و<b>${hrfN(gifts)}</b> منحة مجّانيّة لا تُحسب`:''}${orgs?` و<b>${hrfN(orgs)}</b> مقعد مدارس`:''}.<br>الهدف ≈ <b>${hrfN(G.subs)}</b> مشترك (${hrfN(G.rev)} ريال شهرياً).</div>
+      <div class="hf-prog"><i style="width:${Math.max(Math.min(paid/G.subs*100,100),1)}%"></i></div>
     </div>
     <div class="hu-card">
       <div class="hu-lbl"><i data-lucide="target"></i> اشتراكات جديدة</div>
       <div class="hu-big">${hrfN(st.paid)}<small>في ${hrfN(f.days)} يوماً</small></div>
       <div class="hf-prog"><i style="width:${Math.max(prog,1)}%"></i></div>
-      <div class="hu-note">المعدّل <b>${hrfN(perDay,perDay<1?2:1)}</b> يومياً، والهدف <b>${hrfN(HRF_GOAL_PER_DAY)}</b> يومياً ${hrfDelta(st.paid,pv.paid)}</div>
+      <div class="hu-note">المعدّل <b>${hrfN(perDay,perDay<1?2:1)}</b> يومياً، والهدف <b>${hrfN(G.perDay)}</b> يومياً (نحو ${hrfN(G.perMonth)} في الشهر) ${hrfDelta(st.paid,pv.paid)}</div>
     </div>
     <div class="hu-card">
       <div class="hu-lbl"><i data-lucide="wallet"></i> حُصِّل عبر تلر</div>
@@ -169,12 +169,13 @@ function hrfFunnelCard(f){
     <div class="hu-note" style="margin-top:12px">الشكل يوضّح وين ينزل الناس، والأرقام المكتوبة هي العدد الحقيقيّ.</div>
   </div>`;}
 function hrfSay(f){
+  const G=hrfGoal();
   const st=f.stages,d=f.days,avgDev=st.devices/d;
   const rate=st.devices?st.paid/st.devices:0;
   let need='';
   if(st.paid>0&&rate>0){
-    const devNeed=HRF_GOAL_PER_DAY/rate,x=devNeed/Math.max(avgDev,1);
-    need=`بهذه النسبة، لتصل إلى <b>${hrfN(HRF_GOAL_PER_DAY)} اشتراكات يومياً</b> تحتاج تقريباً <b>${hrfN(Math.round(devNeed/10)*10)} جهاز يومياً</b> (الآن ${hrfN(avgDev)}، أي <b>${hrfN(x,1)}×</b>). أو ترفع النسبة نفسها، وهذا أرخص من زيادة الإعلان.`;
+    const devNeed=G.perDay/rate,x=devNeed/Math.max(avgDev,1);
+    need=`بهذه النسبة، لتصل إلى <b>معدّل ${hrfN(G.perDay)} في اليوم</b> تحتاج تقريباً <b>${hrfN(Math.round(devNeed/10)*10)} جهاز يومياً</b> (الآن ${hrfN(avgDev)}، أي <b>${hrfN(x,1)}×</b>). أو ترفع النسبة نفسها، وهذا أرخص من زيادة الإعلان.`;
   }else need='ما فيه دفع في هذه المدّة، فلا يمكن حساب الطريق إلى الهدف بعد. جرّب مدّة أطول.';
   const sRate=hrfPct(st.signups,st.devices),pRate=hrfPct(st.paid,st.signups);
   return `<div class="hu-card" style="margin-bottom:16px">
