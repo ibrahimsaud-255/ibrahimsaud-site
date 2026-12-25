@@ -221,6 +221,14 @@ function billToModal(type, id) {
 function dcMenu(items) {
   return `<details class="doc-more"><summary class="btn btn-ghost"><i data-lucide="ellipsis"></i> المزيد</summary><div class="doc-more-menu" onclick="this.parentElement.open=false">${items.join('')}</div></details>`;
 }
+/* رابط خاصّ يفتح به العميل العرض وينزّله PDF — الصفحة /quote/ والدالّة quote_link */
+async function copyQuoteLink(id) {
+  await saveCloud();
+  const { data, error } = await sb.rpc('quote_link', { p_id: id });
+  if (error || !data) { alert('تعذّر إنشاء الرابط: ' + ((error && error.message) || '')); return; }
+  const u = 'https://ibrahimsaud.com/quote/?t=' + data;
+  try { await navigator.clipboard.writeText(u); dcToast('نُسخ رابط العرض'); } catch (e) { prompt('انسخ الرابط:', u); }
+}
 function openDoc(type, id) {
   const isInv = type === 'invoice'; const k = isInv ? 'invoices' : 'sales'; const d = S[k].find(x => x.id === id); if (!d) { renderDocs(type); return; }
   const s = S.settings; const ct = S.contacts.find(c => c.id === d.contactId) || {};
@@ -247,6 +255,7 @@ function openDoc(type, id) {
     if (!d.issued) acts.push(`<button class="btn btn-ghost" onclick="billToModal('invoice','${id}')"><i data-lucide="building-2"></i> ${d.billTo ? 'تغيير الجهة' : 'باسم جهة'}</button>`);
   }
   more.push(`<button onclick="sendEmail('${type}','${id}')"><i data-lucide="mail"></i> إرسال بالإيميل (PDF مرفق)</button>`);
+  if (!isInv && !cancelled) more.push(`<button onclick="copyQuoteLink('${id}')"><i data-lucide="link"></i> رابط العميل</button>`);
   more.push(`<button onclick="printDoc('${type}','${id}')"><i data-lucide="printer"></i> طباعة</button>`);
   if (!(isInv && d.issued)) more.push(`<button onclick="docModal('${type}','${id}',null,()=>openDoc('${type}','${id}'))"><i data-lucide="pencil"></i> تعديل</button>`);
   more.push(`<button onclick="copyDocText('${type}','${id}')"><i data-lucide="copy"></i> نسخ النصّ</button>`);

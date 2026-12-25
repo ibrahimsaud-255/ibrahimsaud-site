@@ -1,0 +1,35 @@
+/* عبق: الفكرة من شعارهم، زهرة مرسومة بقلم الخط. بتلات تتفتح من نقطة واحدة وتحمل كل بتلة رقماً منشوراً، وساق ذهبي يحمل الأثر */
+:root{--plum:#141E2C;--plum9:#0E1622;--plum1:#F8F4EA;--coral:#9E7A31;--coralT:#7A5B1D;--sun:#D9BF87;--teal:#9E7A31;--tealT:#7A5B1D;--ink:#141E2C;--body:#4A505A;--line:#E7DFCD;--gold:#D9BF87}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--plum);font-weight:900;font-size:20px;line-height:1.35}.logo img{height:60px}.logo small{display:block;font-weight:500;font-size:13px;color:var(--body)}
+.top{border:0}
+/* الواجهة */
+.bl{position:relative;background:radial-gradient(90% 75% at 50% 100%,#33404F 0,#1B2736 42%,#141E2C 76%);color:#E9E4D8;overflow:hidden;text-align:center;isolation:isolate}
+.bl .t{position:relative;z-index:2;padding-block:54px 0}.bl .eb{color:var(--gold);font-weight:500}
+.bl h1{color:#fff;font-weight:900;font-size:clamp(44px,6.6vw,92px);line-height:1.4;margin-block:4px 6px}.bl h1 em{font-style:normal;color:var(--gold)}
+.bl .lead{font-size:19px;max-width:52ch;margin:0 auto 26px}.bl .cta{justify-content:center}.bl .btn{background:var(--gold);color:#141E2C}.bl .btn:hover{background:#fff}.bl .btn.line{background:none;color:#fff;box-shadow:inset 0 0 0 2px #ffffff80}
+.bl :focus-visible{outline-color:#fff}
+.fan{display:block;width:min(1240px,100%);height:auto;margin:-34px auto 0;stroke:none}.fan.m{display:none}
+.fan g.p{transform:rotate(var(--a));transform-origin:var(--ox) var(--oy);animation:open 1.5s var(--ease) both;animation-delay:calc(var(--i)*70ms)}@keyframes open{from{transform:rotate(calc(var(--a)*.5)) scale(.7)}}
+.fan text{font-family:T,Tahoma,sans-serif;text-anchor:middle;fill:#fff}.fan .n{font-weight:900}.fan .l{font-weight:500;fill:#F1E6CD}.fan .dk .n,.fan .dk .l{fill:#141E2C}.fan .tx{animation:fi .7s .8s both}@keyframes fi{from{opacity:0}}
+/* البرامج: ورقتان متقابلتان ثم النادي */
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:18px}.lf{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:430px;padding:56px clamp(34px,6vw,92px);text-decoration:none;overflow:hidden;transition:transform .5s var(--ease)}
+.lf:nth-child(1){background:#EFE3C6;color:#3E3A30;border-radius:0 250px 0 250px}.lf:nth-child(2){background:var(--plum);color:#D8DCE2;border-radius:250px 0 250px 0}
+.lf small{font-size:16px;font-weight:500}.lf h3{font-size:clamp(62px,8vw,116px);font-weight:900;line-height:1.35;color:inherit}.lf:nth-child(1) h3{color:var(--plum)}.lf:nth-child(2) h3{color:var(--gold)}.lf p{max-width:34ch}.lf b{margin-block-start:14px;font-weight:700}
+.lf:hover{transform:translateY(-5px)}
+.cl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px 56px;margin-block-start:18px;padding:40px clamp(26px,5vw,72px);background:linear-gradient(100deg,#E2C88F,#CDAA62);color:#141E2C;border-radius:125px 0 125px 0;text-decoration:none}.cl h3{font-size:clamp(32px,3.6vw,50px);font-weight:900}.cl .n{font-size:clamp(50px,6vw,84px);font-weight:900;line-height:1.1;direction:ltr}.cl .n+small{font-size:16px;font-weight:500}
+/* الساق */
+.stem{background:var(--plum1)}.stem ol{position:relative;list-style:none;margin:0;padding:10px 0 0}.stem ol::before{content:"";position:absolute;inset-block:0;inset-inline-start:50%;width:3px;margin-inline-start:-1.5px;background:linear-gradient(#9E7A31,#D9BF87)}
+.stem li{position:relative;width:50%;padding-block:22px 40px;padding-inline-end:110px}.stem li:nth-child(even){margin-inline-start:50%;padding-inline:110px 0}.stem li+li{margin-block-start:-56px}
+.stem li>svg{position:absolute;top:34px;inset-inline-end:-2px;width:96px;height:62px;fill:#9E7A31;stroke:none}.stem li:nth-child(even)>svg{inset-inline:-2px auto;transform:scaleX(-1);fill:#141E2C}
+.stem h3{font-size:25px;font-weight:900}.fg{display:flex;flex-wrap:wrap;gap:10px 38px;margin:14px 0 0}.fg div{display:flex;flex-direction:column-reverse}.fg dd{margin:0;font-size:52px;font-weight:900;line-height:1.15;color:var(--plum);direction:ltr;text-align:right}.fg dt{font-size:15.5px}
+/* عن عبق */
+.wh{display:grid;grid-template-columns:4fr 7fr;gap:80px;align-items:center}.wh>img{width:min(300px,70%);margin-inline:auto}.wh .big{font-size:clamp(21px,2.2vw,28px);line-height:1.8;color:var(--ink);margin-block:14px 22px}
+.end{background:var(--plum);color:#E3E5E9}.end h2{color:#fff}.end .btn{background:var(--gold);color:#141E2C}.end .btn.line{color:#fff;box-shadow:inset 0 0 0 2px #ffffff80}.end+footer{border-block-start:1px solid #ffffff24}footer{color:#D5D9DF}
+.pgl{display:grid;gap:18px}.pgl .lf{min-height:380px}
+.leafp{display:grid;place-items:center;aspect-ratio:1;background:var(--b);border-radius:0 46% 0 46%;padding:30px;text-align:center}.leafp b{font-size:clamp(54px,7vw,100px);font-weight:900;color:var(--f);line-height:1.4}
+input,select,textarea{border-color:#8E8468}
+@media(max-width:960px){.fan{margin-block-start:-10px}.wh{grid-template-columns:1fr;gap:34px}.wh>img{width:190px;margin-inline:0}.stem li,.stem li:nth-child(even){width:auto;margin-inline-start:0;padding-inline:84px 0;padding-block:14px 30px}.stem li+li{margin-block-start:0}.stem ol::before{inset-inline-start:2px}.stem li>svg,.stem li:nth-child(even)>svg{inset-inline:0 auto;transform:scaleX(-1);width:66px;height:43px;top:20px}}
+@media(max-width:760px){.lv{grid-template-columns:1fr}.lf{min-height:330px;padding:44px 40px}.lf:nth-child(1){border-radius:0 150px 0 150px}.lf:nth-child(2){border-radius:150px 0 150px 0}.cl{grid-template-columns:1fr;border-radius:80px 0 80px 0;padding:44px 40px}.fan.d{display:none}.fan.m{display:block}.bl .t{padding-block-start:34px}.bl .lead{font-size:17.5px}.logo{font-size:17px}.logo img{height:48px}.fg dd{font-size:42px}}
+.bl{background-color:#1B2736}.bl .lead{text-wrap:balance}.cl .n{text-align:right}
+@media(max-width:760px){.bl .lead{max-width:34ch}}
+.row span[dir=ltr]{margin-inline-start:0;margin-right:auto}

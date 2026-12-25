@@ -82,6 +82,10 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matc
 if(typeof apInit==='function')apInit();
 ;
 
+/* ⤶ 01-core.js — عروض أُصدرت من خارج اللوحة وهي مفتوحة */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullIssuedQuotes()});
+;
+
 /* ⤶ 19-freeform.js · سطر الأصل 6582 */
 bootstrap();
 ;
