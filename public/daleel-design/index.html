@@ -2,47 +2,40 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><title>معاينة تصميم ثالث</title>
-<meta name="claude:search" content="معاينة تفاعلية لمقترح تصميم موقع ثالث ولوحة تحكمه: الرئيسية ودليل الجهات والميديا، ونظرة عامة وإدارة الجهات والمنح والحلقات. شعار ثالث وألوانه وعلامة المعيّنات الثلاثة، وألواح زجاجية ووضع فاتح وداكن وعرض للجوال. البيانات توضيحية. Nonprofit directory website and admin dashboard UI design preview.">
+<meta name="claude:search" content="معاينة تفاعلية لمقترح تصميم موقع ثالث ولوحة تحكمه: الرئيسية ودليل الجهات والميديا، ونظرة عامة وإدارة الجهات والمنح والحلقات. شعار ثالث وألوانه وعلامة المعيّنات الثلاثة، وألواح زجاجية وموقع فاتح ثابت ولوحة بخلفيات ووضع داكن. البيانات توضيحية. Nonprofit directory website and admin dashboard UI design preview.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="معاينة تفاعلية لتصميم موقع ثالث ولوحة تحكمه.">
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_SA"><meta property="og:url" content="https://ibrahimsaud.com/daleel-design/">
 <meta property="og:title" content="تصميم ثالث"><meta property="og:description" content="معاينة تفاعلية للموقع ولوحة التحكم، مع ملفات التصميم للمبرمجين.">
-<meta property="og:image" content="https://ibrahimsaud.com/daleel-design/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="موقع ثالث ولوحة تحكمه">
+<meta property="og:image" content="https://ibrahimsaud.com/daleel-design/og.jpg?v=2"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="موقع ثالث ولوحة تحكمه">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/fonts.css">
 <style>
 *{box-sizing:border-box}
-body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#002729;color:#fff;font:15px/1.5 Alexandria,system-ui,sans-serif}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:7px 14px}
-h1{font-size:16px;margin:0;display:flex;align-items:center;gap:6px;color:#E6E7E8}h1 small{font-weight:400;font-size:13px;color:#89E3B4;margin-inline-start:8px}
-nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-#set{display:flex;padding:3px;border-radius:99px;background:#001617;margin-inline-start:auto}
-button{font:inherit;font-weight:600;color:#fff;background:none;border:0;border-radius:99px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
-button:hover{background:#004038}button[aria-pressed=true]{background:#fff;color:#002729}#set button[aria-pressed=true]{background:#00C87E;color:#002729}
-a.dl{background:#00C87E;color:#002729;font-weight:600;text-decoration:none;border-radius:99px;min-height:44px;padding:0 18px;display:inline-flex;align-items:center;white-space:nowrap}
-:is(button,a):focus-visible{outline:2px solid #00C87E;outline-offset:-2px}a.dl:focus-visible{outline-color:#fff;outline-offset:2px}
-main{flex:1;min-height:0;display:grid;place-items:center;background:#000F10}
-iframe{border:0;width:100%;height:100%;background:#F3F5F5}
-.phone iframe{width:390px;max-width:100%;height:min(100%,844px);border-radius:30px}
-@media(max-width:760px){#dev,h1 small{display:none}nav{width:100%}button{padding:0 12px;font-size:14px}a.dl{width:100%;justify-content:center}}
+html,body{margin:0;height:100%;overflow:hidden;background:#F3F5F5;font:15px/1.5 Alexandria,system-ui,sans-serif}
+h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+iframe{display:block;border:0;width:100%;height:100vh;height:100dvh}
+/* زرا المعاينة: أسفل اليسار، خارج التصميم نفسه */
+#bar{position:fixed;z-index:2;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:8px;direction:ltr}
+#bar>*{direction:rtl;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.28);border-radius:99px;font:inherit;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:0 10px 26px -10px rgba(0,20,21,.6)}
+#sw{background:#002729;color:#fff}#sw:hover{background:#004038}
+.dl{background:#00C87E;color:#002729}.dl:hover{background:#2BD896}
+#bar :focus-visible{outline:3px solid #fff;outline-offset:0;box-shadow:0 0 0 6px #002729}
+@media(max-width:860px){#bar{left:12px;bottom:calc(12px + env(safe-area-inset-bottom))}#bar>*{padding:0 15px;font-size:13px}#bar.up{bottom:calc(102px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
-<header><h1><svg viewBox="0 0 301 150" height="38" role="img" aria-label="ثالث"><path d="M 219.6 48.34 L 213.48 149.16 L 186.92 149.16 C 186.68 149.16 186.45 149.16 186.21 149.15 C 175.77 148.85 166.1 141.87 157.21 128.19 L 150.75 149.16 L 19.38 149.16 C 13.25 137.88 7.13 126.6 1 115.32 C 2.38 112.98 2.76 112.36 4.15 110.02 L 153.2 110.02 C 155.68 101.16 158.16 92.31 160.64 83.45 L 164.03 83.45 L 164.03 85.9 C 164.15 93.59 166.12 99.47 169.96 103.55 C 173.82 107.86 179.47 110.02 186.92 110.02 L 202.12 110.02 L 203.85 33.39 L 206.04 33.39 Z M 299.99 104.78 L 299.99 116.48 L 290.02 149.16 L 234.61 149.16 L 228.5 48.34 L 242.05 33.39 L 244.23 33.39 L 245.98 110.02 L 291.43 110.02 L 276.05 82.75 L 289.19 69.78 L 291.18 69.78 C 293.63 73.62 295.75 79.17 297.54 86.43 C 299.18 93.42 299.99 99.53 299.99 104.78 M 256.97 51.73 L 268.25 40.45 L 279.54 51.73 L 268.25 63.02 Z M 266.13 34.32 L 277.42 23.03 L 288.71 34.32 L 277.42 45.61 Z M 275.28 51.61 L 286.57 40.32 L 297.86 51.61 L 286.57 62.9 Z M 62.52 71.61 L 73.8 60.32 L 85.09 71.61 L 73.8 82.89 Z M 71.68 54.19 L 82.97 42.9 L 94.25 54.19 L 82.97 65.48 Z M 80.83 71.48 L 92.12 60.19 L 103.41 71.48 L 92.12 82.77 Z" fill="currentColor" stroke="none"/><path d="M 15.46 46.14 C 13.95 47.65 12.08 48.41 9.84 48.41 C 7.49 48.41 5.58 47.65 4.11 46.14 C 2.63 44.63 1.89 42.7 1.89 40.35 C 1.89 37.96 2.63 36.01 4.11 34.5 C 5.58 32.99 7.49 32.23 9.84 32.23 C 12.08 32.23 13.95 33 15.46 34.53 C 16.98 36.06 17.73 38 17.73 40.35 C 17.73 42.7 16.98 44.63 15.46 46.14 M 17.48 35.76 C 16.71 34.42 15.67 33.38 14.35 32.62 C 13.02 31.88 11.52 31.51 9.84 31.51 C 8.2 31.51 6.71 31.88 5.36 32.62 C 4.02 33.38 2.96 34.42 2.18 35.76 C 1.39 37.1 1 38.63 1 40.35 C 1 42.07 1.39 43.59 2.18 44.91 C 2.96 46.23 4.02 47.27 5.36 48.02 C 6.71 48.76 8.2 49.14 9.84 49.14 C 11.48 49.14 12.98 48.76 14.32 48.02 C 15.66 47.27 16.71 46.23 17.48 44.91 C 18.25 43.59 18.63 42.07 18.63 40.35 C 18.63 38.63 18.25 37.1 17.48 35.76 M 7.94 40.18 L 7.94 35.98 L 9.73 35.98 C 10.55 35.98 11.16 36.15 11.55 36.49 C 11.94 36.82 12.14 37.35 12.14 38.05 C 12.14 38.77 11.9 39.3 11.44 39.65 C 10.97 40 10.29 40.18 9.39 40.18 Z M 10.99 40.57 C 11.64 40.45 12.19 40.26 12.61 39.96 C 13.3 39.47 13.65 38.8 13.65 37.94 C 13.65 37.16 13.33 36.55 12.7 36.12 C 12.06 35.7 11.15 35.48 9.95 35.48 L 5.31 35.48 L 5.31 35.98 L 6.6 35.98 L 6.6 44.38 L 5.31 44.38 L 5.31 44.88 L 9.34 44.88 L 9.34 44.38 L 7.94 44.38 L 7.94 40.68 L 9.61 40.68 L 12.19 44.88 L 14.77 44.88 L 14.77 44.38 L 13.54 44.38 Z M 293.67 1 L 292.41 5.8 C 280.62 8.1 268.84 10.41 257.05 12.71 C 257 11.62 256.94 10.52 256.89 9.43 Z" fill="var(--dl-logo-2,#00C87E)" stroke="none"/></svg><small>مقترح تصميم، والبيانات توضيحية</small></h1>
-<div id="set" role="group" aria-label="الجزء"><button data-s="site">الموقع</button><button data-s="dash">لوحة التحكم</button></div>
-<nav aria-label="الصفحات" id="tabs"></nav><button id="dev" aria-pressed="false">عرض الجوال</button><a class="dl" href="daleel-design-system.zip" download>تحميل الملفات (4.5 ميجا)</a></header>
-<main id="stage"><iframe id="f" title="صفحة المعاينة"></iframe></main>
+<main><h1>معاينة تصميم ثالث</h1><iframe id="f" title="صفحة المعاينة"></iframe></main>
+<aside id="bar" aria-label="أدوات المعاينة"><button id="sw" type="button">لوحة التحكم</button><a class="dl" href="daleel-design-system.zip" download>تحميل الملفات (5.6 ميجا)</a></aside>
 <script>{
-const $=i=>document.getElementById(i),set=$('set'),tabs=$('tabs'),f=$('f'),dev=$('dev'),stage=$('stage');
-const P={site:[['site-home','الرئيسية'],['site-organizations','الجهات'],['site-media','الميديا']],dash:[['dash-home','نظرة عامة'],['dash-organizations','الجهات'],['dash-grants','المنح'],['dash-media','الميديا'],['components','المكوّنات']]};
-const all=[...P.site,...P.dash].map(x=>x[0]);
-const mark=p=>{if(!all.includes(p))return;const s=P.site.some(x=>x[0]===p)?'site':'dash';set.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));tabs.innerHTML=P[s].map(([k,n])=>`<button data-p="${k}" aria-pressed="${k===p}">${n}</button>`).join('')};
-const show=()=>{const h=location.hash.slice(1),p=all.includes(h)?h:'site-home';mark(p);f.src='preview/'+p+'.html'};
-const go=p=>{if(location.hash==='#'+p)show();else location.hash=p};
-tabs.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)};set.onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.s==='site'?'site-home':'dash-home')};
+const $=i=>document.getElementById(i),f=$('f'),sw=$('sw'),bar=$('bar');
+const all=['site-home','site-organizations','site-media','dash-home','dash-organizations','dash-grants','dash-media','components'];
+let cur='';
+const mark=p=>{if(!all.includes(p))return;cur=p;const site=p.startsWith('site');sw.textContent=site?'لوحة التحكم':'الموقع';sw.setAttribute('aria-label',site?'انتقل إلى لوحة التحكم':'انتقل إلى الموقع');bar.classList.toggle('up',!site||p==='site-media')};   // up: على الجوال فوق شريط اللوحة ومشغّل الميديا
+const show=()=>{const h=location.hash.slice(1),p=all.includes(h)?h:'site-home';mark(p);f.contentWindow.location.replace(new URL('preview/'+p+'.html',location.href))};
+sw.onclick=()=>{const p=cur.startsWith('site')?'dash-home':'site-home';if(location.hash==='#'+p)show();else location.hash=p};
 f.onload=()=>{try{mark(f.contentWindow.location.pathname.split('/').pop().replace('.html',''))}catch{}};
-dev.onclick=()=>dev.setAttribute('aria-pressed',stage.classList.toggle('phone'));
 addEventListener('hashchange',show);show();
 }</script>
 </body>

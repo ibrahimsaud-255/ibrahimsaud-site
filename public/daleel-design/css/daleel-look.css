@@ -3,11 +3,10 @@
    ───────────────────────────────────────────────────────────────────────
    كل قاعدة تحت html[data-dl-look]، فحذف هذا الوسم يعيد الموقع كما كان.
    تعتمد على أصناف الموقع الموجودة (topbar، main-nav، btn، fg-، ev-، kn-، cr-، es-، pd-، md-) ولا تغيّر HTML ولا المنطق.
-   الوضع الفاتح فقط: ألوان الموقع الحالية مكتوبة مباشرة في مئات المواضع، والداكن يحتاج نقلها إلى رموز أولاً.
+   الموقع العام فاتح وثابت: لا خلفيات ولا وضع داكن ولا خيارات للزائر.
    ═══════════════════════════════════════════════════════════════════════ */
-html[data-dl-look]{--radius:18px;--forest:var(--dl-forest);--accent:var(--dl-green);--platform-green:var(--dl-emerald);--platform-blue:var(--dl-sage);--platform-gold:var(--dl-mint);--platform-violet:var(--dl-forest);--ink:var(--dl-ink);--muted:var(--dl-ink-2)}
+html[data-dl-look]{--dl-sh-float:0 10px 30px -18px rgba(0,39,41,.30),0 0 0 .5px rgba(0,39,41,.10);--radius:18px;--forest:var(--dl-forest);--accent:var(--dl-green);--platform-green:var(--dl-emerald);--platform-blue:var(--dl-sage);--platform-gold:var(--dl-mint);--platform-violet:var(--dl-forest);--ink:var(--dl-ink);--muted:var(--dl-ink-2)}
 html[data-dl-look] body{background:var(--dl-bg)}
-html[data-dl-look] .dl-wall{position:fixed;inset:0;z-index:-1;background:var(--dl-bg) var(--dl-wall,none) center/cover no-repeat}
 
 /* ── الشريط العلوي: لوح زجاجي عائم ── */
 html[data-dl-look] .topbar.design-header{position:sticky;top:10px;width:min(1376px,calc(100% - 28px));margin:10px auto 0;border:1px solid var(--dl-chrome-edge);border-radius:var(--dl-r-card);background:var(--dl-chrome-glass);-webkit-backdrop-filter:var(--dl-blur);backdrop-filter:var(--dl-blur);box-shadow:var(--dl-sh-float)}
@@ -19,8 +18,8 @@ html[data-dl-look] .main-nav>a.active,html[data-dl-look] .nav-group.is-current>s
 html[data-dl-look] .nav-dropdown{border-radius:var(--dl-r-tile);box-shadow:var(--dl-sh-sheet)}
 html[data-dl-look] .design-header .account-button{border-radius:var(--dl-r-pill);min-height:44px;padding-inline:20px}
 
-/* ── لوح الصفحة: كل المحتوى فوق سطح واحد مقروء مهما كانت الخلفية ── */
-html[data-dl-look] main.wrap{width:min(1376px,calc(100% - 28px));margin:14px auto 0;padding:26px 26px 40px;border-radius:32px;background:var(--dl-page-glass);box-shadow:var(--dl-sh-float)}
+/* ── الصفحة: لون فاتح واحد ثابت ── */
+html[data-dl-look] main.wrap{width:min(1376px,calc(100% - 28px));margin:14px auto 0;padding:12px 26px 40px;background:none}
 html[data-dl-look] main.wrap:focus{outline:0}
 
 /* ── الأزرار: كبسولة ── */
@@ -43,15 +42,14 @@ html[data-dl-look] #dialog::backdrop,html[data-dl-look] #site-menu::backdrop{bac
 /* ── التذييل ── */
 html[data-dl-look] .site-footer.design-footer{width:min(1376px,calc(100% - 28px));margin:14px auto;border:0;border-radius:32px;overflow:hidden}
 
-/* ── زر الخلفية في الشريط العلوي. لا Dock في الموقع العام ── */
+/* ── المساعد العائم. لا Dock ولا تغيير خلفية في الموقع العام ── */
 html[data-dl-look] .floating-ai{border-radius:var(--dl-r-pill)}
-html[data-dl-look] .dl-wall-btn{color:var(--dl-accent)}
 @media (max-width:1100px){html[data-dl-look] .topbar .wrap{padding-inline:16px}}
 @media (max-width:800px){
   html[data-dl-look] :is(.topbar.design-header,main.wrap,.site-footer.design-footer){width:calc(100% - 16px)}
   html[data-dl-look] .topbar.design-header{top:8px;margin-top:8px}
   html[data-dl-look] .topbar .wrap{padding-inline:12px 6px}
-  html[data-dl-look] main.wrap{padding:16px 14px 28px;border-radius:26px}
+  html[data-dl-look] main.wrap{padding:8px 6px 28px}
   html[data-dl-look] .site-footer.design-footer{margin-bottom:calc(84px + env(safe-area-inset-bottom));border-radius:26px}
 }
 @media (prefers-reduced-transparency:reduce){html[data-dl-look] .topbar.design-header{background:var(--dl-surface);-webkit-backdrop-filter:none;backdrop-filter:none}}

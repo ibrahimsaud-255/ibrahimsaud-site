@@ -187,7 +187,7 @@ textarea.dl-in{min-height:96px;resize:vertical}
 .dl-walls button[aria-pressed=true] img{outline:3px solid var(--dl-signal);outline-offset:2px}
 
 /* ── هيكل الموقع العام: شريط علوي عائم ── */
-.dl-site{max-width:1320px;margin-inline:auto;padding:12px 24px 32px}
+.dl-site{--dl-sh-float:0 10px 30px -18px rgba(0,39,41,.30),0 0 0 .5px rgba(0,39,41,.10);max-width:1320px;margin-inline:auto;padding:12px 24px 32px}
 .dl-bar-top{position:sticky;top:12px;z-index:15;display:flex;align-items:center;gap:8px;padding:9px 12px 9px 9px;padding-inline:18px 9px;border-radius:var(--dl-r-card);background:var(--dl-chrome-glass);-webkit-backdrop-filter:var(--dl-blur);backdrop-filter:var(--dl-blur);border:1px solid var(--dl-chrome-edge);box-shadow:var(--dl-sh-float)}
 .dl-links{display:flex;gap:2px;margin-inline:auto}
 .dl-links a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--dl-r-pill);color:var(--dl-ink);text-decoration:none;font-size:14.5px;font-weight:500;white-space:nowrap}
@@ -198,15 +198,15 @@ textarea.dl-in{min-height:96px;resize:vertical}
 .dl-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:18px}.dl-foot p{color:var(--dl-ink-2);font-size:13px}
 
 /* ── افتتاحية الرئيسية ── */
-.dl-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px 56px;align-items:center;padding:64px 10px 52px}
+.dl-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px 56px;align-items:center;padding:44px 10px 36px}
 .dl-hero h1{font:var(--dl-t-hero);text-wrap:balance}.dl-hero>div>p{font-size:17px;margin-top:24px;max-width:46ch}
-:root[data-wall=dark] .dl-hero :is(h1,.lead){color:#fff}
 .dl-find{display:flex;gap:6px;align-items:center;margin-top:28px;padding:7px;padding-inline-start:20px;border-radius:var(--dl-r-pill);background:var(--dl-surface-glass);box-shadow:var(--dl-sh-float)}
 .dl-find input{flex:1;min-width:0;border:0;background:none;outline:0;min-height:46px;font-size:16px}.dl-find input::placeholder{color:var(--dl-ink-2)}
 .dl-find:focus-within{box-shadow:0 0 0 3px var(--dl-green),var(--dl-sh-float)}.dl-find .dl-i{color:var(--dl-ink-2)}
 .dl-cta,.dl-cta:hover{background:var(--dl-green);color:var(--dl-midnight)}.dl-cta:hover{background:var(--dl-green-h)}
 /* شبكة الأقسام كأيقونات التطبيقات */
 .dl-springs{padding:26px 14px 22px;border-radius:32px;background:var(--dl-surface-glass);box-shadow:var(--dl-sh-float);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 10px}
+@media (min-width:861px){.dl-springs{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .dl-springs a{display:grid;justify-items:center;gap:9px;text-decoration:none;font-size:13.5px;font-weight:500;color:var(--dl-ink);text-align:center;border-radius:20px}
 .dl-springs .dl-app{width:72px}.dl-springs .dl-app .dl-i{width:33px;height:33px}
 .dl-springs a:hover .dl-app{transform:translateY(-4px)}
@@ -271,3 +271,12 @@ select.dl-in{appearance:none;padding-inline-end:38px;background-image:url("data:
 .dl-app::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,var(--a),var(--b));clip-path:polygon(16.6% 0,83.4% 0,100% 16.6%,100% 83.4%,83.4% 100%,16.6% 100%,0 83.4%,0 16.6%)}
 .dl-app-wall::before{background:var(--dl-wall) center/cover}
 .dl-show>svg.m{inset-inline-end:-26px;top:-46px}
+/* القيادة: الصور كما وردت، والإطار فقط يوحّد حجم الوجهين. لا فلاتر ولا نص ولا زخرفة فوق الصورة */
+.dl-leaders{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dl-leaders figure{margin:0;padding:10px 10px 16px;border-radius:32px;background:#fff;box-shadow:var(--dl-sh-float);text-align:center}
+.dl-leaders figure>div{position:relative;overflow:hidden;aspect-ratio:4/4.6;border-radius:24px;background:#fff}
+.dl-leaders img{position:absolute;display:block;max-width:none}
+.dl-leaders .king img{width:132%;height:auto;left:-15%;top:-6%}
+.dl-leaders .prince img{inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 0}
+.dl-leaders figcaption{display:grid;gap:2px;padding:14px 6px 0;line-height:1.6}.dl-leaders small{font-size:12.5px;color:var(--dl-ink-2)}.dl-leaders b{font-size:15px;font-weight:600;text-wrap:balance}
+@media (max-width:480px){.dl-leaders{gap:10px}.dl-leaders figure{border-radius:26px;padding:8px 8px 14px}.dl-leaders figure>div{border-radius:19px}.dl-leaders b{font-size:14px}}
