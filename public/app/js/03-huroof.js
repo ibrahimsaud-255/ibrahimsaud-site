@@ -34,6 +34,7 @@ const HR_TABS=[
   {id:'manage',name:'التفعيل والأكواد',icon:'user-check'},
   {id:'tquestions',name:'أسئلة المعلمين',icon:'inbox'},
   {id:'tickets',name:'التذاكر',icon:'life-buoy'},
+  {id:'store',name:'المتجر',icon:'shopping-bag'},
   {id:'content',name:'المحتوى',icon:'book-open'},
   {id:'questions',name:'الأسئلة',icon:'help-circle',soon:true},
   {id:'settings',name:'الإعدادات',icon:'settings'},
