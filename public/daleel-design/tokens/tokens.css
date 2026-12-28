@@ -16,7 +16,6 @@
   --dl-surface-glass:rgba(255,255,255,.94);
   --dl-chrome-glass:linear-gradient(180deg,rgba(252,254,254,.90),rgba(240,247,246,.86));
   --dl-chrome-edge:rgba(255,255,255,.65);
-  --dl-page-glass:rgba(247,250,250,.95);    /* لوح الصفحة في daleel-look.css */
   --dl-ink:#002729; --dl-ink-2:#43605E; --dl-ink-3:#869896;
   --dl-fill:rgba(0,39,41,.08); --dl-fill-2:rgba(0,39,41,.05); --dl-fill-3:rgba(0,39,41,.15); --dl-sep:rgba(0,39,41,.13);
   --dl-danger:#B3201F; --dl-danger-fill:#C62828; --dl-danger-soft:rgba(198,40,40,.10);
@@ -45,7 +44,7 @@
 :root[data-theme="dark"]{
   --dl-accent:#89E3B4; --dl-accent-fill:#006B4A; --dl-accent-fill-h:#007A55; --dl-accent-soft:rgba(0,200,126,.16); --dl-signal:#00C87E;
   --dl-bg:#001617; --dl-surface:#06292A; --dl-surface-glass:rgba(2,30,31,.90);
-  --dl-chrome-glass:linear-gradient(180deg,rgba(6,44,45,.84),rgba(1,28,29,.80)); --dl-chrome-edge:rgba(255,255,255,.11); --dl-page-glass:rgba(0,24,25,.93);
+  --dl-chrome-glass:linear-gradient(180deg,rgba(6,44,45,.84),rgba(1,28,29,.80)); --dl-chrome-edge:rgba(255,255,255,.11);
   --dl-ink:#EDF5F4; --dl-ink-2:#A9BEC0; --dl-ink-3:#71878A;
   --dl-fill:rgba(190,228,216,.12); --dl-fill-2:rgba(190,228,216,.08); --dl-fill-3:rgba(190,228,216,.20); --dl-sep:rgba(190,228,216,.15);
   --dl-danger:#FF8A80; --dl-danger-soft:rgba(255,138,128,.15); --dl-warn:#E9C46A; --dl-warn-soft:rgba(234,197,113,.16);
