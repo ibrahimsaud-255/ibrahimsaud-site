@@ -76,7 +76,7 @@ function ctlPaint() {
 async function ctlInvite(id) {
   if (RUSO_DEMO) { rToast('متاح في النظام الفعلي'); return; }
   const r = await fetch('/api/auth/invite', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ member_id: id }) }), j = await r.json(); if (!r.ok) { rToast(j.error, 1); return; }
-  const u = location.origin + j.url; openModal('رابط التفعيل', `<p class="r-sub">أرسله إلى ${esc(memberName(id))} وحده. من يفتحه يضع كلمة المرور.</p><div class="field"><input readonly dir="ltr" value="${esc(u)}" onclick="this.select()" id="ctlUrl"></div>`, async () => { try { await navigator.clipboard.writeText(u); rToast('نُسخ الرابط'); closeModal(); } catch (e) { document.getElementById('ctlUrl').select(); rToast('انسخ الرابط من الخانة'); } }); const b = document.getElementById('mSave'); if (b) b.textContent = 'نسخ الرابط';
+  const u = CONFIG.websiteUrl.replace(/\/$/, '') + j.url; openModal('رابط التفعيل', `<p class="r-sub">أرسله إلى ${esc(memberName(id))} وحده. من يفتحه يضع كلمة المرور.</p><div class="field"><input readonly dir="ltr" value="${esc(u)}" onclick="this.select()" id="ctlUrl"></div>`, async () => { try { await navigator.clipboard.writeText(u); rToast('نُسخ الرابط'); closeModal(); } catch (e) { document.getElementById('ctlUrl').select(); rToast('انسخ الرابط من الخانة'); } }); const b = document.getElementById('mSave'); if (b) b.textContent = 'نسخ الرابط';
 }
 async function ctlSign(inp) { try { const url = await wtUploadFile(inp.files[0], 'mail'), old = (CTL.sig || []).find(x => x.member_id === ME.id); if (old) await RDB.update('signatures', old.id, { url }); else await RDB.insert('signatures', { member_id: ME.id, url }); rToast('حُفظ التوقيع'); renderControl(); } catch (e) { rToast(e.message, 1); } }
 

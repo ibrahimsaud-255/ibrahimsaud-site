@@ -124,6 +124,8 @@ function foot() {
 }
 (async () => {
   const get = async u => { const r = await fetch(u); if (!r.ok || !/json/.test(r.headers.get('content-type') || '')) throw 0; return r.json(); };
-  C = await get('content.json?v=my7c04cx'); try { if (!window.WT_PREVIEW) { const d = await get('/api/public'); if (d.settings) { C = { ...C, ...d, settings: { ...C.settings, ...d.settings }, members: d.members || [], assembly: d.board && d.board.length ? d.board : C.assembly }; LIVE = true; } } } catch {}
+  /* أعضاء البيانات التجريبية «(مثال)» لا يظهرون في الموقع */
+  const real = (a = [], b) => { const r = a.filter(n => !n.includes('(مثال)')); return r.length || !a.length ? r : b; };
+  C = await get('content.json?v=my7vzekn'); try { if (!window.WT_PREVIEW) { const d = await get('/api/public'); if (d.settings) { C = { ...C, ...d, settings: { ...C.settings, ...d.settings }, members: real(d.members, C.members), assembly: d.board && d.board.length ? d.board : C.assembly }; LIVE = true; } } } catch {}
   C.news.sort((a, b) => a.date < b.date ? 1 : -1); C.programs.sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0)); foot(); route(true); addEventListener('hashchange', () => { if (!window.WT_PATH || location.hash.startsWith('#/')) route(); }); if (window.WT_PATH) addEventListener('popstate', () => route());
 })();
