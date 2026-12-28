@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>معاينة تصميم وصال</title>
+<meta name="claude:search" content="معاينة تفاعلية لمقترح تصميم لوحة تحكم وصال: الرئيسية وصندوق الوارد والمستندات والمكوّنات، بخلفيات خضراء وألواح زجاجية ووضع فاتح وداكن وعرض للجوال. البيانات توضيحية. Wessal dashboard UI design preview.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#003F35;color:#fff;font:15px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 14px}
+h1{font-size:16px;margin:0}h1 small{font-weight:400;font-size:13px;color:#D9F4E5;margin-inline-start:8px}
+nav{display:flex;gap:2px;margin-inline-start:auto;overflow-x:auto}
+button{font:inherit;font-weight:600;color:#fff;background:none;border:0;border-radius:99px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
+#dl{background:#C4E970;color:#003F35;font-weight:600;text-decoration:none;border-radius:99px;min-height:44px;padding:0 18px;display:inline-flex;align-items:center;white-space:nowrap}#dl:hover{background:#D3F285}#dl:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button:hover{background:#005C49}button[aria-pressed=true]{background:#fff;color:#003F35}
+button:focus-visible{outline:2px solid #C4E970;outline-offset:-2px}
+main{flex:1;min-height:0;display:grid;place-items:center;background:#00201B}
+iframe{border:0;width:100%;height:100%;background:#F5F7EC}
+.phone iframe{width:390px;max-width:100%;height:min(100%,844px);border-radius:30px}
+@media(max-width:700px){#dev{display:none}#dl{width:100%;justify-content:center}nav{margin:0;width:100%}button{padding:0 11px;font-size:14px}}
+</style>
+</head>
+<body>
+<header><h1>معاينة تصميم وصال<small>مقترح، والبيانات توضيحية</small></h1>
+<nav aria-label="الصفحات" id="tabs"><button data-p="documents">المستندات</button><button data-p="home">الرئيسية</button><button data-p="inbox">صندوق الوارد</button><button data-p="components">المكوّنات</button></nav>
+<button id="dev" aria-pressed="false">عرض الجوال</button>
+<a id="dl" href="wessal-design-system.zip" download>تحميل الملفات (5.7 ميجا)</a></header>
+<main id="stage"><iframe id="f" title="صفحة المعاينة"></iframe></main>
+<script>{
+const T=[...tabs.children],mark=p=>T.forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));
+const show=()=>{const p=T.find(b=>'#'+b.dataset.p===location.hash)?.dataset.p||'documents';mark(p);f.src='preview/'+p+'.html'};
+tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(location.hash==='#'+b.dataset.p)show();else location.hash=b.dataset.p};
+f.onload=()=>{try{mark(f.contentWindow.location.pathname.split('/').pop().replace('.html',''))}catch{}};
+dev.onclick=()=>dev.setAttribute('aria-pressed',stage.classList.toggle('phone'));
+addEventListener('hashchange',show);show();
+}</script>
+</body>
+</html>

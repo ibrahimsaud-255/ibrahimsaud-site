@@ -1,0 +1,61 @@
+/* وصال — رموز التصميم. هذا الملف هو المكان الوحيد للألوان والمقاسات: لا تكتب لوناً مباشراً في أي مكوّن. */
+:root{
+  /* ١) كتاب الهوية 2026 V.2: 003F35 · C4E970 · 46D973 · 89E3B4 · E9EED4 · 009E68
+     والباقي مشتقّ منها أو منقول من --wissal-* في نظامكم */
+  --ws-green-950:#00201B; --ws-green-900:#003F35; --ws-green-800:#005C49; --ws-green-700:#00724C; --ws-green-600:#009E68;
+  --ws-green-400:#46D973; --ws-mint:#89E3B4; --ws-sand:#C4E970; --ws-tint:#D9F4E5; --ws-cream:#F5F7EC; --ws-warm:#E9EED4; --ws-sage:#516C61; --ws-copper:#8A5A12; --ws-blue:#4C728D;
+
+  /* التدرّجان الرسميان (كتاب الهوية 2.2) */
+  --ws-grad-emerald:linear-gradient(0deg,#46D973,#003F35); --ws-grad-mint:linear-gradient(180deg,#89E3B4,#009E68);
+
+  /* ٢) الأدوار — استعملها هي، لا ألوان الهوية مباشرة */
+  --ws-accent:var(--ws-green-700);          /* نص ورموز تفاعلية: ≥4.5:1 على الأبيض */
+  --ws-accent-fill:var(--ws-green-900);     /* تعبئة تحت نص أبيض */
+  --ws-accent-fill-h:#005C49;
+  --ws-on-accent:#FFFFFF;
+  --ws-accent-soft:rgba(0,158,104,.12);
+  --ws-signal:var(--ws-green-600);          /* نقاط وأشرطة ورسوم فقط — لا نص صغير */
+  --ws-bg:var(--ws-cream);
+  --ws-surface:#FFFFFF;
+  --ws-surface-glass:rgba(255,255,255,.94);
+  --ws-chrome-glass:linear-gradient(180deg,rgba(251,253,247,.88),rgba(243,248,240,.84));
+  --ws-chrome-edge:rgba(255,255,255,.65);
+  --ws-ink:#003F35; --ws-ink-2:#3D554B; --ws-ink-3:#8A9C95;
+  --ws-fill:rgba(0,63,53,.08); --ws-fill-2:rgba(0,63,53,.055); --ws-fill-3:rgba(0,63,53,.14);
+  --ws-sep:rgba(0,63,53,.13);
+  --ws-danger:#B3201F; --ws-danger-fill:#C62828; --ws-danger-soft:rgba(198,40,40,.10);
+  --ws-warn:#7E5210; --ws-warn-soft:rgba(217,180,74,.24);
+  --ws-info:#3F627B; --ws-info-soft:rgba(76,114,141,.15);
+  --ws-bubble-in:#FFFFFF; --ws-bubble-out:#C4E970; --ws-bubble-out-ink:#003F35;
+
+  /* ٣) الخط */
+  --ws-font:"Wesal Grift","Wesal Ping","IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --ws-t-large:700 32px/1.25 var(--ws-font);   /* عنوان الصفحة */
+  --ws-t-title:600 18px/1.4 var(--ws-font);    /* عنوان بطاقة/نافذة */
+  --ws-t-body:400 15px/1.65 var(--ws-font);
+  --ws-t-label:600 13px/1.4 var(--ws-font);
+  --ws-t-caption:400 13px/1.5 var(--ws-font);
+
+  /* ٤) الشكل */
+  --ws-r-sheet:30px; --ws-r-card:26px; --ws-r-tile:18px; --ws-r-field:12px; --ws-r-row:10px; --ws-r-pill:999px;
+  --ws-r-talk:18px 18px 18px 4px;           /* توقيع وصال: فقاعة بزاوية حادّة كشارة AI في الشعار */
+  --ws-s1:4px; --ws-s2:8px; --ws-s3:12px; --ws-s4:16px; --ws-s5:20px; --ws-s6:24px; --ws-s8:32px;
+  --ws-hit:44px; --ws-side-w:252px;
+  --ws-blur:blur(32px) saturate(180%);
+  --ws-sh-card:0 1px 2px rgba(0,32,27,.05),0 0 0 .5px rgba(0,32,27,.07);
+  --ws-sh-float:0 22px 60px -24px rgba(0,32,27,.55),0 2px 6px rgba(0,32,27,.07),inset 0 1px 0 rgba(255,255,255,.7);
+  --ws-sh-sheet:0 40px 100px -30px rgba(0,32,27,.6),0 0 0 .5px rgba(0,32,27,.1);
+  --ws-ease:cubic-bezier(.25,.8,.25,1);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --ws-accent:#6FD6A8; --ws-accent-fill:#007A52; --ws-accent-fill-h:#008A5D; --ws-accent-soft:rgba(111,214,168,.17); --ws-signal:#46D973;
+  --ws-bg:#00120F; --ws-surface:#0E211D; --ws-surface-glass:rgba(10,29,25,.88);
+  --ws-chrome-glass:linear-gradient(180deg,rgba(14,38,33,.80),rgba(8,26,22,.76)); --ws-chrome-edge:rgba(255,255,255,.11);
+  --ws-ink:#EEF5F0; --ws-ink-2:#A9BFB6; --ws-ink-3:#71877F;
+  --ws-fill:rgba(190,230,212,.12); --ws-fill-2:rgba(190,230,212,.09); --ws-fill-3:rgba(190,230,212,.20); --ws-sep:rgba(190,230,212,.15);
+  --ws-danger:#FF8A80; --ws-danger-soft:rgba(255,138,128,.15); --ws-warn:#F2BE5C; --ws-warn-soft:rgba(242,190,92,.15); --ws-info:#93C1F5; --ws-info-soft:rgba(147,193,245,.15);
+  --ws-bubble-in:#17302A; --ws-bubble-out:#005C49; --ws-bubble-out-ink:#EEF5F0;
+  --ws-sh-card:0 0 0 .5px rgba(255,255,255,.09); --ws-sh-float:0 22px 60px -24px #000,inset 0 1px 0 rgba(255,255,255,.08); --ws-sh-sheet:0 40px 100px -30px #000,0 0 0 .5px rgba(255,255,255,.12);
+  color-scheme:dark;
+}

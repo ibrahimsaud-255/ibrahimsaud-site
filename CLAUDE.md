@@ -77,6 +77,7 @@
    تُنشر كما هي. منها `podcast-studio/` (noindex): تأثيث استوديو بودكاست 3D على
    مخطط عميل، محرّكه منسوخ من `app/3d/world.js`؛ المنتجات وروابط أمازون والتوزيع في `products.js`
    (`AMAZON.tag` = معرّف المسوّق)، والأثاث نماذج ABO مضغوطة بـgltf-transform (meshopt+webp).
+   و`wessal-design/` (noindex): معاينة تصميم وصال وحزمة ملفاته للمبرمجين (zip)؛ نسخة منشورة، مصدرها الحزمة نفسها.
 5. **جسر حروف**: تبويب «حروف» في اللوحة (والأدمن React في
    `src/app/admin/huroof-schools/`) ينادي `https://huroofduroos.com/api/admin/*`
    بترويسة `x-system-token` = **جلسة Supabase هذا المشروع** (لا سرّ ثابت)؛
