@@ -20,6 +20,7 @@
   --ws-surface-glass:rgba(255,255,255,.94);
   --ws-chrome-glass:linear-gradient(180deg,rgba(251,253,247,.88),rgba(243,248,240,.84));
   --ws-chrome-edge:rgba(255,255,255,.65);
+  --ws-page-glass:rgba(247,250,242,.92);     /* لوح الصفحة في wessal-shell.css */
   --ws-ink:#003F35; --ws-ink-2:#3D554B; --ws-ink-3:#8A9C95;
   --ws-fill:rgba(0,63,53,.08); --ws-fill-2:rgba(0,63,53,.055); --ws-fill-3:rgba(0,63,53,.14);
   --ws-sep:rgba(0,63,53,.13);
@@ -51,7 +52,7 @@
 :root[data-theme="dark"]{
   --ws-accent:#6FD6A8; --ws-accent-fill:#007A52; --ws-accent-fill-h:#008A5D; --ws-accent-soft:rgba(111,214,168,.17); --ws-signal:#46D973;
   --ws-bg:#00120F; --ws-surface:#0E211D; --ws-surface-glass:rgba(10,29,25,.88);
-  --ws-chrome-glass:linear-gradient(180deg,rgba(14,38,33,.80),rgba(8,26,22,.76)); --ws-chrome-edge:rgba(255,255,255,.11);
+  --ws-chrome-glass:linear-gradient(180deg,rgba(14,38,33,.80),rgba(8,26,22,.76)); --ws-chrome-edge:rgba(255,255,255,.11); --ws-page-glass:rgba(6,22,18,.90);
   --ws-ink:#EEF5F0; --ws-ink-2:#A9BFB6; --ws-ink-3:#71877F;
   --ws-fill:rgba(190,230,212,.12); --ws-fill-2:rgba(190,230,212,.09); --ws-fill-3:rgba(190,230,212,.20); --ws-sep:rgba(190,230,212,.15);
   --ws-danger:#FF8A80; --ws-danger-soft:rgba(255,138,128,.15); --ws-warn:#F2BE5C; --ws-warn-soft:rgba(242,190,92,.15); --ws-info:#93C1F5; --ws-info-soft:rgba(147,193,245,.15);
