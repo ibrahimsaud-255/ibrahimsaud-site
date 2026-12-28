@@ -119,3 +119,6 @@ body.tr-dragging,body.tr-dragging *{cursor:grabbing!important;user-select:none}
   .tr-mbg{padding:0!important}.tr-modal{border-radius:0;min-height:100dvh}
   .tr-done{display:inline-flex}.tr-edit{display:grid;background:transparent}
 }
+
+/* البطاقات لا تنضغط في العمود المزدحم */
+.tr-cards>*{flex:none}

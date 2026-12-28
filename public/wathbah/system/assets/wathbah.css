@@ -147,3 +147,10 @@ html:not(.ap-dark) .modal-foot .btn[style*="--bad"],html:not(.ap-dark) .modal-fo
 /* الشريط العلوي يبقى مقروءاً حين تمرّ البطاقات البيضاء تحته */
 html.has-wp.wp-dark:not(.ap-dark) .content-top{background:rgba(30,18,34,.86)!important}html.has-wp.wp-dark:not(.ap-dark) .content-top :is(h1,h2,b,span,.ct-title,.ct-date){color:#fff}
 html:not(.ap-dark) .modal-foot #mDel,html:not(.ap-dark) .modal-foot .ap-del{color:#B80016!important}
+
+/* المساعد */
+.ag-steps{margin:12px 0;padding-inline-start:22px;display:grid;gap:6px;color:var(--tx2);font-size:14px;line-height:1.8}
+.ag-doc{line-height:1.9;font-size:15px}.ag-doc h3{margin:16px 0 6px;font-size:17px}.ag-doc p{margin:0 0 8px}.ag-doc ul{margin:0 0 8px;padding-inline-start:20px}
+.ag-pick{display:flex;gap:10px;align-items:flex-start;padding:10px 0;cursor:pointer}.ag-pick input{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--accent-fill,#652F68)}.ag-pick small{display:block;color:var(--tx2)}
+.ag-task{display:grid;grid-template-columns:1fr minmax(150px,220px);gap:10px;align-items:center;border-bottom:1px solid var(--line)}
+@media(max-width:640px){.ag-task{grid-template-columns:1fr;padding-bottom:10px;gap:0}}
