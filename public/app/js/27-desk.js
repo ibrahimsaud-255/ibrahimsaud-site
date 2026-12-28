@@ -11,7 +11,7 @@
 const DK = { edit: false, drag: null, timer: null, badges: {} };
 const DK_DOCK_MAX = 4;
 const DK_DOCK_DEF = ['huroof', 'invoicing', 'sales', 'accounting'];
-const DK_ORDER_DEF = ['home', 'dashboards', 'invoicing', 'accounting', 'contacts', 'pipeline', 'partners', 'collab', 'quotedesign', 'pricing', 'products', 'subs', 'suppliers', 'habits', 'boards', 'sitework', 'blog', 'newsletter', 'dshop', '_3d', 'settings', '_wall'];
+const DK_ORDER_DEF = ['home', 'outreach', 'dashboards', 'invoicing', 'accounting', 'contacts', 'pipeline', 'partners', 'collab', 'quotedesign', 'pricing', 'products', 'subs', 'suppliers', 'habits', 'boards', 'sitework', 'blog', 'newsletter', 'dshop', '_3d', 'settings', '_wall'];
 const DK_EXTRA = [
   { id: 'settings', name: 'الإعدادات', icon: 'settings', c: '#AEAEB2,#636366' },
   { id: '_3d', name: 'الاستوديو 3D', icon: 'box', c: '#64D2FF,#0A60D6', href: './3d/' },

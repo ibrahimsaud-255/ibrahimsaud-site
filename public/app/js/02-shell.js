@@ -14,6 +14,7 @@ const APPS=[
   {id:'huroof',name:'حروف ودروس',icon:'graduation-cap'},
   {id:'dashboards',name:'لوحات البيانات',icon:'layout-dashboard'},
   {id:'sales',name:'المبيعات',icon:'trending-up'},
+  {id:'outreach',name:'رسائل واتساب',icon:'message-circle'},
   {id:'partners',name:'الشركات',icon:'building-2'},  // كان «الشركاء والعمولات» — صار قسماً داخل «الشركات» (المعرّف partners باقٍ للبيانات)
   {id:'collab',name:'المتعاونون',icon:'handshake'},
   {id:'invoicing',name:'الفوترة',icon:'receipt-text'},
@@ -42,6 +43,7 @@ const LAUNCH=[
   {id:'huroof',name:'حروف ودروس',icon:'graduation-cap',c:'#f5a623,#d97706'},
   {id:'dashboards',name:'لوحات البيانات',icon:'layout-dashboard',c:'#3b82f6,#2563eb'},
   {id:'sales',name:'المبيعات',icon:'trending-up',c:'#22c55e,#16a34a'},
+  {id:'outreach',name:'رسائل واتساب',icon:'message-circle',c:'#34C759,#0A6B3B'},
   {id:'partners',name:'الشركات',icon:'building-2',c:'#0ea5e9,#1e3a8a'},
   {id:'collab',name:'المتعاونون',icon:'handshake',c:'#22c55e,#15803d'},
   {id:'invoicing',name:'الفوترة',icon:'receipt-text',c:'#f5a623,#d97706'},

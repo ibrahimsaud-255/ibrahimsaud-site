@@ -1,0 +1,20 @@
+/* رسائل واتساب (js/32-outreach.js) */
+.wsr-t,.wsr-acts,.wsr-q,.wsr-l{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wsr-t{margin:0 0 14px}
+.wsr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.wsr-g>.empty{grid-column:1/-1}
+#main .wsr-c{padding:0;margin:0;overflow:hidden}
+.wsr-c>img{display:block;width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover}
+.wsr-b{padding:16px}
+#main .wsr-b h3{margin:0;font-size:19px;line-height:1.5}
+.wsr-m{margin:2px 0 12px;color:var(--ap-l2,var(--muted));font-size:15px;line-height:1.7}
+.wsr-m b{color:var(--ink)}
+.wsr-acts .btn,.wsr-q .btn,.wsr-t .btn{min-height:44px}
+#main .wsr-c a.btn-wa{flex:1 1 100%;justify-content:center;min-height:52px;font-size:17px;background:#0A6B3B!important;color:#fff!important;border:0!important}
+#main .wsr-c a.btn-wa svg{color:#fff!important}
+.wsr-q{padding:12px;border-radius:14px;background:var(--accent-soft)}
+.wsr-q b{flex:1 1 100%}
+.wsr-n{margin:12px 0 0;padding:10px 30px 10px 14px;border-radius:14px;background:#FFF0D9;color:#6B3D00;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+html.ap-dark .wsr-n{background:#3A2A10;color:#FFD79A}
+.wsr-l{margin:8px 0 0;gap:0 16px}
+.wsr-l a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-decoration:underline}

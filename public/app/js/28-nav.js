@@ -7,7 +7,7 @@
  */
 const NV_GROUPS = [
   ['', ['home', 'desktop', 'huroof', 'dashboards']],
-  ['المبيعات والعملاء', ['sales', 'pipeline', 'contacts', 'partners', 'collab', 'quotedesign', 'pricing']],
+  ['المبيعات والعملاء', ['sales', 'outreach', 'pipeline', 'contacts', 'partners', 'collab', 'quotedesign', 'pricing']],
   ['المال', ['invoicing', 'accounting', 'subs', 'products', 'suppliers', 'dshop']],
   ['العمل', ['projects', 'calendar', 'boards', 'habits']],
   ['الموقع والمحتوى', ['sitework', 'blog', 'newsletter']],
