@@ -806,10 +806,6 @@ function renderDashboards(){
   const due=allInv.reduce((a,i)=>a+invDue(i),0);
   const invoicedTotal=allInv.reduce((a,i)=>a+invTotal(i),0);
   const quotes=S.sales||[];const openQuotes=quotes.filter(q=>q.status==='draft'||q.status==='sent').length;
-  const months=[];const now=new Date();
-  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({k:ymKey(d),lbl:d.toLocaleDateString('ar',{month:'short'}),v:0})}
-  allInv.forEach(inv=>{const pays=(inv.payments&&inv.payments.length)?inv.payments:(inv.status==='paid'?[{date:inv.paidDate||inv.date,amount:invTotal(inv)}]:[]);pays.forEach(p=>{const k=(p.date||'').slice(0,7);const mm=months.find(x=>x.k===k);if(mm)mm.v+=Number(p.amount||0)})});
-  const maxM=Math.max(1,...months.map(m=>m.v));
   const byC={};allInv.forEach(i=>{const n=resolveClientName(i);byC[n]=(byC[n]||0)+invTotal(i)});
   const top=Object.entries(byC).sort((a,b)=>b[1]-a[1]).slice(0,6);const maxC=Math.max(1,...top.map(t=>t[1]));
   const qStages=[{k:'draft',l:'عرض سعر'},{k:'sent',l:'مُرسل'},{k:'sale',l:'أمر بيع'},{k:'cancel',l:'ملغى'}];
@@ -829,9 +825,7 @@ function renderDashboards(){
       <div class="stat"><span class="ic"><i data-lucide="file-text"></i></span><div class="v">${openQuotes}</div><div class="l">عروض أسعار مفتوحة</div></div>
     </div>
     <div class="grid">
-      <div class="card" style="grid-column:span 2;min-width:300px"><h3><i data-lucide="trending-up"></i> الإيرادات المحصّلة — آخر 6 أشهر</h3>
-        <div style="display:flex;align-items:flex-end;gap:14px;height:170px;padding-top:10px">
-        ${months.map(m=>`<div style="flex:1;text-align:center"><div style="height:${Math.round(m.v/maxM*130)}px;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:7px 7px 0 0;min-height:3px"></div><div style="font-size:11px;color:var(--muted);margin-top:6px">${m.lbl}</div><div style="font-size:11px">${m.v?Math.round(m.v):''}</div></div>`).join('')}</div></div>
+      ${incCardHTML(6)}
       <div class="card" style="grid-column:span 2;min-width:300px"><h3><i data-lucide="users"></i> المبيعات حسب العميل</h3>
         ${top.length?top.map(([n,v])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%">${esc(n)}</span><span style="font-weight:700">${money(v)}</span></div><div style="height:11px;background:var(--panel3);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(v/maxC*100)}%;background:linear-gradient(90deg,var(--gold),var(--gold2))"></i></div></div>`).join(''):'<p style="color:var(--muted)">لا مبيعات بعد.</p>'}</div>
       <div class="card" style="grid-column:span 2;min-width:300px"><h3><i data-lucide="git-branch"></i> مسار العملاء
@@ -855,7 +849,7 @@ function renderDashboards(){
       <div class="card"><h3><i data-lucide="receipt-text"></i> آخر الفواتير</h3>${miniList(allInv.slice(-5).reverse(),i=>`${esc(resolveClientName(i))} — ${money(invTotal(i))} ${pill(i.status)}`,'لا فواتير')}</div>
       <div class="card"><h3><i data-lucide="calendar-clock"></i> مواعيد قادمة</h3>${miniList(S.appointments.filter(a=>a.datetime>=new Date().toISOString()).sort((a,b)=>a.datetime.localeCompare(b.datetime)).slice(0,5),a=>`${esc(a.title)} — ${a.datetime.replace('T',' ')}`,'لا مواعيد')}</div>
     </div>`;
-  loadVisits();refreshIcons();
+  loadVisits();incRefresh();refreshIcons();
 }
 async function loadVisits(){const box=document.getElementById('visitsBox');if(!box)return;try{
   const since30=new Date(Date.now()-30*864e5).toISOString();const since1=new Date(Date.now()-864e5).toISOString();

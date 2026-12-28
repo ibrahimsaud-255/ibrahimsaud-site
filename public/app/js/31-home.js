@@ -69,6 +69,7 @@ function renderHome() {
   if (has('prayer')) { loadPrayer(); startPrayerTicker(); }
   if (has('kpi_visits')) loadHomeVisits();
   hwBind(); refreshIcons();
+  if (has('revenue_6m') || has('kpi_collected')) incRefresh();
 }
 function hwEdit(on) { HW.edit = !!on; renderHome(); }
 function hwRemove(k) { const c = homeCfg(); c.layout = hwLayout().filter(x => x.k !== k); hwSave(); renderHome(); }

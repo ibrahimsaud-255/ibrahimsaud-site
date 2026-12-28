@@ -192,7 +192,7 @@ function rerender(){(RENDER[CUR]||renderHome)()}
 const HOME_WIDGETS=[
   {key:'huroof_goal',label:'هدف حروف ودروس',size:'wide',default:true},
   {key:'prayer',label:'مواقيت الصلاة',size:'wide',default:true},
-  {key:'kpi_collected',label:'محصّل الشهر حتى الآن',size:'stat',default:true},
+  {key:'kpi_collected',label:'دخل الشهر حتى الآن',size:'stat',default:true},
   {key:'kpi_due',label:'مستحقات غير مدفوعة',size:'stat',default:true},
   {key:'kpi_habits',label:'عادات اليوم (عدد)',size:'stat',default:true},
   {key:'kpi_visits',label:'زيارات اليوم',size:'stat',default:true},
@@ -200,7 +200,7 @@ const HOME_WIDGETS=[
   {key:'kpi_open_quotes',label:'عروض أسعار مفتوحة',size:'stat',default:false},
   {key:'kpi_pipeline_open',label:'خط المبيعات المفتوح',size:'stat',default:false},
   {key:'kpi_month_sales_count',label:'مبيعات هذا الشهر (عدد)',size:'stat',default:false},
-  {key:'revenue_6m',label:'الإيرادات المحصّلة — آخر ٦ أشهر',size:'wide',default:true},
+  {key:'revenue_6m',label:'الدخل حسب نوعه — آخر ٦ أشهر',size:'wide',default:true},
   {key:'habits_list',label:'قائمة عادات اليوم',size:'card',default:true},
   {key:'followups',label:'متابعات العملاء',size:'card',default:true},
   {key:'recent_invoices',label:'آخر الفواتير',size:'card',default:true},
@@ -229,8 +229,7 @@ function widgetHTML(k){
     case 'huroof_goal':return `<div id="homeHuroofGoalWidget" style="grid-column:1/-1;min-width:300px">${typeof hrGoalCardHTML==='function'?hrGoalCardHTML(false):''}</div>`;
     case 'focus':return `<div class="card" style="grid-column:span 2;min-width:300px"><h3><i data-lucide="brain"></i> تركيز اليوم الواعي</h3><div id="focusWidget"></div></div>`;
     case 'prayer':return `<div class="card" style="grid-column:span 2;min-width:300px"><h3><i data-lucide="moon-star"></i> مواقيت الصلاة</h3><div id="prayerWidget"></div></div>`;
-    case 'revenue_6m':{const ms=homeRevenueMonths(6);const maxM=Math.max(1,...ms.map(m=>m.v));return `<div class="card" style="grid-column:span 2;min-width:300px"><h3><i data-lucide="trending-up"></i> الإيرادات المحصّلة — آخر ٦ أشهر <span style="color:var(--muted);font-weight:400;font-size:12px">· حيّ · حسب تواريخ المدفوعات المسجّلة على الفواتير فقط</span></h3>
-      <div style="display:flex;align-items:flex-end;gap:14px;height:170px;padding-top:10px">${ms.map(m=>`<div style="flex:1;text-align:center;cursor:help" title="${esc(m.lbl)} · ${esc(m.k)} — ${money(m.v)}\n(يُحتسب من مدفوعات الفواتير المسجّلة في هذا الشهر — السجل لا يشمل عروض الأسعار قبل تحويلها لفاتورة)"><div style="height:${Math.round(m.v/maxM*130)}px;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:7px 7px 0 0;min-height:3px"></div><div style="font-size:11px;color:var(--muted);margin-top:6px">${m.lbl}</div><div style="font-size:11px">${m.v?Math.round(m.v):''}</div></div>`).join('')}</div></div>`;}
+    case 'revenue_6m':return incCardHTML(6);   // 33-income: بالألوان حسب نوع الدخل
     case 'habits_list':{const habTotal=H.list.length;const habDone=H.list.filter(h=>habitDone(h.id)).length;const pendingHabits=H.list.filter(h=>!habitDone(h.id));const pendingPrayers=PRAYERS.filter(pr=>!prayerGet(pr[0]));return `<div class="card"><h3><i data-lucide="repeat"></i> عادات اليوم <span style="color:var(--muted);font-weight:400;font-size:13px">${habDone}/${habTotal}</span></h3>
       ${pendingHabits.length?pendingHabits.map(h=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><button onclick="toggleHabit('${h.id}')" title="تم" style="flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:transparent;cursor:pointer"></button><span class="inl" style="color:${h.color}">${iconHTML(h.icon,'circle',16)}</span><span style="flex:1">${esc(h.name)}</span>${habitStreak(h.id)>0?`<span style="display:inline-flex;align-items:center;gap:2px;color:#f59e0b;font-size:12px;font-weight:700"><i data-lucide="flame" style="width:13px;height:13px"></i>${habitStreak(h.id)}</span>`:''}</div>`).join(''):(habTotal?'<p style="color:var(--good)"><i class="inl" data-lucide="check-check"></i> أنجزت كل عاداتك اليوم، أحسنت!</p>':'<p style="color:var(--muted)">لا عادات بعد.</p>')}
       <div style="margin-top:10px;font-size:13px;color:${pendingPrayers.length?'var(--muted)':'var(--good)'}"><i class="inl" data-lucide="moon-star"></i> ${pendingPrayers.length?'صلوات لم تُسجَّل: '+pendingPrayers.map(p=>p[1]).join('، '):'سجّلت كل صلوات اليوم'}</div>
@@ -253,11 +252,11 @@ function widgetHTML(k){
 function statHTML(k){
   const H=hb();const ym=today().slice(0,7);const monthLbl=new Date().toLocaleDateString('ar-EG-u-nu-latn',{month:'long'});
   switch(k){
-    case 'kpi_collected':return `<div class="stat"><span class="ic"><i data-lucide="wallet"></i></span><div class="v">${money(homeMonthCollected(ym))}</div><div class="l">محصّل ${esc(monthLbl)} حتى الآن</div></div>`;
+    case 'kpi_collected':return incStatHTML();
     case 'kpi_due':{const due=S.invoices.filter(i=>i.status==='unpaid'||i.status==='partial').reduce((a,i)=>a+invDue(i),0);return `<div class="stat"><span class="ic"><i data-lucide="hourglass"></i></span><div class="v">${money(due)}</div><div class="l">مستحقات غير مدفوعة</div></div>`;}
     case 'kpi_habits':{const habTotal=H.list.length;const habDone=H.list.filter(h=>habitDone(h.id)).length;return `<div class="stat"><span class="ic" style="color:#f59e0b"><i data-lucide="repeat"></i></span><div class="v">${habDone}/${habTotal}</div><div class="l">عادات اليوم</div></div>`;}
     case 'kpi_visits':return `<div class="stat"><span class="ic"><i data-lucide="eye"></i></span><div class="v" id="homeVisits">…</div><div class="l">زيارات اليوم</div></div>`;
-    case 'kpi_month_vs_last':{const now=new Date();const cur=homeMonthCollected(now.toISOString().slice(0,7));const prev=new Date(now.getFullYear(),now.getMonth()-1,1);const prevV=homeMonthCollected(prev.toISOString().slice(0,7));const delta=prevV?Math.round((cur-prevV)/prevV*100):(cur?100:0);const col=delta>=0?'#22c55e':'#ef4444';return `<div class="stat"><span class="ic"><i data-lucide="chart-line"></i></span><div class="v">${money(cur)}<span style="font-size:12px;color:${col};margin-inline-start:6px">${delta>=0?'▲':'▼'} ${Math.abs(delta)}%</span></div><div class="l">مقابل ${money(prevV)} الشهر الماضي</div></div>`;}
+    case 'kpi_month_vs_last':{const now=new Date();const cur=incMonth(ymKey(now)).total;const prev=new Date(now.getFullYear(),now.getMonth()-1,1);const prevV=incMonth(ymKey(prev)).total;const delta=prevV?Math.round((cur-prevV)/prevV*100):(cur?100:0);const col=delta>=0?'#22c55e':'#ef4444';return `<div class="stat"><span class="ic"><i data-lucide="chart-line"></i></span><div class="v">${money(cur)}<span style="font-size:12px;color:${col};margin-inline-start:6px">${delta>=0?'▲':'▼'} ${Math.abs(delta)}%</span></div><div class="l">مقابل ${money(prevV)} الشهر الماضي</div></div>`;}
     case 'kpi_open_quotes':{const oq=(S.sales||[]).filter(q=>q.status==='draft'||q.status==='sent').length;return `<div class="stat"><span class="ic"><i data-lucide="file-text"></i></span><div class="v">${oq}</div><div class="l">عروض أسعار مفتوحة</div></div>`;}
     case 'kpi_pipeline_open':{const pipeOpen=(S.contacts||[]).filter(inPipeline).filter(c=>!clientStage(c).final).reduce((a,c)=>a+Number(c.value||0),0);return `<div class="stat"><span class="ic"><i data-lucide="git-branch"></i></span><div class="v">${money(pipeOpen)}</div><div class="l">قيمة خط المبيعات المفتوح</div></div>`;}
     case 'kpi_month_sales_count':{const n=(S.sales||[]).filter(s=>(s.date||'').slice(0,7)===ym).length;return `<div class="stat"><span class="ic"><i data-lucide="trending-up"></i></span><div class="v">${n}</div><div class="l">عروض/مبيعات هذا الشهر</div></div>`;}
