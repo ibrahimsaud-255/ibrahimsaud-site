@@ -77,6 +77,7 @@
    تُنشر كما هي. منها `podcast-studio/` (noindex): تأثيث استوديو بودكاست 3D على
    مخطط عميل، محرّكه منسوخ من `app/3d/world.js`؛ المنتجات وروابط أمازون والتوزيع في `products.js`
    (`AMAZON.tag` = معرّف المسوّق)، والأثاث نماذج ABO مضغوطة بـgltf-transform (meshopt+webp).
+   و`kedan/` (noindex): معاينة نظام إدارة ملتقى لشركة كدان بستايل لوحة التحكم (`app.js` + `style.css`، بيانات وهمية في المتصفح فقط)؛ و`kedan/design/` صفحة ملفات التصميم وحزمتها (zip بخط IBM Plex لا ثمانية — أعد توليدها عند تعديل النظام).
    و`wessal-design/` (noindex): معاينة تصميم وصال وحزمة ملفاته للمبرمجين (zip)؛ نسخة منشورة، مصدرها الحزمة نفسها.
 5. **جسر حروف**: تبويب «حروف» في اللوحة (والأدمن React في
    `src/app/admin/huroof-schools/`) ينادي `https://huroofduroos.com/api/admin/*`
