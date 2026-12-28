@@ -19,7 +19,7 @@
 
 /* ── الهيكل ── */
 .dl-shell{display:grid;grid-template-columns:calc(var(--dl-side-w) + 14px) minmax(0,1fr);min-height:100dvh}
-.dl-side{position:sticky;top:10px;height:calc(100dvh - 20px);margin:10px;margin-inline-end:4px;padding:14px 10px 10px;display:flex;flex-direction:column;border-radius:var(--dl-r-card);
+.dl-side{position:fixed;z-index:10;inset-block:10px;inset-inline-start:10px;width:var(--dl-side-w);padding:14px 10px 10px;display:flex;flex-direction:column;border-radius:var(--dl-r-card);
   background:var(--dl-chrome-glass);-webkit-backdrop-filter:var(--dl-blur);backdrop-filter:var(--dl-blur);border:1px solid var(--dl-chrome-edge);box-shadow:var(--dl-sh-float)}
 .dl-acct{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;margin-bottom:8px;border:0;border-radius:14px;background:var(--dl-surface-glass);box-shadow:var(--dl-sh-card);text-align:start}
 .dl-acct span:nth-child(2){flex:1;min-width:0;display:grid;line-height:1.4}
@@ -33,7 +33,7 @@
 .dl-nav a[aria-current=page]{background:var(--dl-accent-fill);color:var(--dl-on-accent)}
 .dl-nav a[aria-current=page] .dl-i{color:inherit}
 .dl-nav .dl-count{margin-inline-start:auto}
-.dl-main{min-width:0;padding:22px 24px 120px;max-width:1360px;width:100%;margin-inline:auto}
+.dl-main{grid-column:2;min-width:0;padding:22px 24px 120px;max-width:1360px;width:100%;margin-inline:auto}
 .dl-top{display:none}
 
 /* ── رأس الصفحة: يُكتب مباشرة على الخلفية، ولونه من data-wall ── */
