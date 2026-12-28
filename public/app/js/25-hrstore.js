@@ -174,7 +174,7 @@ function hstRenderDetail(){
   <div class="card" style="margin:12px 0 0">
     <table class="hr-table"><tbody>
       ${(o.items||[]).map(l=>`<tr><td>${esc(l.name)}<div style="font-size:11px;color:var(--muted)">${esc(l.sku)}${l.bundleMonths?' · + اشتراك '+HR_ar(l.bundleMonths)+' شهراً':''}</div></td><td style="white-space:nowrap">الكمّيّة ${HR_ar(l.qty)}</td><td style="text-align:left">${hstSar(l.lineTotal)}</td></tr>`).join('')}
-      <tr><td style="color:var(--muted)">التوصيل</td><td></td><td style="text-align:left">${o.shippingFee?hstSar(o.shippingFee):'مجّاناً'}</td></tr>
+      <tr><td style="color:var(--muted)">التوصيل</td><td></td><td style="text-align:left">${hstSar(o.shippingFee)}</td></tr>
       <tr><td><b>الإجماليّ</b></td><td></td><td style="text-align:left"><b>${hstSar(o.total)}</b></td></tr>
     </tbody></table>
     ${(o.activationCodes||[]).length?`<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="color:var(--muted);font-size:13px">أكواد الاشتراك:</span>${o.activationCodes.map(k=>`<code dir="ltr" style="font-weight:800">${esc(k)}</code>`).join(' ')}</div>`:''}
@@ -189,7 +189,7 @@ function hstRenderDetail(){
     </div>
     <div style="display:grid;grid-template-columns:140px 1fr auto;gap:8px;align-items:end">
       <div>${hrLbl('شركة الشحن')}<select class="field" id="hstCarrier">
-        ${[['','—'],['oto','OTO'],['smsa','سمسا'],['aramex','أرامكس'],['spl','سبل (البريد)'],['jt','J&T'],['redbox','ريدبوكس'],['self','توصيل بنفسي'],['other','أخرى']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}
+        ${[['','—'],['oto','OTO'],['smsa','سمسا'],['aramex','أرامكس'],['spl','سبل (البريد)'],['jt','J&T'],['redbox','ريدبوكس'],['other','أخرى']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}
       </select></div>
       <div>${hrLbl('رقم البوليصة / الشحنة')}<input class="field" id="hstTrack" dir="ltr" value="${esc(o.tracking&&o.tracking.number||'')}"></div>
       <button class="btn btn-gold btn-sm" onclick="hstSaveTracking()"><i data-lucide="save"></i> حفظ</button>
