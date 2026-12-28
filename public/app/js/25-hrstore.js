@@ -5,12 +5,13 @@
  * كلّ البيانات من خادم حروف عبر hrApi (جسر x-system-token):
  *   admin/store/summary · admin/store/orders · admin/store/orders/:ref (+ events)
  *   PATCH admin/store/orders/:ref · POST …/shipment · …/track · …/recheck · …/resend-email
- *   admin/store/inventory (+ PUT /:slug) · admin/store/waitlist (+ /:id/notified)
+ *   admin/store/products (+ PUT /:slug) · POST admin/store/images · PUT admin/store/settings · POST admin/store/purge-test
+ *   admin/store/inventory (+ PUT /:slug) · …/:ref/ship-now
  *   …/quotes · …/cancel-shipment (OTO)
  * البادئة hst — تعريفات فقط (لا تنفيذ عند التحميل).
  * ═══════════════════════════════════════════════════════════════════════════ */
 
-let HST={sum:null,orders:null,inv:[],wait:[],err:null,filter:'todo',q:''};
+let HST={sum:null,orders:null,inv:[],err:null,filter:'all',q:'',allOpen:false};
 
 const HST_PAY={pending:['بانتظار الدفع','#f59e0b'],paid:['مدفوع','#22c55e'],failed:['فشل الدفع','#ef4444'],cancelled:['أُلغي الدفع','#64748b'],refunded:['مُسترجَع','#a78bfa']};
 const HST_FUL={new:['جديد','#3b82f6'],preparing:['نجهّزه','#f59e0b'],shipped:['في الطريق','#6366f1'],delivered:['وصل','#22c55e'],cancelled:['أُلغي','#64748b']};
@@ -33,8 +34,8 @@ function hrViewStore(){HST.orders=null;HST.err=null;hrSet(hrLoading());hstLoad()
 
 async function hstLoad(){
   try{
-    const [sum,list,inv,wait]=await Promise.all([hrApi('admin/store/summary'),hrApi('admin/store/orders'),hrApi('admin/store/inventory'),hrApi('admin/store/waitlist')]);
-    HST.sum=sum;HST.orders=list.orders||[];HST.inv=inv.products||[];HST.wait=wait.rows||[];HST.err=null;
+    const [sum,list,inv,prods]=await Promise.all([hrApi('admin/store/summary'),hrApi('admin/store/orders'),hrApi('admin/store/inventory'),hrApi('admin/store/products')]);
+    HST.sum=sum;HST.orders=list.orders||[];HST.inv=inv.products||[];HST.prods=prods.products||[];HST.err=null;
   }catch(e){HST.err=e.message||'خطأ';}
   if(hrActive('store'))hstRender();
 }
@@ -50,58 +51,196 @@ function hstFiltered(){
 
 function hstRender(){
   if(HST.err){hrSet(hrErr(HST.err,'hstLoad()'));return}
-  const s=HST.sum||{},car=s.carriers||{};
+  const s=HST.sum||{};
   const counts=Object.fromEntries(HST_FILTERS.map(([k,,fn])=>[k,(HST.orders||[]).filter(fn).length]));
-  hrSet(`${hrHead('المتجر — الطلبات','shopping-bag',`
+  hrSet(`${hrHead('المتجر','shopping-bag',`
       <a class="btn btn-ghost btn-sm" href="https://huroofduroos.com/store" target="_blank" rel="noopener"><i data-lucide="external-link"></i> فتح المتجر</a>
-      <button class="btn btn-ghost btn-sm" onclick="hstExportCsv()"><i data-lucide="download"></i> تصدير للشحن (CSV)</button>
       <button class="btn btn-ghost btn-sm" onclick="hstLoad()"><i data-lucide="refresh-cw"></i> تحديث</button>`)}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px">
-      ${hrTile(HR_ar(s.toShip||0),'بانتظار التجهيز','#f59e0b')}
+    ${s.test||!s.open?`<div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 16px;margin-bottom:14px;font-size:13px">
+      ${s.open?'':hrChip('البيع متوقّف','#f59e0b')} ${s.test?hrChip('وضع التجربة: لا يُخصم مبلغ حقيقيّ','#ef4444'):''}
+      ${s.testOrders?`<button class="btn btn-ghost btn-sm" onclick="hstPurgeTest()">احذف طلبات التجربة (${HR_ar(s.testOrders)})</button>`:''}</div>`:''}
+    ${hstTodoHtml()}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px">
+      ${hrTile(HR_ar(s.toShip||0),'للشحن','#f59e0b')}
       ${hrTile(HR_ar(s.inTransit||0),'في الطريق','#6366f1')}
-      ${hrTile(HR_ar(s.paid||0),'طلبات مدفوعة','#22c55e')}
       ${hrTile(hstSar(s.revenue||0),'الإيراد','var(--gold)')}
     </div>
-    <div class="card" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:12px 16px;margin-bottom:14px;font-size:13px">
-      <span>${s.open?hrChip('البيع مفتوح','#22c55e'):hrChip('وضع المعاينة (STORE_OPEN مقفل)','#f59e0b')}${s.test?' '+hrChip('وضع التجربة — بطاقات تلر التجريبيّة','#ef4444'):''}</span>
-      <span>OTO (كلّ الشركات): ${car.oto?hrChip('مربوطة','#22c55e'):hrChip('غير مربوطة','#64748b')}</span>
-      <span>سمسا: ${car.smsa?hrChip('مربوطة','#22c55e'):hrChip('يدويّ','#64748b')}</span>
-      <span>أرامكس: ${car.aramex?hrChip('مربوطة','#22c55e'):hrChip('يدويّ','#64748b')}</span>
-    </div>
     ${hstInvHtml()}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-      ${HST_FILTERS.map(([k,l])=>`<button class="btn btn-sm ${HST.filter===k?'btn-gold':'btn-ghost'}" onclick="hstSetFilter('${k}')">${l} (${HR_ar(counts[k])})</button>`).join('')}
-    </div>
-    <input class="field" placeholder="بحث: رقم الطلب، الاسم، الجوال، المدينة، رقم الشحنة…" value="${esc(HST.q)}" oninput="hstSearch(this.value)" style="margin-bottom:12px">
-    <div id="hstTable"></div>`);
+    <details class="card" ${HST.allOpen?'open':''} ontoggle="HST.allOpen=this.open"><summary style="cursor:pointer;font-weight:800">كلّ الطلبات (${HR_ar((HST.orders||[]).length)})</summary>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px">
+        ${HST_FILTERS.map(([k,l])=>`<button class="btn btn-sm ${HST.filter===k?'btn-gold':'btn-ghost'}" onclick="hstSetFilter('${k}')">${l} (${HR_ar(counts[k])})</button>`).join('')}
+        <button class="btn btn-ghost btn-sm" onclick="hstExportCsv()"><i data-lucide="download"></i> تصدير CSV</button>
+      </div>
+      <input class="field" placeholder="بحث: رقم الطلب، الاسم، الجوال، المدينة، رقم الشحنة…" value="${esc(HST.q)}" oninput="hstSearch(this.value)" style="margin-bottom:12px">
+      <div id="hstTable"></div></details>`);
   hstRenderTable();
 }
 
-/* ─── المخزون وقائمة «نبّهني» ─── */
-function hstInvHtml(){
-  const st={available:['معروض','#22c55e'],soon:['قريباً','#f59e0b'],draft:['مسودّة — لا يظهر','#64748b']};
-  return `<details class="card" style="margin-bottom:14px" ${HST.invOpen?'open':''} ontoggle="HST.invOpen=this.open">
-    <summary style="cursor:pointer;font-weight:800">المخزون والمنتجات (${HR_ar(HST.inv.length)}) · ينتظرون التوفّر: ${HR_ar(HST.inv.reduce((a,p)=>a+p.waiting,0))}</summary>
-    <div style="overflow:auto;margin-top:10px"><table class="hr-table"><thead><tr><th>المنتج</th><th>السعر</th><th>المتاح</th><th>التكلفة</th><th>محجوز</th><th>بيع</th><th>ينتظرون</th><th></th></tr></thead><tbody>
-    ${HST.inv.map((p,i)=>`<tr>
-      <td><b>${esc(p.name)}</b><div style="font-size:11px;color:var(--muted)">${esc(p.sku)} ${p.supplier&&/^https:\/\//.test(p.supplier.url)?`· <a href="${esc(p.supplier.url)}" target="_blank" rel="noopener">${esc(p.supplier.name)}</a>`:''}</div>${hrChip((st[p.status]||[p.status])[0],(st[p.status]||[,'#64748b'])[1])}</td>
-      <td>${hstSar(p.price)}</td>
-      <td><input class="field" id="hstStock${i}" type="number" min="0" value="${Number(p.stock)}" style="width:80px;margin:0"></td>
-      <td><input class="field" id="hstCost${i}" type="number" min="0" step="0.01" value="${p.unitCost==null?'':Number(p.unitCost)}" placeholder="—" style="width:90px;margin:0"></td>
-      <td>${HR_ar(p.held)}</td><td>${HR_ar(p.sold)}</td><td><b>${HR_ar(p.waiting)}</b></td>
-      <td><button class="btn btn-ghost btn-sm" onclick="hstSaveInv(${i})">حفظ</button></td></tr>`).join('')}</tbody></table></div>
-    ${HST.wait.some(w=>!w.notifiedAt)?`<div style="font-weight:800;margin:14px 0 6px">ينتظرون التوفّر</div>${HST.wait.filter(w=>!w.notifiedAt).map(w=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;margin-bottom:4px"><b>${esc(w.name)}</b><span dir="ltr">${esc(hstPhone(w.phone))}</span><span style="color:var(--muted)">${hstWhen(w.createdAt)}</span><a class="btn btn-ghost btn-sm" href="https://wa.me/${esc(w.phone)}" target="_blank" rel="noopener">واتساب</a><button class="btn btn-ghost btn-sm" onclick="hstNotified(${Number(w.id)})">راسلته</button></div>`).join('')}`:''}
-  </details>`;
+/* ─── «عليك الحين»: ما يحتاج يداً فقط، وكلّ بطاقة بزرّ واحد ─── */
+const HST_WEEK=7*864e5;
+function hstTodo(){
+  const out=[];
+  (HST.orders||[]).filter(o=>o.paymentStatus==='paid').forEach(o=>{
+    if(o.stockState==='oversold'&&o.fulfillment!=='delivered'&&o.fulfillment!=='shipped')out.push({k:'refund',o});
+    else if(o.fulfillment==='new'||o.fulfillment==='preparing')out.push({k:'ship',o});
+    else if(o.fulfillment==='shipped'&&Date.now()-new Date(o.shippedAt)>HST_WEEK)out.push({k:'late',o});
+  });
+  return out.sort((a,b)=>new Date(a.o.createdAt)-new Date(b.o.createdAt));   // الأقدم أوّلاً
 }
-async function hstSaveInv(i){
-  const p=HST.inv[i],stock=Number(document.getElementById('hstStock'+i).value),cost=document.getElementById('hstCost'+i).value;
-  if(!Number.isInteger(stock)||stock<0){alert('اكتب عدداً صحيحاً');return}
-  const body={unitCost:cost===''?null:Number(cost)};
-  if(stock!==p.stock){body.stock=stock;body.expected=p.stock;}
-  try{await hrApi('admin/store/inventory/'+encodeURIComponent(p.slug),{method:'PUT',body});}catch(e){alert('تعذّر: '+e.message)}
+function hstTodoHtml(){
+  const list=hstTodo();
+  if(!list.length)return `<div class="card" style="margin-bottom:14px;padding:22px 18px"><b style="font-size:17px">ما عليك شي الحين.</b><div style="color:var(--muted);font-size:13px;margin-top:4px">أوّل ما يجي طلب مدفوع يظهر هنا، ويوصلك بريد.</div></div>`;
+  return `<div style="font-weight:800;font-size:17px;margin:4px 0 10px">عليك الحين (${HR_ar(list.length)})</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin-bottom:16px">${list.map(hstCard).join('')}</div>`;
+}
+function hstCard({k,o}){
+  const a=o.address||{},c=o.customer||{},s=o.shipment,ref=esc(o.ref),oto=HST.sum&&HST.sum.carriers&&HST.sum.carriers.oto,label=s&&/^https:\/\//i.test(s.labelUrl||'')?s.labelUrl:'';
+  const btn=(js,t,cls)=>`<button class="btn ${cls||'btn-gold'}" onclick="${js}">${t}</button>`;
+  let act='',hint='';
+  if(k==='refund'){hint='بيعت القطعة لغيره قبل ما يكمل الدفع. رجّع المبلغ من لوحة تلر.';act=btn(`hstQuick('${ref}',{paymentStatus:'refunded',fulfillment:'cancelled'},'رجّعت المبلغ فعلاً من تلر؟')`,'رجّعت المبلغ');}
+  else if(k==='late'){hint='في الطريق من أكثر من أسبوع.';act=btn(`hstQuick('${ref}',{fulfillment:'delivered'})`,'وصل');}
+  else if(label){hint='البوليصة جاهزة. ألصقها على الطرد وسلّمه، والباقي يتحدّث وحده.';act=`<a class="btn btn-gold" href="${esc(label)}" target="_blank" rel="noopener">اطبع البوليصة</a>`;}
+  else if(s&&(s.state==='requested'||s.state==='claiming')){hint=s.error?esc(s.error):'البوليصة تصدر الحين…';act=btn(`hstPoke('${ref}')`,'حدّث','btn-ghost');}
+  else if(oto){hint=s&&s.error?esc(s.error):'';act=btn(`hstShipNow('${ref}',this)`,'اشحن');}
+  else act=`<input class="field" id="hstQ_${ref}" dir="ltr" placeholder="رقم الشحنة" style="flex:1;min-width:120px;margin:0">${btn(`hstShipped('${ref}')`,'شحنته')}`;
+  return `<div class="card" style="margin:0;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(a.recipientName||c.name||'')}</b><span style="color:var(--muted);font-size:12px" dir="ltr">#${esc(o.no)}</span></div>
+    <div style="font-size:14px;line-height:1.8">${(o.items||[]).map(l=>esc(l.name)+(l.qty>1?' × '+HR_ar(l.qty):'')).join('<br>')}<div style="color:var(--muted)">${esc(a.city||'')} · ${esc(o.shipping&&o.shipping.label||'')} · ${hstWhen(o.paidAt||o.createdAt)}${o.isTest?' · تجربة':''}</div></div>
+    ${hint?`<div style="font-size:13px;color:var(--muted)">${hint}</div>`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto">${act}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${k==='ship'&&!s?`<button class="btn btn-ghost btn-sm" onclick="hstCopyShip('${ref}')">انسخ العنوان</button><button class="btn btn-ghost btn-sm" onclick="hstQuick('${ref}',{fulfillment:'delivered'},'وصّلت الطلب للعميل بنفسك؟ يوصله بريد.')">وصّلته بنفسي</button>`:''}<button class="btn btn-ghost btn-sm" onclick="hstOpen('${ref}')">التفاصيل</button></div></div>`;
+}
+function hstOrder(ref){return (HST.orders||[]).find(o=>o.ref===ref);}
+function hstCopyShip(ref){const o=hstOrder(ref);if(o)hstCopy(hstShipText(o));}
+async function hstQuick(ref,body,ask){
+  if(ask&&!confirm(ask))return;
+  try{await hrApi('admin/store/orders/'+encodeURIComponent(ref),{method:'PATCH',body});}catch(e){alert('تعذّر: '+e.message)}
   hstLoad();
 }
-async function hstNotified(id){try{await hrApi('admin/store/waitlist/'+id+'/notified',{method:'POST'});hstLoad();}catch(e){alert('تعذّر: '+e.message)}}
+function hstShipped(ref){
+  const no=document.getElementById('hstQ_'+ref).value.trim(),o=hstOrder(ref);
+  if(!no){alert('اكتب رقم الشحنة، ويوصل العميل ببريده.');return}
+  hstQuick(ref,{carrier:o.shipping&&o.shipping.id||null,trackingNo:no,fulfillment:'shipped'});
+}
+async function hstShipNow(ref,b){
+  b.disabled=true;b.textContent='نصدر البوليصة…';
+  try{const r=await hrApi('admin/store/orders/'+encodeURIComponent(ref)+'/ship-now',{method:'POST'}),u=r.order&&r.order.shipment&&r.order.shipment.labelUrl;if(/^https:\/\//i.test(u||''))window.open(u,'_blank');}
+  catch(e){alert('تعذّر: '+e.message)}
+  hstLoad();
+}
+async function hstPoke(ref){try{await hrApi('admin/store/orders/'+encodeURIComponent(ref)+'/track',{method:'POST'});}catch(e){alert('تعذّر: '+e.message)}hstLoad();}
+
+/* ─── المنتجات والمخزون وقائمة «نبّهني» ─── */
+const HST_ST={available:['معروض للبيع','#22c55e'],soon:['قريباً','#f59e0b'],draft:['مخفيّ','#64748b']};
+const HST_CAT={learning:'وسائل تعليميّة',projector:'بروجكترات',accessory:'إكسسوارات'};
+function hstImg(u){u=String(u||'');return u.startsWith('/')?'https://huroofduroos.com'+u:u;}
+function hstProfit(p){return p.unitCost==null?'—':hstSar(Math.round((p.price-p.unitCost)*100)/100);}
+function hstInvHtml(){
+  const waiting=HST.inv.reduce((a,p)=>a+p.waiting,0);
+  return `<div class="card" style="margin-bottom:14px">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><b style="flex:1">المنتجات (${HR_ar(HST.inv.length)})</b>
+      <button class="btn btn-ghost btn-sm" onclick="hstSettings()"><i data-lucide="settings"></i> الشحن وإيقاف البيع</button>
+      <button class="btn btn-gold btn-sm" onclick="hstEdit(-1)"><i data-lucide="plus"></i> منتج جديد</button></div>
+    <div style="overflow:auto"><table class="hr-table"><thead><tr><th></th><th>المنتج</th><th>السعر</th><th>التكلفة</th><th>الربح قبل الشحن</th><th>المتاح</th><th>محجوز</th><th>بيع</th><th>ينتظرون</th><th></th></tr></thead><tbody>
+    ${HST.inv.map((p,i)=>{const f=hstProd(p.slug),st=HST_ST[p.status]||[p.status,'#64748b'],sup=f&&f.supplierUrl;return `<tr>
+      <td>${f&&f.images&&f.images[0]?`<img src="${esc(hstImg(f.images[0]))}" alt="" style="width:52px;height:52px;object-fit:contain">`:''}</td>
+      <td><b>${esc(p.name)}</b><div style="font-size:11px;color:var(--muted)">${esc(p.sku)}${sup&&/^https:\/\//.test(sup)?` · <a href="${esc(sup)}" target="_blank" rel="noopener">المورّد</a>`:''}</div>${hrChip(st[0],st[1])}</td>
+      <td>${hstSar(p.price)}</td><td>${p.unitCost==null?'—':hstSar(p.unitCost)}</td><td>${hstProfit(p)}</td>
+      <td><b style="${p.stock?'':'color:var(--bad)'}">${HR_ar(p.stock)}</b></td><td>${HR_ar(p.held)}</td><td>${HR_ar(p.sold)}</td><td><b>${HR_ar(p.waiting)}</b></td>
+      <td><button class="btn btn-ghost btn-sm" onclick="hstEdit(${i})"><i data-lucide="pencil"></i> تعديل</button></td></tr>`}).join('')}</tbody></table></div>
+    ${waiting?`<div style="font-size:13px;color:var(--muted);margin-top:10px">${HR_ar(waiting)} ينتظرون منتجاً نافداً. زد الكمّيّة، والبريد يوصلهم وحده.</div>`:''}
+  </div>`;
+}
+function hstProd(slug){return (HST.prods||[]).find(p=>p.slug===slug);}
+
+/* محرّر المنتج: كلّ ما يظهر في صفحته + الكمّيّة والتكلفة. */
+let HST_ED=null;
+function hstEdit(i){
+  const inv=i>=0?HST.inv[i]:null,p=inv?hstProd(inv.slug):null;
+  if(inv&&!p){alert('حدّث الصفحة أوّلاً');return}
+  HST_ED={inv,p:p||{},images:[...((p&&p.images)||[])],create:!inv};
+  const v=HST_ED.p,t=(id,label,val,extra)=>`<div>${hrLbl(label)}<input class="field" id="hsp_${id}" value="${esc(val==null?'':val)}" ${extra||''}></div>`;
+  const ta=(id,label,val,rows)=>`<div style="grid-column:1/-1">${hrLbl(label)}<textarea class="field" id="hsp_${id}" rows="${rows||3}">${esc(val||'')}</textarea></div>`;
+  const sel=(id,label,opts,cur)=>`<div>${hrLbl(label)}<select class="field" id="hsp_${id}">${Object.entries(opts).map(([k,l])=>`<option value="${k}" ${k===cur?'selected':''}>${esc(Array.isArray(l)?l[0]:l)}</option>`).join('')}</select></div>`;
+  openModal(inv?'تعديل المنتج':'منتج جديد',`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+    <div style="grid-column:1/-1">${hrLbl('الصور — الأولى هي الغلاف. الأفضل PNG بخلفيّة شفّافة')}<div id="hspImgs" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"></div>
+      <input type="file" id="hspFile" accept="image/png,image/webp,image/jpeg" multiple style="display:none" onchange="hstUpload(event)"></div>
+    ${t('name','الاسم الكامل (يظهر في الفاتورة)',v.name)}${t('shortName','الاسم القصير',v.shortName)}
+    ${t('slug','الرابط بالإنجليزيّ',v.slug,'dir="ltr" placeholder="wooden-letters"'+(inv?' disabled':''))}${t('sku','رمز المنتج',v.sku,'dir="ltr" placeholder="يُملأ وحده"')}
+    ${t('price','سعر البيع (ر.س)',v.price,'type="number" min="1" step="1"')}${t('cost','التكلفة عليك (ر.س)',inv?inv.unitCost:'','type="number" min="0" step="0.01"')}
+    ${t('stock','الكمّيّة المتاحة',inv?inv.stock:1,'type="number" min="0" step="1"')}${sel('status','الحالة',HST_ST,v.status||'draft')}
+    ${sel('category','القسم',HST_CAT,v.category||'learning')}${t('position','الترتيب (الأصغر أوّلاً)',v.position==null?500:v.position,'type="number" min="0" step="1"')}
+    <div style="grid-column:1/-1">${hrLbl('سطر تحت الاسم')}<input class="field" id="hsp_tagline" value="${esc(v.tagline||'')}"></div>
+    ${ta('intro','الوصف',v.intro,4)}
+    ${ta('highlights','المميّزات — كلّ سطر: العنوان: الشرح',(v.highlights||[]).map(h=>h.title+': '+h.body).join('\n'),4)}
+    ${ta('box','وش في العلبة — كلّ سطر قطعة',(v.inTheBox||[]).join('\n'))}
+    ${ta('specs','المواصفات — كلّ سطر: الاسم: القيمة',(v.specs||[]).map(s=>s.label+': '+s.value).join('\n'))}
+    ${ta('classroomNote','ملاحظة قبل الشراء',v.classroomNote,2)}
+    ${t('brand','الماركة',v.brand)}${t('warranty','الضمان',v.warranty)}
+    ${t('weight','الوزن بالكيلو مع التغليف',v.shipWeightKg==null?0.5:v.shipWeightKg,'type="number" min="0.05" step="0.05"')}${t('dims','أبعاد الكرتون سم (طول×عرض×ارتفاع)',(v.shipDimsCm||[25,20,5]).join('×'),'dir="ltr"')}
+    ${t('bundle','أشهر اشتراك المنصّة معه (٠ = بلا)',v.bundleMonths||0,'type="number" min="0" max="24" step="1"')}${t('supplier','رابط المورّد (لك فقط)',v.supplierUrl,'dir="ltr"')}
+  </div><div id="hspErr" class="badge-note" style="display:none;margin-top:10px"></div>`,null,null);
+  const sv=document.getElementById('mSave');if(sv){sv.style.display='';sv.onclick=hstSaveProd;}
+  const m=document.querySelector('#modalRoot .modal');if(m)m.style.maxWidth='860px';
+  hstImgs();
+}
+function hstImgs(){
+  const el=document.getElementById('hspImgs');if(!el)return;
+  el.innerHTML=HST_ED.images.map((u,i)=>`<div style="text-align:center"><img src="${esc(hstImg(u))}" alt="" style="width:84px;height:84px;object-fit:contain;display:block"><button class="btn btn-ghost btn-sm" title="اجعلها الغلاف" ${i?'':'disabled'} onclick="hstImgFirst(${i})"><i data-lucide="star"></i></button><button class="btn btn-ghost btn-sm" title="حذف" onclick="hstImgDel(${i})"><i data-lucide="trash-2"></i></button></div>`).join('')+`<button class="btn btn-ghost btn-sm" onclick="document.getElementById('hspFile').click()"><i data-lucide="image-plus"></i> أضف صورة</button>`;
+  refreshIcons();
+}
+function hstImgFirst(i){HST_ED.images.unshift(HST_ED.images.splice(i,1)[0]);hstImgs();}
+function hstImgDel(i){HST_ED.images.splice(i,1);hstImgs();}
+async function hstUpload(ev){
+  const ed=HST_ED,files=[...ev.target.files];ev.target.value='';
+  for(const f of files){
+    try{
+      const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(f)});
+      const r=await hrApi('admin/store/images',{method:'POST',body:{dataBase64:b64}});ed.images.push(r.url);if(ed===HST_ED)hstImgs();
+    }catch(e){alert('تعذّر رفع '+f.name+': '+e.message)}
+  }
+}
+/* «العنوان: الشرح» — أوّل نقطتين تفصل. */
+function hstPairs(txt){return String(txt).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const k=l.indexOf(':');return k<0?[l,'']:[l.slice(0,k).trim(),l.slice(k+1).trim()]});}
+async function hstSaveProd(){
+  const ed=HST_ED,g=id=>document.getElementById('hsp_'+id).value.trim(),old=ed.p,err=m=>{const e=document.getElementById('hspErr');e.style.display='';e.textContent=m;e.scrollIntoView({block:'nearest'})};
+  const slug=ed.create?g('slug').toLowerCase():old.slug,stock=Number(g('stock')),price=Number(g('price')),dims=g('dims').split(/[×x*,\s]+/i).filter(Boolean).map(Number),cost=g('cost');
+  if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))return err('اكتب الرابط بحروف إنجليزيّة صغيرة وشرطة، مثل wooden-letters');
+  if(g('name').length<2||g('shortName').length<2)return err('اكتب الاسم الكامل والاسم القصير');
+  if(!Number.isInteger(price)||price<1)return err('السعر رقم صحيح بلا كسور');
+  if(!Number.isInteger(stock)||stock<0)return err('الكمّيّة رقم صحيح');
+  if(cost!==''&&!(Number(cost)>=0))return err('راجع التكلفة');
+  if(dims.length!==3||dims.some(d=>!(d>0)))return err('الأبعاد ثلاثة أرقام، مثل 25×20×5');
+  const {slug:_s,position:_p,supplierUrl:_u,...keep}=old,icons=old.highlights||[];
+  const product={...keep,category:g('category'),status:g('status'),sku:g('sku')||('HD-'+slug.toUpperCase()).slice(0,40),brand:g('brand'),name:g('name'),shortName:g('shortName'),tagline:g('tagline'),intro:g('intro'),price,
+    bundleMonths:Number(g('bundle'))||0,color:old.color||'',images:ed.images,
+    highlights:hstPairs(g('highlights')).map(([title,body],i)=>({icon:(icons[i]&&icons[i].icon)||'puzzle',title,body})),
+    specs:hstPairs(g('specs')).map(([label,value])=>({label,value})),inTheBox:g('box').split('\n').map(x=>x.trim()).filter(Boolean),
+    warranty:g('warranty'),classroomNote:g('classroomNote'),shipWeightKg:Number(g('weight')),shipDimsCm:dims};
+  const btn=document.getElementById('mSave');btn.disabled=true;
+  try{
+    await hrApi('admin/store/products/'+slug,{method:'PUT',body:{product,position:Number(g('position'))||0,supplierUrl:g('supplier')||null,create:ed.create}});
+    ed.create=false;ed.p={...old,slug};   // لو فشل المخزون بعده، الحفظ الثاني تعديل لا إضافة
+    const had=ed.inv?ed.inv.stock:0,body={unitCost:cost===''?null:Number(cost)};
+    if(stock!==had){body.stock=stock;body.expected=had;}
+    await hrApi('admin/store/inventory/'+slug,{method:'PUT',body});
+    closeModal();hstLoad();
+  }catch(e){btn.disabled=false;err('تعذّر الحفظ: '+e.message)}
+}
+
+function hstSettings(){
+  const s=(HST.sum&&HST.sum.settings)||{paused:false,fees:{}};
+  openModal('الشحن وإيقاف البيع',`<div style="display:grid;gap:12px">
+    <div>${hrLbl('رسوم سمسا (ر.س)')}<input class="field" id="hssSmsa" type="number" min="1" step="1" value="${Number(s.fees.smsa)||30}"></div>
+    <div>${hrLbl('رسوم أرامكس (ر.س)')}<input class="field" id="hssAramex" type="number" min="1" step="1" value="${Number(s.fees.aramex)||35}"></div>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hssPaused" ${s.paused?'checked':''}> أوقف البيع مؤقّتاً (المنتجات تبقى ظاهرة، والطلب عبر واتساب)</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hssAuto" ${s.autoShip?'checked':''}> أصدر البوليصة وحدها بعد الدفع (بعد ربط OTO، وتُخصم من رصيدك فيه)</label>
+  </div>`,null,null);
+  const sv=document.getElementById('mSave');if(sv){sv.style.display='';sv.onclick=async()=>{try{await hrApi('admin/store/settings',{method:'PUT',body:{paused:document.getElementById('hssPaused').checked,autoShip:document.getElementById('hssAuto').checked,fees:{smsa:Number(document.getElementById('hssSmsa').value),aramex:Number(document.getElementById('hssAramex').value)}}});closeModal();hstLoad();}catch(e){alert('تعذّر: '+e.message)}};}
+}
+async function hstPurgeTest(){
+  if(!confirm('حذف كلّ طلبات التجربة نهائيّاً وإرجاع قطعها للمخزون؟ الطلبات الحقيقيّة لا تتأثّر.'))return;
+  try{const r=await hrApi('admin/store/purge-test',{method:'POST'});alert('حُذف '+HR_ar(r.removed)+' طلب تجربة.');hstLoad();}catch(e){alert('تعذّر: '+e.message)}
+}
 
 function hstRenderTable(){
   const el=document.getElementById('hstTable');if(!el)return;
@@ -115,7 +254,7 @@ function hstRenderTable(){
         <td>${esc(o.address&&o.address.city||'—')}<div style="font-size:11px;color:var(--muted)">${esc(o.shipping&&o.shipping.label||'')}</div></td>
         <td>${(o.items||[]).map(l=>esc(l.sku)+' ×'+HR_ar(l.qty)).join('<br>')}</td>
         <td><b>${hstSar(o.total)}</b></td>
-        <td>${hrChip(p[0],p[1])}${o.stockState==='oversold'?' '+hrChip('القطعة بيعت لغيره','#ef4444'):''}</td>
+        <td>${hrChip(p[0],p[1])}${o.isTest?' '+hrChip('تجربة','#64748b'):''}${o.stockState==='oversold'?' '+hrChip('القطعة بيعت لغيره','#ef4444'):''}</td>
         <td>${hrChip(f[0],f[1])}${o.tracking?`<div style="font-size:11px;color:var(--muted)" dir="ltr">${esc(o.tracking.number)}</div>`:''}</td>
         <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();hstOpen('${esc(o.ref)}')"><i data-lucide="chevron-left"></i></button></td>
       </tr>`}).join('')}</tbody></table></div>`;

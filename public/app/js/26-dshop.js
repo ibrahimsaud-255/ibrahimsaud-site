@@ -497,7 +497,7 @@ async function extSyncStores(){
   // متجر حروف (خادم حروف)
   try{
     const list=await hrApi('admin/store/orders');
-    (list.orders||[]).filter(o=>o.paymentStatus==='paid').forEach(o=>{
+    (list.orders||[]).filter(o=>o.paymentStatus==='paid'&&!o.isTest).forEach(o=>{
       const items=(o.items||[]).map(l=>({desc:l.name||l.sku,qty:l.qty||1,price:Number(l.unitPrice??l.price??0)})).filter(x=>x.price>0);
       if(extSaleImport({key:'hr:'+(o.ref||o.no),source:'متجر حروف ودروس',ref:'#'+o.no,client:o.customer&&o.customer.name,date:extIsoDate(o.paidAt||o.createdAt),
         items:items.length?items:[{desc:'طلب متجر حروف ودروس',qty:1,price:o.total}],total:o.total,method:'Telr (متجر حروف)',brandId:extBrand('huroof'),unit:'huroof'}))n++;
