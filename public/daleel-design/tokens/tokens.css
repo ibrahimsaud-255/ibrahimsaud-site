@@ -1,0 +1,55 @@
+/* ثالث — رموز التصميم. المكان الوحيد للألوان والمقاسات: لا تكتب لوناً مباشراً في أي مكوّن. */
+:root{
+  /* ١) ألوان الهوية الستة كما هي في ملف «ثالث» 2026، ومعها الأخضر الداكن المستعمل فيه للنقش */
+  --dl-midnight:#002729; --dl-green:#00C87E; --dl-emerald:#009E68; --dl-sage:#5A917B; --dl-mint:#89E3B4; --dl-fog:#E6E7E8; --dl-forest:#004038;
+  --dl-green-h:#2BD896; --dl-forest-h:#00594C;   /* مشتقّان للمرور بالمؤشر */
+
+  /* ٢) الأدوار — استعملها هي، لا ألوان الهوية مباشرة */
+  --dl-accent:#006B4A;                      /* نص ورموز تفاعلية */
+  --dl-accent-fill:var(--dl-forest);        /* تعبئة تحت نص أبيض */
+  --dl-accent-fill-h:var(--dl-forest-h);
+  --dl-on-accent:#FFFFFF;
+  --dl-accent-soft:rgba(0,158,104,.12);
+  --dl-signal:var(--dl-emerald);            /* نقاط وأشرطة ورسوم فقط، لا نص */
+  --dl-bg:#F3F5F5;
+  --dl-surface:#FFFFFF;
+  --dl-surface-glass:rgba(255,255,255,.94);
+  --dl-chrome-glass:linear-gradient(180deg,rgba(252,254,254,.90),rgba(240,247,246,.86));
+  --dl-chrome-edge:rgba(255,255,255,.65);
+  --dl-page-glass:rgba(247,250,250,.95);    /* لوح الصفحة في daleel-look.css */
+  --dl-ink:#002729; --dl-ink-2:#43605E; --dl-ink-3:#869896;
+  --dl-fill:rgba(0,39,41,.08); --dl-fill-2:rgba(0,39,41,.05); --dl-fill-3:rgba(0,39,41,.15); --dl-sep:rgba(0,39,41,.13);
+  --dl-danger:#B3201F; --dl-danger-fill:#C62828; --dl-danger-soft:rgba(198,40,40,.10);
+  --dl-warn:#7A5410; --dl-warn-soft:rgba(234,197,113,.30);
+  --dl-info:#1F5490; --dl-info-soft:rgba(39,102,173,.13);
+  --dl-plum:#004038; --dl-plum-soft:rgba(137,227,180,.45);
+
+  /* ٣) الخط */
+  --dl-font:"Helvetica Neue LT Arabic","Alexandria",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --dl-t-hero:700 clamp(36px,5.2vw,64px)/1.22 var(--dl-font);
+  --dl-t-large:700 32px/1.3 var(--dl-font);
+  --dl-t-title:600 18px/1.45 var(--dl-font);
+  --dl-t-body:400 15px/1.75 var(--dl-font);
+  --dl-t-label:600 13px/1.4 var(--dl-font);
+
+  /* ٤) الشكل */
+  --dl-r-sheet:30px; --dl-r-card:26px; --dl-r-tile:18px; --dl-r-field:12px; --dl-r-row:10px; --dl-r-pill:999px;
+  --dl-cut:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);   /* توقيع ثالث: المثمّن الذي يحمل المعيّنات الثلاثة */
+  --dl-hit:44px; --dl-side-w:256px; --dl-blur:blur(32px) saturate(180%);
+  --dl-sh-card:0 1px 2px rgba(0,39,41,.05),0 0 0 .5px rgba(0,39,41,.08);
+  --dl-sh-float:0 22px 60px -24px rgba(0,39,41,.55),0 2px 6px rgba(0,39,41,.07),inset 0 1px 0 rgba(255,255,255,.7);
+  --dl-sh-sheet:0 40px 100px -30px rgba(0,39,41,.6),0 0 0 .5px rgba(0,39,41,.1);
+  --dl-ease:cubic-bezier(.25,.8,.25,1);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --dl-accent:#89E3B4; --dl-accent-fill:#006B4A; --dl-accent-fill-h:#007A55; --dl-accent-soft:rgba(0,200,126,.16); --dl-signal:#00C87E;
+  --dl-bg:#001617; --dl-surface:#06292A; --dl-surface-glass:rgba(2,30,31,.90);
+  --dl-chrome-glass:linear-gradient(180deg,rgba(6,44,45,.84),rgba(1,28,29,.80)); --dl-chrome-edge:rgba(255,255,255,.11); --dl-page-glass:rgba(0,24,25,.93);
+  --dl-ink:#EDF5F4; --dl-ink-2:#A9BEC0; --dl-ink-3:#71878A;
+  --dl-fill:rgba(190,228,216,.12); --dl-fill-2:rgba(190,228,216,.08); --dl-fill-3:rgba(190,228,216,.20); --dl-sep:rgba(190,228,216,.15);
+  --dl-danger:#FF8A80; --dl-danger-soft:rgba(255,138,128,.15); --dl-warn:#E9C46A; --dl-warn-soft:rgba(234,197,113,.16);
+  --dl-info:#93C1F5; --dl-info-soft:rgba(147,193,245,.15); --dl-plum:#89E3B4; --dl-plum-soft:rgba(137,227,180,.18);
+  --dl-sh-card:0 0 0 .5px rgba(255,255,255,.09); --dl-sh-float:0 22px 60px -24px #000,inset 0 1px 0 rgba(255,255,255,.08); --dl-sh-sheet:0 40px 100px -30px #000,0 0 0 .5px rgba(255,255,255,.12);
+  color-scheme:dark;
+}

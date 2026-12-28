@@ -1,0 +1,67 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   ثالث — طبقة التركيب على الموقع الحالي
+   ───────────────────────────────────────────────────────────────────────
+   كل قاعدة تحت html[data-dl-look]، فحذف هذا الوسم يعيد الموقع كما كان.
+   تعتمد على أصناف الموقع الموجودة (topbar، main-nav، btn، fg-، ev-، kn-، cr-، es-، pd-، md-) ولا تغيّر HTML ولا المنطق.
+   الوضع الفاتح فقط: ألوان الموقع الحالية مكتوبة مباشرة في مئات المواضع، والداكن يحتاج نقلها إلى رموز أولاً.
+   ═══════════════════════════════════════════════════════════════════════ */
+html[data-dl-look]{--radius:18px;--forest:var(--dl-forest);--accent:var(--dl-green);--platform-green:var(--dl-emerald);--platform-blue:var(--dl-sage);--platform-gold:var(--dl-mint);--platform-violet:var(--dl-forest);--ink:var(--dl-ink);--muted:var(--dl-ink-2)}
+html[data-dl-look] body{background:var(--dl-bg)}
+html[data-dl-look] .dl-wall{position:fixed;inset:0;z-index:-1;background:var(--dl-bg) var(--dl-wall,none) center/cover no-repeat}
+
+/* ── الشريط العلوي: لوح زجاجي عائم ── */
+html[data-dl-look] .topbar.design-header{position:sticky;top:10px;width:min(1376px,calc(100% - 28px));margin:10px auto 0;border:1px solid var(--dl-chrome-edge);border-radius:var(--dl-r-card);background:var(--dl-chrome-glass);-webkit-backdrop-filter:var(--dl-blur);backdrop-filter:var(--dl-blur);box-shadow:var(--dl-sh-float)}
+html[data-dl-look] .topbar .wrap{padding-inline:24px}
+html[data-dl-look] .header-mast{display:none}
+html[data-dl-look] .design-header .main-nav{border-color:var(--dl-sep)}
+html[data-dl-look] .main-nav>a,html[data-dl-look] .nav-group>summary{color:var(--dl-ink)}
+html[data-dl-look] .main-nav>a.active,html[data-dl-look] .nav-group.is-current>summary{color:var(--dl-accent)}
+html[data-dl-look] .nav-dropdown{border-radius:var(--dl-r-tile);box-shadow:var(--dl-sh-sheet)}
+html[data-dl-look] .design-header .account-button{border-radius:var(--dl-r-pill);min-height:44px;padding-inline:20px}
+
+/* ── لوح الصفحة: كل المحتوى فوق سطح واحد مقروء مهما كانت الخلفية ── */
+html[data-dl-look] main.wrap{width:min(1376px,calc(100% - 28px));margin:14px auto 0;padding:26px 26px 40px;border-radius:32px;background:var(--dl-page-glass);box-shadow:var(--dl-sh-float)}
+html[data-dl-look] main.wrap:focus{outline:0}
+
+/* ── الأزرار: كبسولة ── */
+html[data-dl-look] :is(.btn,.es-btn,.pill,.mp-button,.fg-grant-cta,.design-text-link){border-radius:var(--dl-r-pill)}
+html[data-dl-look] :is(.platform-search,.fg-directory-search,.cr-header-search){border-radius:var(--dl-r-pill)}
+html[data-dl-look] :is(.platform-search,.fg-directory-search,.cr-header-search) button{border-radius:var(--dl-r-pill)}
+html[data-dl-look] :is(.control,.inline-search,.es-search,.ev-search,.cr-search,.es-filters select,.pd-filters select){border-radius:var(--dl-r-field)}
+
+/* ── البطاقات ── */
+html[data-dl-look] :is(.panel,.empty,.ncnp-home-card,.fg-donor-card,.fg-grant-card,.fg-strip-item,.fg-filters,.ev-card,.ev-webinars,.kn-card,.kn-path,.career-job-card,.cr-filters,.cr-tabs,.es-tender-card,.es-filters,.pd-card,.mp-demo-card,.matrix-panel,.v30-indicator,.funding-row,.portal-green,.md-writer,.role-card,.workspace-sidebar){border-radius:22px;border-color:transparent;box-shadow:var(--dl-sh-card)}
+html[data-dl-look] .ev-card-image{border-radius:22px 22px 0 0}
+html[data-dl-look] :is(.pd-card,.mp-demo-card,.kn-feature){overflow:hidden}
+html[data-dl-look] :is(.platform-hero,.platform-discovery,.fg-directory-hero,.cr-header,.ev-feature,.kn-feature,.md-show,.md-show-section){border-radius:var(--dl-r-card)}
+html[data-dl-look] .cr-tabs{padding:6px}html[data-dl-look] .cr-tabs :is(a,button){border-radius:16px}
+
+/* ── النوافذ ── */
+html[data-dl-look] #dialog{border-radius:var(--dl-r-sheet);box-shadow:var(--dl-sh-sheet)}
+html[data-dl-look] #dialog::backdrop,html[data-dl-look] #site-menu::backdrop{background:rgba(4,23,26,.42)}
+
+/* ── التذييل ── */
+html[data-dl-look] .site-footer.design-footer{width:min(1376px,calc(100% - 28px));margin:14px auto;border:0;border-radius:32px;overflow:hidden}
+
+/* ── زر الخلفية في الشريط العلوي. لا Dock في الموقع العام ── */
+html[data-dl-look] .floating-ai{border-radius:var(--dl-r-pill)}
+html[data-dl-look] .dl-wall-btn{color:var(--dl-accent)}
+@media (max-width:1100px){html[data-dl-look] .topbar .wrap{padding-inline:16px}}
+@media (max-width:800px){
+  html[data-dl-look] :is(.topbar.design-header,main.wrap,.site-footer.design-footer){width:calc(100% - 16px)}
+  html[data-dl-look] .topbar.design-header{top:8px;margin-top:8px}
+  html[data-dl-look] .topbar .wrap{padding-inline:12px 6px}
+  html[data-dl-look] main.wrap{padding:16px 14px 28px;border-radius:26px}
+  html[data-dl-look] .site-footer.design-footer{margin-bottom:calc(84px + env(safe-area-inset-bottom));border-radius:26px}
+}
+@media (prefers-reduced-transparency:reduce){html[data-dl-look] .topbar.design-header{background:var(--dl-surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ── ثلاثة أخطاء موجودة في الموقع قبل التركيب، تصلحها الطبقة ── */
+html[data-dl-look] .cr-tabs button.active,html[data-dl-look] .cr-tabs button.active .icon{color:#fff;border-color:transparent}   /* نص داكن على أخضر داكن */
+html[data-dl-look] :is(.directory-editorial-side,.directory-editorial-list,.directory-filter-tabs){min-width:0;max-width:100%}
+html[data-dl-look] .directory-filter-tabs{overflow-x:auto;scrollbar-width:none}   /* تمرير أفقي للصفحة في رئيسية الجوال */
+html[data-dl-look] #toast:not(.show){visibility:hidden}   /* مربع إشعار فارغ يظهر أسفل الجوال */
+@media (min-width:1101px){html[data-dl-look] :is(.topbar.design-header,main.wrap,.site-footer.design-footer){width:min(1376px,calc(100% - 72px))}}
+html[data-dl-look] a.brand svg{height:50px;width:auto;color:var(--dl-midnight)}html[data-dl-look] .design-footer a.brand svg{height:64px;color:var(--dl-fog)}
+@media (max-width:800px){html[data-dl-look] a.brand svg{height:40px}}
+html[data-dl-look] #ecosystem .section-kicker{color:var(--dl-accent)}
