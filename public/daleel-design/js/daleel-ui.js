@@ -30,7 +30,7 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 
   /* نافذة المظهر والخلفية، للوحة التحكم فقط: تُبنى مرة واحدة بمعرّف dl-look */
-  const X='<svg class="dl-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  const X='<svg class="dl-i" aria-hidden="true"><use href="#i-x"/></svg>';
   function picker(){
     if(document.getElementById('dl-look'))return;
     const d=document.createElement('dialog');d.className='dl-sheet dl';d.id='dl-look';d.setAttribute('aria-labelledby','dl-look-t');

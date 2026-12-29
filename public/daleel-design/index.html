@@ -7,7 +7,7 @@
 <meta name="description" content="معاينة تفاعلية لتصميم موقع ثالث ولوحة تحكمه.">
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_SA"><meta property="og:url" content="https://ibrahimsaud.com/daleel-design/">
 <meta property="og:title" content="تصميم ثالث"><meta property="og:description" content="معاينة تفاعلية للموقع ولوحة التحكم، مع ملفات التصميم للمبرمجين.">
-<meta property="og:image" content="https://ibrahimsaud.com/daleel-design/og.jpg?v=3"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="موقع ثالث ولوحة تحكمه">
+<meta property="og:image" content="https://ibrahimsaud.com/daleel-design/og.jpg?v=4"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="موقع ثالث ولوحة تحكمه">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/fonts.css">
@@ -28,10 +28,10 @@ iframe{display:block;border:0;width:100%;height:100vh;height:100dvh}
 </head>
 <body>
 <main><h1>معاينة تصميم ثالث</h1><iframe id="f" title="صفحة المعاينة"></iframe></main>
-<aside id="bar" aria-label="أدوات المعاينة"><button id="sw" type="button">لوحة التحكم</button><a class="dl" href="daleel-design-system.zip" download>تحميل الملفات<span>&nbsp;(5.6 ميجا)</span></a></aside>
+<aside id="bar" aria-label="أدوات المعاينة"><button id="sw" type="button">لوحة التحكم</button><a class="dl" href="daleel-design-system.zip" download>تحميل الملفات<span>&nbsp;(6.6 ميجا)</span></a></aside>
 <script>{
 const $=i=>document.getElementById(i),f=$('f'),sw=$('sw'),bar=$('bar');
-const all=['site-home','site-organizations','site-media','dash-home','dash-organizations','dash-grants','dash-media','components'];
+const all=['site-home','site-sector','site-organizations','site-media','dash-home','dash-organizations','dash-grants','dash-media','components'];
 let cur='';
 const mark=p=>{if(!all.includes(p))return;cur=p;const site=p.startsWith('site');sw.textContent=site?'لوحة التحكم':'الموقع';sw.setAttribute('aria-label',site?'انتقل إلى لوحة التحكم':'انتقل إلى الموقع');bar.classList.toggle('up',!site||p==='site-media')};   // up: على الشاشات الأضيق فوق شريط اللوحة ومشغّل الميديا
 const show=()=>{const h=location.hash.slice(1),p=all.includes(h)?h:'site-home';mark(p);f.contentWindow.location.replace(new URL('preview/'+p+'.html',location.href))};
