@@ -1,0 +1,80 @@
+/* store.css — «المتجر» داخل حروف ودروس (25-hrstore.js): قائمة المنتجات ونافذة المنتج. */
+.hsl-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.hsl-top>b{flex:1;font-size:17px;min-width:90px}
+.hsl-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:.5px solid var(--ap-sep)}
+.hsl-row:first-child{border-top:0}
+.hsl-main{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:center;gap:12px;cursor:pointer;color:var(--ink)}
+.hsl-main:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
+.hsl-main img,.hsl-ph{width:60px;height:60px;object-fit:contain;flex:none}
+.hsl-ph{display:grid;place-items:center;color:var(--ap-l2)}
+.hsl-row.off .hsl-main{opacity:.5}
+.hsl-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+.hsl-t b{font-size:15.5px;font-weight:600;line-height:1.4}
+.hsl-t small{font-size:13px;color:var(--ap-l2)}
+.hsl-t small.w{color:#b46a00;font-weight:600}
+html.ap-dark .hsl-t small.w{color:#ffb340}
+.hsl-qty{flex:none;display:flex;align-items:center;gap:2px}
+.hsl-qty b{min-width:26px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
+.hsl-qty button{width:40px;height:40px;border-radius:50%;border:0;background:var(--ap-fill);color:var(--accent);font-size:21px;line-height:1;cursor:pointer}
+.hsl-qty button:disabled{opacity:.35;cursor:default}
+.hsl-soon{flex:none;width:51px;text-align:center;font-size:13px;color:var(--ap-l2)}
+.hsl-sw{flex:none;position:relative;display:inline-block;width:51px;height:31px;cursor:pointer}
+.hsl-sw input{position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0!important;margin:0;opacity:0;cursor:pointer;z-index:1}
+.hsl-sw i{position:absolute;inset:0;border-radius:99px;background:var(--ap-fill3);transition:background .2s}
+.hsl-sw i::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .2s}
+.hsl-sw input:checked+i{background:var(--ap-green)}
+.hsl-sw input:checked+i::after{transform:translateX(-20px)}
+.hsl-sw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.hsl-lay{display:grid;grid-template-columns:1fr 1fr;gap:22px 14px;text-align:center}
+.hsl-lay label{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative}
+.hsl-lay input{position:absolute;opacity:0;width:1px!important;height:1px!important;min-height:0!important}
+.hsl-lay svg{width:100%;max-width:170px;fill:var(--ap-l3);padding:12px;border-radius:18px;transition:fill .15s}
+html.ap-dark .hsl-lay svg{fill:rgba(255,255,255,.28)}
+.hsl-lay input:checked+svg{fill:var(--accent);background:var(--ap-fill2)}
+.hsl-lay input:focus-visible+svg{outline:2px solid var(--accent)}
+.hsl-lay small{font-size:12.5px;color:var(--ap-l2)}
+.hsl-lay a{font-size:13px;color:var(--accent)}
+.hse{display:grid;gap:14px}
+.hse label,.hse legend{display:block;font-size:13px;font-weight:600;color:var(--ap-l2);margin-bottom:6px}
+.hse :is(input,select,textarea):not([type=checkbox]):not([type=radio]){width:100%;font-size:16px!important}
+.hse-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hse-2{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px}
+.hse .full{grid-column:1/-1}
+.hse-gain{margin:-6px 0 0;font-size:13.5px;color:#1f9d47}
+html.ap-dark .hse-gain{color:#4ade80}
+.hse-gain:empty{display:none}
+.hse .hse-gain.bad,.hse-err{color:#d0342c!important}
+html.ap-dark .hse .hse-gain.bad,html.ap-dark .hse-err{color:#ff8a80!important}
+.hse-err{margin:0;font-weight:600;font-size:14px}
+.hse-pics{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.hse-pics figure{margin:0;position:relative;width:104px;text-align:center}
+.hse-pics img{width:104px;height:104px;object-fit:contain;display:block;cursor:pointer}
+.hse-pics figcaption{font-size:12px;color:var(--ap-l2);margin-top:4px}
+.hse-pics figure button{position:absolute;top:-6px;inset-inline-end:-6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(60,60,67,.85);color:#fff;font-size:17px;line-height:1;cursor:pointer}
+.hse-add{border:0;background:var(--ap-fill);color:var(--accent);border-radius:18px;width:104px;height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font:inherit;font-size:13px}
+.hse-add.big{width:100%;height:150px;font-size:16px}
+.hse-add small{color:var(--ap-l2);font-size:13px}
+.hse-add svg{width:26px;height:26px}
+.hse-st{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap}
+.hse-st legend{width:100%}
+.hse-st label{flex:1;margin:0;position:relative;cursor:pointer}
+.hse-st input{position:absolute;opacity:0;width:1px!important;height:1px!important;min-height:0!important}
+.hse-st span{display:grid;place-items:center;min-height:44px;background:var(--ap-fill);font-size:15px;color:var(--ink)}
+.hse-st label:first-of-type span{border-start-start-radius:14px;border-end-start-radius:14px}
+.hse-st label:last-of-type span{border-start-end-radius:14px;border-end-end-radius:14px}
+.hse-st input:checked+span{background:var(--accent);color:#fff}
+.hse-st input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.hse-more summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--accent);min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.hse-more summary::-webkit-details-marker{display:none}
+.hse-more summary small{font-weight:400;color:var(--ap-l2)}
+.hse-more[open] summary{margin-bottom:8px}
+.hse-links{display:flex;gap:20px;flex-wrap:wrap;font-size:14.5px}
+.hse-links :is(button,a){all:unset;cursor:pointer;color:var(--accent);min-height:32px}
+.hse label.hse-sw{display:flex;align-items:center;gap:14px;margin:0;cursor:pointer}
+.hse-sw>span:first-child{flex:1}.hse-sw b{display:block;font-size:15.5px;color:var(--ink)}.hse-sw small{font-size:13px;font-weight:400}
+@media (max-width:560px){
+  .hsl-top>b{flex:1 1 100%}
+  .hsl-row{gap:8px;flex-wrap:wrap}
+  .hsl-main{flex:1 1 100%}
+  .hsl-qty{margin-inline-start:72px;margin-inline-end:auto}
+}
