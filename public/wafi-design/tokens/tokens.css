@@ -1,0 +1,21 @@
+/* وافي — رموز التصميم. المكان الوحيد للألوان والمقاسات. القيم الأصلية من دليل الهوية 1.2 */
+:root{
+  /* الهوية */
+  --wf-ink-b:#00282A; --wf-green:#00CB77; --wf-mint:#BBEFE0; --wf-ice:#E6F8F8; --wf-mist:#F3FAF9; --wf-forest:#073B3D; --wf-deep:#001C1E; --wf-leaf:#005C3A;
+  /* الأدوار */
+  --wf-bg:#F3FAF9; --wf-surface:#FFFFFF; --wf-glass:rgba(255,255,255,.97); --wf-chrome:rgba(248,253,252,.90); --wf-edge:rgba(255,255,255,.7);
+  --wf-text:#00282A; --wf-muted:#4C5B5E; --wf-line:rgba(0,40,42,.13); --wf-fill:rgba(0,40,42,.055); --wf-fill-2:rgba(0,40,42,.10);
+  --wf-accent:#005C3A; --wf-tint:#DDF6E9; --wf-sel:#00282A; --wf-on-sel:#F3FAF9;
+  --wf-warn:#7A4800; --wf-warn-bg:#FFF0D2; --wf-danger:#A52D3A; --wf-danger-bg:#FCE9EC; --wf-info:#205F8A; --wf-info-bg:#E6F1FA;
+  --wf-font:"Suhana","Alexandria",system-ui,"Segoe UI",Tahoma,sans-serif;
+  /* زاوية البتلة: ركنان واسعان وركنان ضيقان، للأيقونات فقط */
+  --wf-petal:36% 11% 36% 11%; --wf-r:20px; --wf-r-s:12px; --wf-hit:44px;
+  --wf-blur:blur(26px) saturate(1.5); --wf-sh:0 1px 2px rgba(0,28,30,.05),0 10px 28px -14px rgba(0,28,30,.22); --wf-sh-2:0 24px 60px -18px rgba(0,28,30,.45);
+  --wf-ease:cubic-bezier(.22,.9,.3,1); color-scheme:light;
+}
+:root[data-theme=dark]{
+  --wf-surface:#162625; --wf-glass:rgba(20,35,34,.94); --wf-chrome:rgba(12,27,27,.88); --wf-edge:rgba(255,255,255,.10);
+  --wf-text:#F3FAF9; --wf-muted:#B1CFC9; --wf-line:rgba(243,250,249,.14); --wf-fill:rgba(243,250,249,.07); --wf-fill-2:rgba(243,250,249,.13);
+  --wf-accent:#4FE3A4; --wf-tint:#123F31; --wf-sel:#00CB77; --wf-on-sel:#00282A;
+  --wf-warn:#FFD18B; --wf-warn-bg:#443319; --wf-danger:#FFB8C1; --wf-danger-bg:#482B34; --wf-info:#ABD8F8; --wf-info-bg:#143C52; color-scheme:dark;
+}
