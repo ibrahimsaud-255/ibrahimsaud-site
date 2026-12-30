@@ -13,10 +13,6 @@
 .hsl-t small{font-size:13px;color:var(--ap-l2)}
 .hsl-t small.w{color:#b46a00;font-weight:600}
 html.ap-dark .hsl-t small.w{color:#ffb340}
-.hsl-qty{flex:none;display:flex;align-items:center;gap:2px}
-.hsl-qty b{min-width:26px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
-.hsl-qty button{width:40px;height:40px;border-radius:50%;border:0;background:var(--ap-fill);color:var(--accent);font-size:21px;line-height:1;cursor:pointer}
-.hsl-qty button:disabled{opacity:.35;cursor:default}
 .hsl-soon{flex:none;width:51px;text-align:center;font-size:13px;color:var(--ap-l2)}
 .hsl-sw{flex:none;position:relative;display:inline-block;width:51px;height:31px;cursor:pointer}
 .hsl-sw input{position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0!important;margin:0;opacity:0;cursor:pointer;z-index:1}
@@ -74,7 +70,4 @@ html.ap-dark .hse .hse-gain.bad,html.ap-dark .hse-err{color:#ff8a80!important}
 .hse-sw>span:first-child{flex:1}.hse-sw b{display:block;font-size:15.5px;color:var(--ink)}.hse-sw small{font-size:13px;font-weight:400}
 @media (max-width:560px){
   .hsl-top>b{flex:1 1 100%}
-  .hsl-row{gap:8px;flex-wrap:wrap}
-  .hsl-main{flex:1 1 100%}
-  .hsl-qty{margin-inline-start:72px;margin-inline-end:auto}
 }

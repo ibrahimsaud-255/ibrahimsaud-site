@@ -129,9 +129,9 @@ async function hstShipNow(ref,b){
 }
 async function hstPoke(ref){try{await hrApi('admin/store/orders/'+encodeURIComponent(ref)+'/track',{method:'POST'});}catch(e){alert('تعذّر: '+e.message)}hstLoad();}
 
-/* ─── المنتجات: قائمة تُدار من مكانها — العدد بزرّين، والعرض بمفتاح، والباقي بفتح المنتج ─── */
+/* ─── المنتجات: قائمة تُدار من مكانها — العرض بمفتاح، والباقي بفتح المنتج ─── */
 const HST_ST={available:'معروض',soon:'قريباً',draft:'مخفيّ'};
-const HST_CAT={learning:'وسائل تعليميّة',projector:'بروجكترات',accessory:'إكسسوارات'};
+const HST_CAT={learning:'وسائل تعليميّة',accessory:'إكسسوارات'};
 const HST_LAYOUTS={grid:['الشبكة','الأسرع للتصفّح'],shelf:['الرفّ','المنتجات واقفة على رفوف'],hive:['الخليّة','سداسيّات مثل لعبة الحروف'],stage:['المسرح','منتج كبير، والباقي بالسحب']};
 function hstImg(u){u=String(u||'');return u.startsWith('/')?'https://huroofduroos.com'+u:u;}
 function hstProd(slug){return (HST.prods||[]).find(p=>p.slug===slug);}
@@ -152,29 +152,13 @@ function hstListHtml(){
     const facts=[hstSar(p.price),p.sold?'بيع '+HR_ar(p.sold):'',p.held?'محجوز '+HR_ar(p.held):''].filter(Boolean).join(' · ');
     return `<div class="hsl-row${p.status==='draft'?' off':''}">
       <button class="hsl-main" type="button" onclick="hstEdit('${s}')" aria-label="تعديل ${esc(p.name)}">${pic?`<img src="${esc(hstImg(pic))}" alt="">`:'<span class="hsl-ph"><i data-lucide="image"></i></span>'}
-        <span class="hsl-t"><b>${esc(p.name)}</b><small>${facts}</small>${p.waiting?`<small class="w">${HR_ar(p.waiting)} ينتظرون توفّره</small>`:p.status==='available'&&!p.stock?'<small class="w">نفد</small>':''}</span></button>
-      <span class="hsl-qty" role="group" aria-label="الكمّيّة"><button type="button" onclick="hstStep('${s}',1)" aria-label="زيادة">+</button><b>${HR_ar(p.stock)}</b><button type="button" onclick="hstStep('${s}',-1)" aria-label="إنقاص" ${p.stock?'':'disabled'}>−</button></span>
+        <span class="hsl-t"><b>${esc(p.name)}</b><small>${facts}</small>${p.waiting?`<small class="w">${HR_ar(p.waiting)} ينتظرون توفّره</small>`:p.status==='available'&&!p.stock?`<small class="w">وصل الحدّ. افتحه وارجع الرقم ٣٠</small>`:''}</span></button>
       ${p.status==='soon'?'<span class="hsl-soon">قريباً</span>':`<label class="hsl-sw" title="${p.status==='draft'?'مخفيّ':'معروض في المتجر'}"><input type="checkbox" ${p.status==='available'?'checked':''} onchange="hstShow('${s}',this)" aria-label="يظهر في المتجر"><i></i></label>`}</div>`;
   }).join('')||'<p style="color:var(--muted)">أضف أوّل منتج.</p>';
 }
 function hstListRedraw(){const el=document.getElementById('hstList');if(el){el.innerHTML=hstListHtml();refreshIcons();}}
 function hstBody(p){const {slug,position,supplierUrl,...product}=p;return product;}
 
-/* العدد: يتغيّر أمامك فوراً، ويُحفظ مرّة واحدة بعد آخر ضغطة. الخادم يرفض لو بيعت قطعة أثناء ذلك. */
-const HST_STEP={};
-function hstStep(slug,d){
-  const p=hstInvRow(slug);if(!p)return;
-  const st=HST_STEP[slug]||(HST_STEP[slug]={from:p.stock});
-  p.stock=Math.max(0,p.stock+d);hstListRedraw();
-  clearTimeout(st.t);st.t=setTimeout(()=>hstStepSave(slug),700);
-}
-async function hstStepSave(slug){
-  const st=HST_STEP[slug],p=hstInvRow(slug);if(!st||!p)return;
-  delete HST_STEP[slug];clearTimeout(st.t);
-  if(p.stock===st.from)return;
-  try{await hrApi('admin/store/inventory/'+slug,{method:'PUT',body:{stock:p.stock,expected:st.from}});rToast('حُفظ العدد');}
-  catch(e){rToast(e.message,true);hstLoad();}
-}
 async function hstShow(slug,box){
   const p=hstProd(slug),row=hstInvRow(slug);if(!p||!row)return;
   const status=box.checked?'available':'draft';box.disabled=true;
@@ -209,7 +193,6 @@ function hstSlug(name){
 function hstEdit(slug,copy){
   const row=slug?hstInvRow(slug):null,p=slug?hstProd(slug):null;
   if(slug&&(!p||!row)){hstLoad();return}
-  if(slug&&HST_STEP[slug])hstStepSave(slug);   // عدد معلّق من القائمة: احفظه أوّلاً
   const create=!slug||!!copy,v=p||{};
   HST_ED={create,inv:create?null:row,p:v,images:create?[]:[...(v.images||[])],busy:0};
   const g=(id,label,val,extra)=>`<div><label for="hsp_${id}">${label}</label><input id="hsp_${id}" value="${esc(val==null?'':val)}" ${extra||''}></div>`;
@@ -218,7 +201,7 @@ function hstEdit(slug,copy){
   openModal(create?(copy?'منتج مشابه':'منتج جديد'):esc(v.shortName),`<div class="hse">
     <div class="hse-pics" id="hspImgs"></div><input type="file" id="hspFile" accept="image/*" multiple hidden onchange="hstUpload(this.files);this.value=''">
     <div class="full"><label for="hsp_name">اسم المنتج</label><input id="hsp_name" value="${esc(create?(v.shortName||''):v.shortName||v.name||'')}" placeholder="مثل: بزل الحروف العربيّة"></div>
-    <div class="hse-3">${g('price','سعر البيع (ر.س)',v.price,'inputmode="numeric" oninput="hstGain()"')}${g('cost','كلّفك (ر.س)',row?row.unitCost:'','inputmode="decimal" oninput="hstGain()" placeholder="اختياريّ"')}${g('stock','كم حبّة عندك؟',create?1:row.stock,'inputmode="numeric"')}</div>
+    <div class="hse-3">${g('price','سعر البيع (ر.س)',v.price,'inputmode="numeric" oninput="hstGain()"')}${g('cost','كلّفك (ر.س)',row?row.unitCost:'','inputmode="decimal" oninput="hstGain()" placeholder="اختياريّ"')}${g('stock','أقصى عدد تقدر توفّره',create?30:row.stock,'inputmode="numeric"')}</div>
     <p id="hspGain" class="hse-gain" role="status"></p>
     ${ta('intro','وصف قصير',v.intro,3,'سطر أو سطرين يقولون وش هو ولمين')}
     <fieldset class="hse-st"><legend>في المتجر</legend>${Object.entries(HST_ST).map(([k,l])=>`<label><input type="radio" name="hspSt" value="${k}" ${k===cur?'checked':''}><span>${l}</span></label>`).join('')}</fieldset>
@@ -298,7 +281,7 @@ async function hstSaveProd(){
   if(ed.busy)return err('الصورة لسّه تترفع، لحظة.');
   if(name.length<2)return err('اكتب اسم المنتج.','name');
   if(!Number.isInteger(price)||price<1)return err('اكتب السعر رقماً صحيحاً، مثل 29.','price');
-  if(!Number.isInteger(stock)||stock<0)return err('اكتب العدد رقماً، مثل 1.','stock');
+  if(!Number.isInteger(stock)||stock<0)return err('اكتب العدد رقماً، مثل 30.','stock');
   if(cost!=null&&!(cost>=0))return err('راجع التكلفة.','cost');
   if(!(weight>0))return err('الوزن بالكيلو، مثل 0.5','weight');
   if(dims.length!==3||dims.some(d=>!(d>0)))return err('المقاس ثلاثة أرقام، مثل 25×20×5','dims');
@@ -324,7 +307,7 @@ function hstSettings(){
   const s=(HST.sum&&HST.sum.settings)||{paused:false,fees:{}};
   openModal('الشحن وإيقاف البيع',`<div class="hse">
     <div class="hse-2"><div><label for="hssSmsa">رسوم سمسا (ر.س)</label><input id="hssSmsa" inputmode="numeric" value="${Number(s.fees.smsa)||30}"></div>
-    <div><label for="hssAramex">رسوم أرامكس (ر.س)</label><input id="hssAramex" inputmode="numeric" value="${Number(s.fees.aramex)||35}"></div></div>
+    <div><label for="hssAramex">رسوم أرامكس (ر.س)</label><input id="hssAramex" inputmode="numeric" value="${Number(s.fees.aramex)||30}"></div></div>
     <label class="hse-sw"><span><b>أوقف البيع مؤقّتاً</b><small>المنتجات تبقى ظاهرة، والطلب عبر واتساب</small></span><span class="hsl-sw"><input type="checkbox" id="hssPaused" ${s.paused?'checked':''}><i></i></span></label>
     <label class="hse-sw"><span><b>أصدر البوليصة وحدها بعد الدفع</b><small>بعد ربط OTO، وتُخصم من رصيدك فيه</small></span><span class="hsl-sw"><input type="checkbox" id="hssAuto" ${s.autoShip?'checked':''}><i></i></span></label>
   </div>`,async()=>{try{await hrApi('admin/store/settings',{method:'PUT',body:{paused:document.getElementById('hssPaused').checked,autoShip:document.getElementById('hssAuto').checked,layout:s.layout,fees:{smsa:Number(document.getElementById('hssSmsa').value),aramex:Number(document.getElementById('hssAramex').value)}}});closeModal();rToast('حُفظ');hstLoad();}catch(e){rToast('تعذّر: '+e.message,true)}});
@@ -482,7 +465,7 @@ async function hstPatch(body,okMsg){
     const fresh=await hrApi('admin/store/orders/'+encodeURIComponent(HST_CUR.order.ref));HST_CUR=fresh;hstRenderDetail();hstLoadQuiet();}
   catch(e){alert('تعذّر: '+e.message)}
 }
-async function hstLoadQuiet(){try{const [sum,list,inv]=await Promise.all([hrApi('admin/store/summary'),hrApi('admin/store/orders'),hrApi('admin/store/inventory')]);if(Object.keys(HST_STEP).length)return;HST.sum=sum;HST.orders=list.orders||[];HST.inv=inv.products||[];if(hrActive('store'))hstRender();}catch(e){}}
+async function hstLoadQuiet(){try{const [sum,list,inv]=await Promise.all([hrApi('admin/store/summary'),hrApi('admin/store/orders'),hrApi('admin/store/inventory')]);HST.sum=sum;HST.orders=list.orders||[];HST.inv=inv.products||[];if(hrActive('store'))hstRender();}catch(e){}}
 
 function hstSetFul(k){
   const lbl=HST_FUL[k][0];
