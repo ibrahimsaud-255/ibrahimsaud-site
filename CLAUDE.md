@@ -81,6 +81,7 @@
    (`AMAZON.tag` = معرّف المسوّق)، والأثاث نماذج ABO مضغوطة بـgltf-transform (meshopt+webp).
    و`kedan/` (noindex): معاينة نظام إدارة ملتقى لشركة كدان بستايل لوحة التحكم (`app.js` + `style.css`، بيانات وهمية في المتصفح فقط)؛ و`kedan/design/` صفحة ملفات التصميم وحزمتها (zip بخط IBM Plex لا ثمانية — أعد توليدها عند تعديل النظام).
    و`wessal-design/` (noindex): معاينة تصميم وصال وحزمة ملفاته للمبرمجين (zip)؛ نسخة منشورة، مصدرها الحزمة نفسها.
+   و`areeb-design/` (noindex): حزمة تصميم جمعية أريب لفريقهم التقني، ودليلها `SKILL.md` يقرأه كلود؛ بعد أي تعديل شغّل `build/pages.py` ثم `build/check.js` ثم `build/zip.py`. زر التحميل `#dsn` في `areeb/index.html` و`areeb/system/index.html`، و`areeb/` مولَّد من `~/جمعيات-العروض` فأضف الزر هناك أيضاً.
    و`wafi-design/` (noindex): مثلها لوافي؛ الصفحات يولّدها `build/pages.py` داخل الـzip فعدّل هناك لا في `preview/`.
 5. **جسر حروف**: تبويب «حروف» في اللوحة (والأدمن React في
    `src/app/admin/huroof-schools/`) ينادي `https://huroofduroos.com/api/admin/*`
