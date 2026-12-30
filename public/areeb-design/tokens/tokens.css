@@ -1,0 +1,86 @@
+/* رموز هوية أريب. غيّر القيم من هنا فقط، ولا تكتب لوناً مباشرة في أي ملف آخر. */
+:root{
+  /* ألوان الشعار الأربعة */
+  --ar-green:#61B946;      /* المتوسط. نصّه داكن */
+  --ar-deep:#0F3734;       /* الثانوي. لون الهوية الأساسي، نصّه أبيض */
+  --ar-orange:#E88027;     /* الجامعة. نصّه داكن */
+  --ar-blue:#426E8C;       /* بعد التخرج. نصّه أبيض */
+
+  /* مشتقات للقراءة: الألوان الأصلية لا تصلح نصاً على الأبيض */
+  --ar-deep-9:#0A2624;     /* التذييل، والنص فوق الأخضر والبرتقالي */
+  --ar-deep-6:#1F6B63;     /* لون الأزرار في الوضع الداكن */
+  --ar-orange-title:#B4560C; /* العناوين الكبيرة فقط */
+  --ar-orange-text:#9A4A0A;
+  --ar-green-text:#2F6A20;
+  --ar-green-soft:#7ACB60; /* على الخلفية الداكنة فقط */
+  --ar-blue-soft:#7FAECB;  /* على الخلفية الداكنة فقط */
+
+  /* محايدة */
+  --ar-ink:#0F3734;
+  --ar-body:#3F5451;
+  --ar-line:#D2DDDA;
+  --ar-field-line:#6E8783; /* حدود الحقول */
+  --ar-tint:#EDF2F0;
+  --ar-on-deep:#E3EEEB;    /* نص الفقرات فوق الداكن */
+
+  /* شكل العمود: زاويتان مستديرتان (أعلى اليسار وأسفل اليمين) وزاويتان حادتان، مثل الشعار.
+     القيم فيزيائية عمداً ولا تنعكس مع اتجاه الصفحة. */
+  --ar-col-xl:110px 0 110px 0;
+  --ar-col-lg:96px 0 96px 0;
+  --ar-col-md:44px 0 44px 0;
+  --ar-col-sm:34px 0 34px 0;
+  --ar-col-tick:7px 0 7px 0;
+  --ar-btn:18px 4px 18px 4px;
+  --ar-input:16px 4px 16px 4px;
+
+  --ar-font:"Thmanyah Sans","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --ar-black:900;          /* العناوين الكبيرة والأرقام */
+  --ar-ease:cubic-bezier(.22,.9,.3,1);
+  --ar-w:1200px;
+}
+
+/* لوحة العمل: فاتح */
+.ar-dash{
+  --d-bg:#F5F5F7;
+  --d-surface:rgba(255,255,255,.92);
+  --d-solid:#FFFFFF;
+  --d-side:rgba(246,248,248,.92);
+  --d-top:rgba(10,38,36,.9);
+  --d-ink:#1D1D1F;
+  --d-muted:#55555B;
+  --d-sep:rgba(60,60,67,.16);
+  --d-fill:rgba(118,118,128,.12);
+  --d-edge:rgba(255,255,255,.55);
+  --d-accent:var(--ar-deep);      /* تعبئة الأزرار، ونصها أبيض */
+  --d-accent-text:var(--ar-deep); /* الروابط والأيقونات */
+  --d-field-line:#85858B;
+  --d-ok:#1B6B33;  --d-ok-bg:#DFF5E4;
+  --d-wait:#8A4500;--d-wait-bg:#FFEFDB;
+  --d-bad:#B00012; --d-bad-bg:#FFE4E4;
+  --d-info:#1F4E70;--d-info-bg:#E2EDF5;
+  --d-off:#4A4A50; --d-off-bg:#ECECEF;
+  --d-r-card:26px; --d-r-row:10px; --d-r-in:14px;
+  --d-side-w:252px;
+}
+/* لوحة العمل: داكن */
+html[data-ar-theme=dark] .ar-dash{
+  color-scheme:dark;
+  --d-bg:#000;
+  --d-surface:rgba(28,28,30,.9);
+  --d-solid:#1C1C1E;
+  --d-side:rgba(28,30,32,.9);
+  --d-top:rgba(16,20,20,.9);
+  --d-ink:#F5F5F7;
+  --d-muted:#B4B4BC;
+  --d-sep:rgba(120,120,128,.36);
+  --d-fill:rgba(118,118,128,.28);
+  --d-edge:rgba(255,255,255,.1);
+  --d-accent:var(--ar-deep-6);
+  --d-accent-text:#9ADB86;
+  --d-field-line:#8A8A92;
+  --d-ok:#8FE3A5;  --d-ok-bg:#16351F;
+  --d-wait:#FFC58A;--d-wait-bg:#3D2810;
+  --d-bad:#FFA39E; --d-bad-bg:#451A1B;
+  --d-info:#A9D0EA;--d-info-bg:#172F40;
+  --d-off:#D0D0D6; --d-off-bg:#38383C;
+}

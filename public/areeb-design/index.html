@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملفات تصميم أريب</title>
+<meta name="robots" content="noindex,nofollow"><meta name="description" content="ملفات تصميم الموقع ولوحة العمل لجمعية أريب، جاهزة للفريق التقني ولـClaude.">
+<meta property="og:title" content="ملفات تصميم أريب"><meta property="og:description" content="الموقع ولوحة العمل، جاهزة للفريق التقني ولـClaude."><meta property="og:image" content="https://ibrahimsaud.com/areeb/og.jpg"><meta property="og:locale" content="ar_SA">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="tokens/tokens.css"><link rel="stylesheet" href="css/areeb-base.css"><link rel="stylesheet" href="css/areeb-site.css">
+<script src="js/areeb-ui.js" data-assets="./"></script>
+<style>
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:36px 28px}
+.shots a{text-decoration:none;font-weight:700;color:var(--ar-ink)}
+.shots img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--ar-line);border-radius:var(--ar-col-md);margin-block-end:10px}
+.shots a:hover span{text-decoration:underline;text-underline-offset:6px}
+.ask{background:var(--ar-tint);border-radius:var(--ar-col-md);padding:28px 36px;font-size:19px;color:var(--ar-ink);margin-block:14px 18px}
+.steps{display:grid;gap:14px;max-width:70ch;counter-reset:s}
+code{direction:ltr;unicode-bidi:isolate;font-size:.92em;background:var(--ar-tint);padding:2px 8px;border-radius:6px;overflow-wrap:anywhere}
+@media(max-width:640px){.shots{grid-template-columns:1fr}.ask{padding:22px 24px;font-size:17px}}
+</style>
+</head>
+<body class="ar-site">
+<a class="ar-skip" href="#main">تخطَّ إلى المحتوى</a>
+<header class="ar-top"><div class="ar-w"><a class="ar-logo" href="#main"><img src="assets/logo.png" alt="" width="54" height="50"><span>جمعية أريب<small>ملفات التصميم</small></span></a></div></header>
+<main id="main" tabindex="-1">
+<div class="ar-w ar-hero"><h1>ملفات <em>تصميم أريب</em></h1><p class="ar-lead">الموقع ولوحة العمل للفريق التقني: ألوان وأنماط وثماني صفحات جاهزة، ومعها دليل يقرأه Claude ويطبّق التصميم على نظامكم.</p>
+<!--dl--><div class="ar-cta" style="margin-block-start:26px"><a class="ar-btn" href="areeb-design-system.zip" download>تحميل الملفات (2.8 ميجا)</a></div><!--/dl--></div>
+<section class="ar-sec" style="padding-block:40px"><div class="ar-w"><h2>كيف تستعملونها مع Claude</h2>
+<p style="margin-block-start:14px">انسخوا المجلد إلى مشروعكم في <code>.claude/skills/areeb-design/</code> ثم اكتبوا لـClaude Code:</p>
+<p class="ask" id="ask">طبّق تصميم أريب من مهارة areeb-design على نظامنا. ابدأ بشاشة واحدة، وغيّر الشكل فقط بلا أي تعديل على المنطق، ثم اعرضها عليّ قبل أن تكمل.</p>
+<button class="ar-btn line" type="button" id="copy">نسخ النص</button></div></section>
+<section class="ar-sec" style="padding-block:40px 92px"><div class="ar-w"><h2 style="margin-block-end:26px">الصفحات</h2><div class="shots">
+<a href="preview/site-home.html"><img src="screenshots/site-home.jpg" alt=""><span>الموقع: الرئيسية</span></a>
+<a href="preview/site-program.html"><img src="screenshots/site-program.jpg" alt="" loading="lazy"><span>الموقع: صفحة برنامج</span></a>
+<a href="preview/dash-home.html"><img src="screenshots/dash-home.jpg" alt=""><span>اللوحة: الرئيسية</span></a>
+<a href="preview/dash-desk.html"><img src="screenshots/dash-desk.jpg" alt="" loading="lazy"><span>اللوحة: المكتب</span></a>
+<a href="preview/dash-tasks.html"><img src="screenshots/dash-tasks.jpg" alt="" loading="lazy"><span>اللوحة: المهام</span></a>
+<a href="preview/dash-letters.html"><img src="screenshots/dash-letters.jpg" alt="" loading="lazy"><span>اللوحة: الخطابات</span></a>
+<a href="preview/components.html"><img src="screenshots/components.jpg" alt="" loading="lazy"><span>كل المكوّنات</span></a>
+<a href="preview/site-join.html"><img src="screenshots/site-join.jpg" alt="" loading="lazy"><span>الموقع: التسجيل</span></a>
+</div></div></section>
+</main>
+<script>document.getElementById('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(document.getElementById('ask').textContent); AreebUI.toast('نُسخ النص'); } catch { getSelection().selectAllChildren(document.getElementById('ask')); AreebUI.toast('حدّدنا النص، انسخه يدوياً'); } });</script>
+</body></html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>انضم إلينا | أريب</title>
+<meta name="robots" content="noindex,nofollow"><link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../tokens/tokens.css">
+<link rel="stylesheet" href="../css/areeb-base.css">
+<link rel="stylesheet" href="../css/areeb-site.css">
+<script src="../js/areeb-ui.js" data-assets="../"></script>
+</head>
+<body class="ar-site">
+<script src="../js/ar-icons.js"></script>
+<a class="ar-skip" href="#main">تخطَّ إلى المحتوى</a>
+<header class="ar-top"><div class="ar-w">
+  <a class="ar-logo" href="site-home.html"><img src="../assets/logo.png" alt="" width="54" height="50"><span>جمعية أريب<small>الشبابية بحائل</small></span></a>
+  <button class="ar-burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="القائمة"><svg class="ar-i" aria-hidden="true"><use href="#ar-menu"/></svg></button>
+  <nav class="ar-nav" id="nav" aria-label="الرئيسية"><a href="site-home.html">الرئيسية</a><a href="site-program.html">البرامج</a><a class="ar-btn" href="site-join.html">انضم إلينا</a></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="ar-w ar-page ar-split">
+  <div><h1>انضم إلينا</h1><p class="ar-lead">اختر ما يناسبك واترك رقمك، ويتواصل معك فريق الجمعية.</p></div>
+  <form class="ar-form" id="join" novalidate>
+    <label>أرغب في<select name="kind"><option>تسجيل في برنامج</option><option>تطوع</option><option>شراكة</option></select></label>
+    <label>المرحلة<select name="stage"><option>المتوسط</option><option selected>الثانوي</option><option>الجامعة</option><option>بعد التخرج</option></select></label>
+    <label>الاسم<input name="name" autocomplete="name" required aria-describedby="e-name"></label><p class="ar-err" id="e-name" hidden>اكتب اسمك.</p>
+    <label>الجوال<input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" pattern="05[0-9]{8}" required aria-describedby="e-phone"></label><p class="ar-err" id="e-phone" hidden>اكتب رقماً من عشر خانات يبدأ بـ05.</p>
+    <button class="ar-btn">إرسال</button><p class="ar-msg" role="status"></p>
+  </form>
+</div>
+<script>
+/* معاينة: اربط الإرسال بخادمكم مكان السطر المعلّم */
+document.getElementById('join').addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target; let first;
+  for (const n of ['name', 'phone']) { const i = f.elements[n], bad = !i.checkValidity(); i.setAttribute('aria-invalid', bad); document.getElementById('e-' + n).hidden = !bad; if (bad && !first) first = i; }
+  if (first) return first.focus();
+  f.querySelector('.ar-msg').textContent = 'هذه معاينة، ولم يُرسل شيء.'; /* ← fetch هنا */
+});
+</script>
+</main>
+<footer class="ar-foot"><div class="ar-w">
+  <div><h2>جمعية أريب الشبابية</h2><p>حائل، حي سماح، شارع حنظلة بن ربيعة</p></div>
+  <div><h2>الموقع</h2><a href="site-home.html">الرئيسية</a><a href="site-program.html">البرامج</a></div>
+  <div><h2>التواصل</h2><a href="mailto:info@aribyouth.org.sa">info@aribyouth.org.sa</a><a href="dash-home.html">دخول فريق العمل</a></div>
+  <p class="lic">مسجلة برقم 5229</p>
+</div></footer>
+</body></html>

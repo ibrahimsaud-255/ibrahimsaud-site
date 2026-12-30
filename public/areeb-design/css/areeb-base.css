@@ -1,0 +1,20 @@
+/* مشترك بين الموقع ولوحة العمل. كل القواعد داخل .ar-site أو .ar-dash، فلا تمسّ صفحاتكم الأخرى. */
+:where(.ar-site,.ar-dash),:where(.ar-site,.ar-dash) *{box-sizing:border-box}
+:where(.ar-site,.ar-dash){margin:0;font-family:var(--ar-font);-webkit-font-smoothing:antialiased}
+:where(.ar-site,.ar-dash) :is(h1,h2,h3,p,ul,ol,dl,dd,figure){margin:0;padding:0}
+:where(.ar-site,.ar-dash) :is(ul,ol){list-style:none}
+:where(.ar-site,.ar-dash) :is(button,input,select,textarea){font:inherit;color:inherit}
+:where(.ar-site,.ar-dash) img{display:block;max-width:100%}
+:is(.ar-site,.ar-dash) [hidden]{display:none!important}
+:is(.ar-site,.ar-dash) :focus-visible{outline:3px solid var(--ar-orange);outline-offset:3px}
+.ar-i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ar-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ar-num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.ar-skip{position:absolute;inset-block-start:-80px;inset-inline-start:12px;z-index:99;background:#fff;color:var(--ar-deep);padding:12px 18px}
+.ar-skip:focus{inset-block-start:8px}
+/* ألوان المراحل: ضع واحداً منها على العمود أو الورقة أو الخطوط */
+:is(.ar-site,.ar-dash) .g{--c:var(--ar-green);--f:var(--ar-deep-9)}
+:is(.ar-site,.ar-dash) .d{--c:var(--ar-deep);--f:#fff}
+:is(.ar-site,.ar-dash) .o{--c:var(--ar-orange);--f:var(--ar-deep-9)}
+:is(.ar-site,.ar-dash) .b{--c:var(--ar-blue);--f:#fff}
+@media(prefers-reduced-motion:reduce){:is(.ar-site,.ar-dash) *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
