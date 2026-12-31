@@ -586,14 +586,7 @@ export const navItems: NavItem[] = [
       { title: "احصل عليه", links: [{ label: "اشترِ الآن", href: "/lessons-broadcast/#buy" }, { label: "ويندوز · ماك · أندرويد", href: "/lessons-broadcast/#platforms" }] },
     ],
   },
-  // استوديو المعلم مكان «نظام الجمعيات» في الشريط العلويّ (طلب إبراهيم ١٥ ديسمبر ٢٠٢٦)؛ نظام الجمعيات باقٍ في التذييل والصفحات
-  {
-    label: "استوديو المعلم", href: "/shop/teacher-studio/",
-    menu: [
-      { title: "استوديو المعلم", big: true, links: [{ label: "نظرة عامّة", href: "/shop/teacher-studio/" }, { label: "وش بالداخل؟", href: "/shop/teacher-studio/#inside" }, { label: "أسئلة", href: "/shop/teacher-studio/#faq" }] },
-      { title: "احصل عليه", links: [{ label: "اشترِ الآن", href: "/shop/teacher-studio/#buy" }, { label: "ويندوز · ماك · أندرويد", href: "/shop/teacher-studio/#platforms" }] },
-    ],
-  },
+  // استوديو المعلم أُخفي من القائمة (طلب إبراهيم ٣١ ديسمبر ٢٠٢٦)؛ صفحته باقية /shop/teacher-studio/
   {
     label: "صناعة المحتوى", href: "/content/",
     menu: [
