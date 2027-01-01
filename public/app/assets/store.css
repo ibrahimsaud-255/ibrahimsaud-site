@@ -13,6 +13,13 @@
 .hsl-t small{font-size:13px;color:var(--ap-l2)}
 .hsl-t small.w{color:#b46a00;font-weight:600}
 html.ap-dark .hsl-t small.w{color:#ffb340}
+.hsl-m{flex:none;display:grid;grid-template-columns:78px 58px 66px;gap:12px;text-align:center}
+.hsl-m>*{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0}
+.hsl-m small{font-size:12px;color:var(--ap-l2);font-weight:500}
+.hsl-m b{font-size:16px;font-weight:600;line-height:1.5}
+.hsl-m input{width:78px;min-height:44px;text-align:center;font-size:16px!important;padding:0 6px}
+.hsl-m .g b{color:#1f9d47}html.ap-dark .hsl-m .g b{color:#4ade80}
+.hsl-m .bad b{color:#d0342c}html.ap-dark .hsl-m .bad b{color:#ff8a80}
 .hsl-soon{flex:none;width:51px;text-align:center;font-size:13px;color:var(--ap-l2)}
 .hsl-sw{flex:none;position:relative;display:inline-block;width:51px;height:31px;cursor:pointer}
 .hsl-sw input{position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0!important;margin:0;opacity:0;cursor:pointer;z-index:1}
@@ -70,4 +77,7 @@ html.ap-dark .hse .hse-gain.bad,html.ap-dark .hse-err{color:#ff8a80!important}
 .hse-sw>span:first-child{flex:1}.hse-sw b{display:block;font-size:15.5px;color:var(--ink)}.hse-sw small{font-size:13px;font-weight:400}
 @media (max-width:560px){
   .hsl-top>b{flex:1 1 100%}
+  .hsl-row{flex-wrap:wrap}
+  .hsl-main{flex:1 1 calc(100% - 70px)}
+  .hsl-m{order:3;flex:1 1 100%;grid-template-columns:repeat(3,1fr)}
 }

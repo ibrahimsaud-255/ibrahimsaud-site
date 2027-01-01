@@ -149,12 +149,29 @@ function hstListHtml(){
   const rank={available:0,soon:1,draft:2},list=HST.inv.slice().sort((a,b)=>(rank[a.status]||0)-(rank[b.status]||0));
   return list.map(p=>{
     const f=hstProd(p.slug),s=esc(p.slug),pic=f&&f.images&&f.images[0];
-    const facts=[hstSar(p.price),p.sold?'بيع '+HR_ar(p.sold):'',p.held?'محجوز '+HR_ar(p.held):''].filter(Boolean).join(' · ');
+    const facts=[p.sold?'بيع '+HR_ar(p.sold):'',p.held?'محجوز '+HR_ar(p.held):''].filter(Boolean).join(' · ');
     return `<div class="hsl-row${p.status==='draft'?' off':''}">
       <button class="hsl-main" type="button" onclick="hstEdit('${s}')" aria-label="تعديل ${esc(p.name)}">${pic?`<img src="${esc(hstImg(pic))}" alt="">`:'<span class="hsl-ph"><i data-lucide="image"></i></span>'}
-        <span class="hsl-t"><b>${esc(p.name)}</b><small>${facts}</small>${p.waiting?`<small class="w">${HR_ar(p.waiting)} ينتظرون توفّره</small>`:p.status==='available'&&!p.stock?`<small class="w">وصل الحدّ. افتحه وارجع الرقم ٣٠</small>`:''}</span></button>
+        <span class="hsl-t"><b>${esc(p.name)}</b>${facts?`<small>${facts}</small>`:''}${p.waiting?`<small class="w">${HR_ar(p.waiting)} ينتظرون توفّره</small>`:p.status==='available'&&!p.stock?`<small class="w">وصل الحدّ. افتحه وارجع الرقم ٣٠</small>`:''}</span></button>
+      <div class="hsl-m"><label><small>التكلفة</small><input inputmode="decimal" value="${p.unitCost==null?'':p.unitCost}" placeholder="—" onchange="hstCost('${s}',this)" aria-label="تكلفة ${esc(p.name)} بالريال"></label><span><small>البيع</small><b>${HR_ar(p.price)}</b></span>${hstMargin(p)}</div>
       ${p.status==='soon'?'<span class="hsl-soon">قريباً</span>':`<label class="hsl-sw" title="${p.status==='draft'?'مخفيّ':'معروض في المتجر'}"><input type="checkbox" ${p.status==='available'?'checked':''} onchange="hstShow('${s}',this)" aria-label="يظهر في المتجر"><i></i></label>`}</div>`;
   }).join('')||'<p style="color:var(--muted)">أضف أوّل منتج.</p>';
+}
+/* الهامش = الربح من سعر البيع، قبل رسوم الدفع. */
+function hstPct(price,cost){return Math.round((price-cost)*100/price);}
+function hstMargin(p){
+  if(p.unitCost==null)return '<span><small>ربحك</small><b>—</b></span>';
+  const d=Math.round((p.price-p.unitCost)*100)/100;
+  return `<span class="${d>0?'g':'bad'}"><small>ربحك</small><b>${HR_ar(d)}</b><small>${HR_ar(hstPct(p.price,p.unitCost))}٪</small></span>`;
+}
+function hstToNum(v){const t=String(v).trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,]/g,'.');return t===''?null:Number(t);}
+async function hstCost(slug,inp){
+  const row=hstInvRow(slug),c=hstToNum(inp.value);if(!row)return;
+  if(c!=null&&!(c>=0)){rToast('اكتب التكلفة رقماً، مثل 38',true);inp.value=row.unitCost==null?'':row.unitCost;return}
+  inp.disabled=true;
+  try{await hrApi('admin/store/inventory/'+slug,{method:'PUT',body:{unitCost:c}});row.unitCost=c==null?null:Math.round(c*100)/100;rToast('حُفظت التكلفة');}
+  catch(e){rToast('تعذّر: '+e.message,true);}
+  hstListRedraw();
 }
 function hstListRedraw(){const el=document.getElementById('hstList');if(el){el.innerHTML=hstListHtml();refreshIcons();}}
 function hstBody(p){const {slug,position,supplierUrl,...product}=p;return product;}
@@ -201,7 +218,7 @@ function hstEdit(slug,copy){
   openModal(create?(copy?'منتج مشابه':'منتج جديد'):esc(v.shortName),`<div class="hse">
     <div class="hse-pics" id="hspImgs"></div><input type="file" id="hspFile" accept="image/*" multiple hidden onchange="hstUpload(this.files);this.value=''">
     <div class="full"><label for="hsp_name">اسم المنتج</label><input id="hsp_name" value="${esc(create?(v.shortName||''):v.shortName||v.name||'')}" placeholder="مثل: بزل الحروف العربيّة"></div>
-    <div class="hse-3">${g('price','سعر البيع (ر.س)',v.price,'inputmode="numeric" oninput="hstGain()"')}${g('cost','كلّفك (ر.س)',row?row.unitCost:'','inputmode="decimal" oninput="hstGain()" placeholder="اختياريّ"')}${g('stock','أقصى عدد تقدر توفّره',create?30:row.stock,'inputmode="numeric"')}</div>
+    <div class="hse-3">${g('price','سعر البيع (ر.س)',v.price,'inputmode="numeric" oninput="hstGain()"')}${g('cost','التكلفة (ر.س)',row?row.unitCost:'','inputmode="decimal" oninput="hstGain()" placeholder="اختياريّ"')}${g('stock','أقصى عدد تقدر توفّره',create?30:row.stock,'inputmode="numeric"')}</div>
     <p id="hspGain" class="hse-gain" role="status"></p>
     ${ta('intro','وصف قصير',v.intro,3,'سطر أو سطرين يقولون وش هو ولمين')}
     <fieldset class="hse-st"><legend>في المتجر</legend>${Object.entries(HST_ST).map(([k,l])=>`<label><input type="radio" name="hspSt" value="${k}" ${k===cur?'checked':''}><span>${l}</span></label>`).join('')}</fieldset>
@@ -210,7 +227,7 @@ function hstEdit(slug,copy){
       ${ta('box','وش في العلبة، كلّ سطر قطعة',(v.inTheBox||[]).join('\n'),2)}
       ${ta('specs','المواصفات، كلّ سطر مواصفة',(v.specs||[]).map(x=>x.label+': '+x.value).join('\n'),2,'العمر: من ٣ سنوات')}
       ${ta('classroomNote','ملاحظة قبل الشراء',v.classroomNote,2)}
-      ${g('tagline','سطر تحت الاسم',v.tagline)}${g('fullname','الاسم في الفاتورة',create?'':v.name,'placeholder="نفس اسم المنتج"')}
+      ${g('listPrice','السعر قبل الخصم (يحتاج ترخيص تخفيضات)',v.listPrice,'inputmode="numeric" placeholder="فاضي = بلا خصم"')}${g('tagline','سطر تحت الاسم',v.tagline)}${g('fullname','الاسم في الفاتورة',create?'':v.name,'placeholder="نفس اسم المنتج"')}
       ${g('brand','الماركة',v.brand)}${g('warranty','الضمان',v.warranty)}
       ${g('weight','الوزن مع التغليف (كيلو)',v.shipWeightKg==null?0.5:v.shipWeightKg,'inputmode="decimal"')}${g('dims','مقاس الكرتون سم',(v.shipDimsCm||[25,20,5]).join('×'),'dir="ltr"')}
       ${g('supplier','رابط المورّد (لك فقط)',v.supplierUrl,'dir="ltr" inputmode="url"')}${g('position','الترتيب، الأصغر أوّلاً',create?500:v.position,'inputmode="numeric"')}
@@ -224,11 +241,11 @@ function hstEdit(slug,copy){
   document.getElementById('mSave').textContent=create?'أضف المنتج':'حفظ';
   hstImgs();hstGain();
 }
-function hstNum(id){const t=document.getElementById('hsp_'+id).value.trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٫,]/g,'.');return t===''?null:Number(t);}
+function hstNum(id){return hstToNum(document.getElementById('hsp_'+id).value);}
 function hstGain(){
   const p=hstNum('price'),c=hstNum('cost'),el=document.getElementById('hspGain');if(!el)return;
   const d=p!=null&&c!=null?Math.round((p-c)*100)/100:NaN;
-  el.textContent=Number.isNaN(d)?'':d>0?'ربحك في الحبّة '+hstSar(d)+' قبل رسوم الدفع.':'السعر ما يغطّي التكلفة.';el.classList.toggle('bad',d<=0);
+  el.textContent=Number.isNaN(d)?'':d>0?'ربحك في الحبّة '+hstSar(d)+' ('+HR_ar(hstPct(p,c))+'٪) قبل رسوم الدفع.':'السعر ما يغطّي التكلفة.';el.classList.toggle('bad',d<=0);
 }
 function hstImgs(){
   const el=document.getElementById('hspImgs');if(!el)return;
@@ -281,13 +298,15 @@ async function hstSaveProd(){
   if(ed.busy)return err('الصورة لسّه تترفع، لحظة.');
   if(name.length<2)return err('اكتب اسم المنتج.','name');
   if(!Number.isInteger(price)||price<1)return err('اكتب السعر رقماً صحيحاً، مثل 29.','price');
+  const list=hstNum('listPrice');
+  if(list!=null&&!(Number.isInteger(list)&&list>price))return err('السعر قبل الخصم لازم يكون أعلى من سعر البيع، أو خلّه فاضي.','listPrice');
   if(!Number.isInteger(stock)||stock<0)return err('اكتب العدد رقماً، مثل 30.','stock');
   if(cost!=null&&!(cost>=0))return err('راجع التكلفة.','cost');
   if(!(weight>0))return err('الوزن بالكيلو، مثل 0.5','weight');
   if(dims.length!==3||dims.some(d=>!(d>0)))return err('المقاس ثلاثة أرقام، مثل 25×20×5','dims');
   if(status==='available'&&!ed.images.length)return err('أضف صورة قبل عرضه في المتجر، أو اختر «مخفيّ».');
   const slug=ed.create?(ed.slug||(ed.slug=hstSlug(name))):old.slug,icons=old.highlights||[];
-  const product={...hstBody(old),category:g('category'),status,sku:ed.create?('HD-'+slug.toUpperCase()).slice(0,40):old.sku,brand:g('brand'),name:g('fullname')||name,shortName:name,tagline:g('tagline'),intro:g('intro'),price,
+  const product={...hstBody(old),category:g('category'),status,sku:ed.create?('HD-'+slug.toUpperCase()).slice(0,40):old.sku,brand:g('brand'),name:g('fullname')||name,shortName:name,tagline:g('tagline'),intro:g('intro'),price,listPrice:list||undefined,
     bundleMonths:hstNum('bundle')||0,color:old.color||'',images:ed.images,
     highlights:hstPairs(g('highlights')).map(([title,body],i)=>({icon:(icons[i]&&icons[i].icon)||'puzzle',title,body})),
     specs:hstPairs(g('specs')).map(([label,value])=>({label,value})),inTheBox:g('box').split('\n').map(x=>x.trim()).filter(Boolean),
