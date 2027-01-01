@@ -5,6 +5,7 @@
 import { SITE_URL } from "@/lib/share";
 import { LESSONS_POSTS, LESSONS_SLUGS } from "@/lib/lessons-posts";
 import { STUDIO_POSTS, STUDIO_SLUGS } from "@/lib/studio-posts";
+import { pkgs } from "@/lib/v2";
 
 const SUPA_URL = "https://rrerwhhxrjyzmnnjsfev.supabase.co";
 // مفتاح علنيّ (sb_publishable_) — الحماية في RLS: القراءة للمنشور فقط.
@@ -108,13 +109,23 @@ async function rest<T>(path: string): Promise<T> {
 let remoteCache: Promise<Post[]> | null = null;
 const remotePosts = () => (remoteCache ??= rest<Post[]>("posts?select=*&status=eq.published&order=published_at.desc"));
 
+// أسعار الباقات داخل المقالات تُقرأ من pkgs في v2.ts (نفس مصدر صفحة الاستوديو)، فيُعدَّل السعر مرّة وحدة.
+// تُكتب في المقال: <span data-price="podcast">٣,٩٠٠</span> — المفتاح من pkgs، والنصّ داخل الوسم احتياط
+// يظهر حيث لا يُبنى المقال هنا (النشرة واللوحة) أو لو كان المفتاح غير معروف.
+export function livePrices(html: string): string {
+  return (html || "").replace(/<span data-price="([a-zA-Z0-9]+)">([^<]*)<\/span>/g, (_m, key: string, fallback: string) =>
+    Object.hasOwn(pkgs, key) ? pkgs[key as keyof typeof pkgs].price : fallback);
+}
+
 // + مقالات مكتوبة في الكود (src/lib/lessons-posts/ وsrc/lib/studio-posts/) — تُنشر مع الموقع نفسه، ولو صار لها
 // صفّ في Supabase بنفس الرابط فالصفّ يغلب.
 let postsCache: Promise<Post[]> | null = null;
 export function getPosts(): Promise<Post[]> {
   postsCache ??= remotePosts().then((r) => {
     const taken = new Set(r.map(slugFor));
-    return [...r, ...[...LESSONS_POSTS, ...STUDIO_POSTS].filter((p) => !taken.has(slugFor(p)))].sort((a, b) => b.published_at.localeCompare(a.published_at));
+    return [...r, ...[...LESSONS_POSTS, ...STUDIO_POSTS].filter((p) => !taken.has(slugFor(p)))]
+      .map((p) => ({ ...p, body_html: livePrices(p.body_html) }))
+      .sort((a, b) => b.published_at.localeCompare(a.published_at));
   });
   return postsCache;
 }
